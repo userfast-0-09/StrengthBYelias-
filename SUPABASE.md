@@ -1,0 +1,29 @@
+# Yhteinen työtila
+
+Sovellus toimii ilman taustapalvelua. Tällöin valmentajan tiedot ovat selaimessa ja asiakkaat voivat avata ohjelman linkistä. Asiakas lähettää treenimerkinnät valmentajalle tiedostona.
+
+## Ota käyttöön kahden ylläpitäjän työtila
+
+1. Luo Supabase-projekti. Suorita tiedosto `supabase.sql` projektin SQL Editorissa.
+2. Luo kummallekin ylläpitäjälle oma vahvistettu sähköposti- ja salasanatunnus kohdassa **Authentication → Users**. Julkista rekisteröitymistä ei tarvita.
+3. Lisää juuri luotujen tunnusten käyttäjätunnisteet ylläpitäjiksi SQL Editorissa. Korvaa arvot kahden oikean tilin UUID-tunnisteilla.
+
+   ```sql
+   insert into pt_data.admins (user_id)
+   values ('ENSIMMÄINEN-KÄYTTÄJÄTUNNISTE'), ('TOINEN-KÄYTTÄJÄTUNNISTE')
+   on conflict do nothing;
+   ```
+
+4. Aseta `index.html`-tiedoston `cloud-config`-lohkoon projektin HTTPS-osoite ja sen **publishable**-avain.
+
+   ```html
+   <script id="cloud-config" type="application/json">
+   {"url":"https://PROJECT.supabase.co","publishableKey":"sb_publishable_..."}
+   </script>
+   ```
+
+   Palvelinavaimet ja salasanat säilytetään julkaisun ulkopuolella.
+
+5. Halutessasi siirtää selainversion tiedot yhteiseen työtilaan, lataa varmuuskopio selainversiosta ennen asetusten julkaisemista. Kirjaudu julkaistuun versioon ja tuo varmuuskopio. Palautus korvaa yhteisen työtilan asiakas- ja ohjelmatiedot.
+
+Kun yhteinen työtila on käytössä, ylläpitäjät pääsevät samoihin tietoihin omilla tunnuksillaan. Asiakas käyttää vain hänelle jaettua aktiivisen ohjelman linkkiä. Treenimerkinnät näkyvät ylläpitäjille päivityksen jälkeen. Kun asiakkaalle annetaan uusi ohjelma, aiemman ohjelman linkki lakkaa toimimasta. Jaa uusi linkki asiakaskortista.

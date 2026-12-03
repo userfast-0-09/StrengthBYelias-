@@ -3,207 +3,174 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191d19">
+  <meta name="theme-color" content="#f3f5f8">
   <meta name="description" content="Strenghtbyelias-valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <title>Valmennus | strenghtbyelias</title>
   <style>
     :root {
       color-scheme: light;
-      --background: #f3f4ed;
-      --paper: #fcfdf7;
-      --text: #1c211a;
-      --muted: #545d50;
-      --line: #dce1d4;
-      --sidebar: #191d19;
-      --side-text: #e8eee1;
-      --accent: #d9ff78;
-      --accent-dark: #253813;
-      --shadow: 0 16px 48px #20281b10;
+      --background: #f3f5f8;
+      --paper: #fff;
+      --subtle: #f7f9fc;
+      --text: #182336;
+      --muted: #526179;
+      --line: #d7dfe9;
+      --strong-line: #b7c5d6;
+      --primary: #244b85;
+      --primary-hover: #173a6d;
+      --on-primary: #fff;
+      --selected: #e6edf9;
+      --danger: #a23439;
+      --danger-bg: #fbeef0;
+      --focus: #3974c8;
       font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #141a24;
+      --paper: #1d2735;
+      --subtle: #172230;
+      --text: #edf2fb;
+      --muted: #b0bfd5;
+      --line: #354458;
+      --strong-line: #65768c;
+      --primary: #aecbff;
+      --primary-hover: #c9dcff;
+      --on-primary: #102345;
+      --selected: #2a4266;
+      --danger: #ffb1b8;
+      --danger-bg: #40272e;
+      --focus: #a8c9ff;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--text); }
     button, input, select, textarea { font: inherit; }
-    button, select { cursor: pointer; }
+    button, select, summary { cursor: pointer; }
     button:disabled { cursor: default; opacity: .55; }
-    button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible,
-    select:focus-visible, textarea:focus-visible { outline: 3px solid #6b9329; outline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
     h1, h2, h3, p { margin: 0; }
-    h1, h2, h3 { line-height: 1.12; }
-    h1 { font-size: clamp(2.45rem, 6vw, 4.5rem); letter-spacing: -.077em; font-weight: 850; }
-    h2 { font-size: clamp(1.33rem, 2.8vw, 1.75rem); letter-spacing: -.045em; }
-    h3 { font-size: 1.07rem; letter-spacing: -.014em; }
-    small, .muted { color: var(--muted); }
-    .shell { display: grid; min-height: 100vh; grid-template-columns: 248px minmax(0, 1fr); }
-    .sidebar {
-      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
-      padding: 28px 18px 22px; background: var(--sidebar); color: var(--side-text);
+    h1, h2, h3 { line-height: 1.16; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.055em; font-weight: 720; }
+    h2 { font-size: 1.27rem; letter-spacing: -.028em; }
+    h3 { font-size: 1rem; letter-spacing: -.012em; }
+    small, .muted, .aside-note, .empty { color: var(--muted); }
+    a { color: var(--primary); }
+    .shell, .client-shell { min-height: 100vh; }
+    .sidebar, .client-bar { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .bar-inner {
+      width: min(100%, 1160px); margin-inline: auto; padding: 11px 26px; display: flex;
+      gap: 12px 25px; align-items: center; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.06rem; font-weight: 780; letter-spacing: -.038em; }
-    .sidebar .brand { padding: 5px 7px; }
-    .mark {
-      flex: 0 0 34px; display: inline-grid; place-items: center; width: 34px; height: 34px;
-      color: #242d19; background: var(--accent); border-radius: 9px;
-      font-size: 1.34rem; font-weight: 950; font-style: italic; line-height: 1;
+    .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: 1.07rem; font-weight: 810; letter-spacing: -.045em; }
+    .brand-mark { width: .66rem; height: .66rem; background: var(--primary); border-radius: 2px; transform: rotate(45deg); }
+    .nav, .preferences { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav button, .preferences button {
+      min-height: 40px; padding: 6px 10px; border: 0; border-radius: 6px; color: var(--muted);
+      background: transparent; font-size: .9rem; font-weight: 660;
     }
-    .nav { display: grid; gap: 5px; margin-top: 40px; }
-    .nav button {
-      display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 12px;
-      border: 0; border-radius: 10px; text-align: left; background: transparent;
-      color: #c9d1c5; font-size: .94rem; font-weight: 620;
-    }
-    .nav button:hover { background: #2b3329; color: white; }
-    .nav button[aria-current="page"] { color: var(--accent); background: #313e29; }
-    .nav-icon { display: inline-grid; place-items: center; flex: 0 0 19px; font-size: 1.11rem; line-height: 1; }
-    .side-footer { margin-top: auto; padding: 18px 10px 0; border-top: 1px solid #394038; color: #b7c1b2; font-size: .875rem; }
-    .side-footer button, .text-button {
-      padding: 0; min-height: 36px; border: 0; background: transparent; color: inherit; text-align: left;
-      font-weight: 700; text-decoration: underline; text-underline-offset: .22em; text-decoration-color: #919c89;
-    }
-    .main { width: min(100%, 1360px); margin-inline: auto; padding: 38px clamp(20px, 5vw, 68px) 65px; min-width: 0; }
+    .nav button:hover, .preferences button:hover { color: var(--text); background: var(--subtle); }
+    .nav button[aria-current="page"] { color: var(--primary); background: var(--selected); }
+    .preferences { border-left: 1px solid var(--line); padding-left: 9px; }
+    .preferences button { padding-inline: 8px; }
+    .main, .client-main { width: min(100%, 1160px); margin-inline: auto; padding: 39px 26px 65px; min-width: 0; }
+    .client-main { width: min(100%, 850px); }
+    .auth-main { width: min(100%, 510px); }
     #page:focus { outline: 0; }
-    .topline { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 26px; }
-    .topline p, .eyebrow {
-      font-size: .875rem; font-weight: 750; color: #4a5746; letter-spacing: .05em; text-transform: uppercase;
-    }
-    .page-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
-    .page-header p { color: var(--muted); margin-top: 12px; max-width: 64ch; white-space: pre-line; overflow-wrap: anywhere; }
+    .page-header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 23px; flex-wrap: wrap; }
+    .page-header p { color: var(--muted); margin-top: 8px; max-width: 65ch; overflow-wrap: anywhere; white-space: pre-line; }
     .button {
-      display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px;
-      padding: 9px 16px; border: 1px solid transparent; border-radius: 9px;
-      background: var(--text); color: #fff; font-weight: 750; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px;
+      padding: 8px 14px; border: 1px solid transparent; border-radius: 6px; background: var(--primary);
+      color: var(--on-primary); font-size: .94rem; font-weight: 680; text-align: center; text-decoration: none;
     }
-    .button:hover { background: #343c30; }
-    .button.accent { background: var(--accent); color: #1c2712; }
-    .button.accent:hover { background: #ebffb1; }
-    .button.secondary { background: var(--paper); color: var(--text); border-color: #cbd4c4; }
-    .button.secondary:hover { background: #edf2e8; }
-    .button.danger { background: var(--paper); color: #8d2926; border-color: #e0c3be; }
-    .button.danger:hover { background: #fff1ed; }
-    .button.compact { min-height: 38px; padding: 7px 11px; font-size: .875rem; }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
-    .hero {
-      position: relative; isolation: isolate; overflow: hidden; min-height: 225px; display: grid; align-items: center;
-      padding: clamp(22px, 4.1vw, 47px); background: #222b20; color: #f8fff2; border-radius: 19px;
-    }
-    .hero::after {
-      content: ""; z-index: -1; position: absolute; width: min(440px, 56%); aspect-ratio: 1; right: -3%; top: -50%;
-      border-radius: 50%; opacity: .64; transform: rotate(-23deg) scaleX(.85);
-      background: repeating-radial-gradient(circle at center, #20271d 0 24px, #617847 26px 28px, #283522 30px 52px, #95b95c 53px 55px);
-      mask-image: radial-gradient(circle, #000 52%, transparent 76%);
-    }
-    .hero h2 { color: var(--accent); font-size: clamp(1.85rem, 4.1vw, 3.15rem); max-width: 19ch; }
-    .hero p { color: #dee4d6; margin: 11px 0 20px; max-width: 53ch; }
-    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-block: 18px 30px; }
-    .metric {
-      display: grid; text-align: left; color: var(--text); gap: 5px; padding: 17px 19px; min-width: 0;
-      background: var(--paper); border: 1px solid var(--line); border-radius: 13px;
-    }
-    button.metric:hover { border-color: #829772; background: #f8fbed; }
-    .metric .count { font-size: clamp(1.65rem, 4.8vw, 2.5rem); line-height: 1; font-weight: 825; letter-spacing: -.07em; }
-    .metric .label { font-size: .875rem; color: var(--muted); font-weight: 700; }
-    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
-    .panel { padding: 21px; background: var(--paper); border: 1px solid var(--line); border-radius: 15px; min-width: 0; }
-    .panel + .panel.stacked { margin-top: 16px; }
-    .section-heading { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-bottom: 13px; }
-    .section-heading .text-button { font-size: .94rem; }
-    .empty { color: var(--muted); padding-block: 12px; }
-    .item-list { display: grid; gap: 1px; }
-    .item-wrap { display: flex; gap: 13px; align-items: center; border-top: 1px solid var(--line); padding-block: 12px; }
-    .item-wrap:last-child { padding-bottom: 2px; }
+    .button:hover { background: var(--primary-hover); }
+    .button.secondary { background: var(--paper); color: var(--text); border-color: var(--strong-line); }
+    .button.secondary:hover { background: var(--subtle); }
+    .button.danger { background: var(--paper); color: var(--danger); border-color: var(--strong-line); }
+    .button.danger:hover { background: var(--danger-bg); }
+    .button.compact { min-height: 36px; padding: 6px 9px; font-size: .875rem; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .text-button { padding: 3px 0; min-height: 36px; border: 0; background: transparent; color: var(--primary); text-align: left; font-weight: 670; }
+    .text-button:hover { text-decoration: underline; text-underline-offset: .2em; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .metric { display: grid; text-align: left; gap: 6px; padding: 14px 16px; min-width: 0; background: var(--paper); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+    button.metric:hover { border-color: var(--focus); }
+    .metric .count { font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1; font-weight: 730; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .metric .label { font-size: .875rem; color: var(--muted); font-weight: 630; overflow-wrap: anywhere; }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .panel { padding: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+    .section-heading { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+    .empty { padding: 8px 0; }
+    .item-list { display: grid; }
+    .item-wrap { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 8px 0; }
+    .item-wrap:last-child { padding-bottom: 0; }
     .item-wrap:first-child { border-top: 0; padding-top: 0; }
-    .avatar {
-      flex: 0 0 39px; display: grid; place-items: center; width: 39px; height: 39px; background: #e8efd9;
-      border-radius: 10px; color: #35492a; font-size: .875rem; font-weight: 780;
-    }
+    .avatar { flex: 0 0 35px; display: grid; place-items: center; width: 35px; height: 35px; background: var(--selected); color: var(--primary); border-radius: 6px; font-size: .875rem; font-weight: 700; }
     .item { text-align: left; padding: 4px 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
     button.item { border: 0; background: transparent; color: inherit; }
-    button.item:hover strong { text-decoration: underline; text-underline-offset: .2em; }
-    .item strong { display: block; font-size: 1rem; }
-    .item small { display: block; font-size: .875rem; margin-top: 2px; }
-    .search { margin: 0 0 12px; max-width: 365px; }
-    label { display: grid; gap: 5px; font-size: .92rem; font-weight: 710; min-width: 0; }
-    input, select, textarea {
-      width: 100%; min-width: 0; min-height: 44px; padding: 8px 11px; border: 1px solid #bdc9b8;
-      border-radius: 8px; background: #fff; color: var(--text); font-weight: 450;
-    }
-    textarea { resize: vertical; min-height: 82px; }
-    input::placeholder, textarea::placeholder { color: #657160; }
-    .form-grid { display: grid; gap: 15px; }
-    .form-grid > .actions { margin-top: 5px; }
-    .form-intro { margin: 8px 0 16px; }
-    .divider { border-top: 1px solid var(--line); margin-block: 15px; }
-    .builder { display: grid; gap: 13px; margin-top: 15px; }
-    .workout { border: 1px solid var(--line); background: #f8faf1; border-radius: 12px; padding: 15px; }
+    button.item:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+    .item strong, .item small { display: block; }
+    .item small { margin-top: 1px; font-size: .875rem; }
+    .search { margin: 0 0 14px; max-width: 350px; }
+    label { display: grid; gap: 5px; font-size: .9rem; font-weight: 660; min-width: 0; }
+    input, select, textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--strong-line); border-radius: 6px; background: var(--paper); color: var(--text); font-weight: 450; }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    textarea { resize: vertical; min-height: 75px; }
+    .form-grid, .builder, .card-flow { display: grid; gap: 13px; }
+    .form-intro, .program-form-actions, .client-history { margin-block: 12px; }
+    .divider { border-top: 1px solid var(--line); margin-block: 14px; }
+    .builder { margin-top: 5px; }
+    .workout { border: 1px solid var(--line); background: var(--subtle); border-radius: 7px; padding: 14px; }
     .workout-title, .exercise-line { display: grid; align-items: end; gap: 8px; }
-    .workout-title { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 13px; }
-    .exercise-line { grid-template-columns: minmax(115px, 2fr) minmax(65px, .7fr) minmax(76px, .7fr) minmax(100px, 1.25fr) auto; padding-block: 8px; border-top: 1px solid var(--line); }
-    .exercise-line input { min-height: 39px; }
-    .program-form-actions { margin-top: 11px; }
-    .card-flow { display: grid; gap: 16px; }
-    .inline-form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-top: 13px; }
-    .inline-form label { flex: 1 1 245px; }
-    .program-preview { display: grid; gap: 9px; margin-block: 15px; }
-    .program-preview details, details.log { border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; }
-    summary { cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+    .workout-title { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 11px; }
+    .exercise-line { grid-template-columns: minmax(115px, 2fr) minmax(64px, .7fr) minmax(76px, .7fr) minmax(90px, 1.15fr) auto; padding-block: 9px; border-top: 1px solid var(--line); }
+    .exercise-line input { min-height: 37px; }
+    .video-field { grid-column: 1 / -1; margin: 0 0 3px; }
+    .video-field label { margin-top: 8px; }
+    .inline-form, .three-fields { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+    .inline-form label { flex: 1 1 195px; }
+    .three-fields label { flex: 1 1 160px; }
+    .program-preview { display: grid; gap: 7px; margin-block: 12px; }
+    .program-preview > details, details.log, .client-workout { border: 1px solid var(--line); border-radius: 7px; padding: 9px 12px; }
+    summary { font-weight: 680; overflow-wrap: anywhere; }
+    .program-preview ul, details.log ul { margin-block: 7px 0; padding-left: 19px; }
     .program-preview li, details.log li { margin-block: 4px; overflow-wrap: anywhere; }
-    .program-preview ul, details.log ul { margin-block: 8px 0; padding-left: 19px; }
-    .aside-note { color: var(--muted); font-size: .91rem; margin-top: 11px; }
-    .notice { margin-bottom: 15px; padding: 11px 14px; border: 1px solid #d6aa9d; border-radius: 9px; background: #fff1ea; color: #773327; }
-    dialog { border: 1px solid #cbd4c4; border-radius: 15px; width: min(calc(100% - 28px), 480px); padding: 23px; color: var(--text); background: var(--paper); box-shadow: var(--shadow); }
-    dialog::backdrop { background: #12171091; }
-    dialog h2 { margin-bottom: 15px; }
-    #toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 4; max-width: min(calc(100% - 40px), 450px);
-      padding: 11px 16px; background: #1f2c1c; color: #f7fff0; border-radius: 9px; box-shadow: var(--shadow);
-    }
+    .aside-note { font-size: .9rem; margin-top: 9px; }
+    .notice { margin-bottom: 13px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--danger-bg); color: var(--danger); }
+    dialog { border: 1px solid var(--strong-line); border-radius: 8px; width: min(calc(100% - 28px), 540px); padding: 19px; color: var(--text); background: var(--paper); }
+    dialog::backdrop { background: #0c15277f; }
+    dialog h2 { margin-bottom: 12px; }
+    #toast { position: fixed; bottom: 17px; right: 17px; z-index: 4; max-width: min(calc(100% - 34px), 460px); padding: 10px 13px; background: var(--text); color: var(--paper); border-radius: 7px; }
     #toast:empty { display: none; }
-    .client-shell { min-height: 100vh; }
-    .client-bar { padding: 17px 20px; background: var(--sidebar); color: var(--side-text); }
-    .client-bar .brand { width: min(100%, 850px); margin-inline: auto; }
-    .client-main { width: min(100%, 890px); margin-inline: auto; padding: 32px 20px 60px; }
-    .client-main h1 { font-size: clamp(2.4rem, 8vw, 4.45rem); overflow-wrap: anywhere; }
-    .client-main .workout { display: grid; gap: 12px; }
-    .client-main .program-preview { margin-top: 10px; }
-    .client-exercise { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(105px, 28%); gap: 10px; }
+    .client-workout { background: var(--paper); padding: 13px; }
+    .client-workout form { display: grid; gap: 11px; margin-top: 11px; }
+    .client-exercise { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(105px, 29%); gap: 5px 12px; border-top: 1px solid var(--line); padding-top: 10px; }
     .client-exercise p { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
     .client-exercise strong { overflow-wrap: anywhere; }
-    .three-fields { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-    .three-fields label { flex: 1 1 155px; }
+    .exercise-video { grid-column: 1 / -1; margin-block: 0 2px; }
+    .exercise-video .text-button { margin-right: 7px; font-size: .875rem; }
+    .video-frame { width: min(100%, 540px); aspect-ratio: 16 / 9; display: block; border: 1px solid var(--line); border-radius: 6px; background: #000; margin-block: 5px; }
+    .video-frame[hidden] { display: none; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     [hidden] { display: none !important; }
-    @media (max-width: 890px) {
-      .shell { grid-template-columns: 190px minmax(0, 1fr); }
-      .sidebar { padding-inline: 12px; }
-      .main { padding-inline: 24px; }
+    @media (max-width: 810px) {
+      .nav { order: 2; flex: 1 1 100%; }
+      .preferences { border: 0; padding-left: 0; }
       .exercise-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .exercise-line label:first-child { grid-column: 1 / -1; }
     }
-    @media (max-width: 680px) {
-      .shell { display: block; }
-      .sidebar { position: static; height: auto; padding: 12px 12px 7px; }
-      .sidebar .brand { padding: 0 5px 10px; }
-      .nav { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 0; }
-      .nav button { min-height: 38px; gap: 6px; padding: 6px 8px; font-size: .875rem; }
-      .nav-icon { font-size: .95rem; flex-basis: 13px; }
-      .side-footer { display: none; }
-      .main { padding: 21px 14px 42px; }
-      .topline { margin-bottom: 17px; }
-      .split { grid-template-columns: 1fr; gap: 12px; }
-      .metrics { gap: 6px; margin-block: 12px 21px; }
-      .metric { padding: 12px 8px; }
-      .hero::after { width: 80%; right: -36%; top: -12%; }
-      .panel { padding: 15px; }
-    }
-    @media (max-width: 355px) {
-      .nav-icon { display: none; }
-      .metric .label { overflow-wrap: anywhere; }
-      .workout-title { grid-template-columns: 1fr; }
+    @media (max-width: 580px) {
+      .bar-inner { padding: 8px 12px; gap: 4px 7px; }
+      .nav button, .preferences button { padding-inline: 7px; }
+      .main, .client-main { padding: 22px 12px 42px; }
+      .split { grid-template-columns: 1fr; gap: 10px; }
+      .metrics { gap: 6px; margin-bottom: 12px; }
+      .metric { padding: 10px 7px; }
+      .panel { padding: 13px; }
     }
     @media print {
       body { background: white; color: black; }
-      .sidebar, .client-bar, .topline, button, .no-print, #toast, dialog { display: none !important; }
-      .shell { display: block; }
+      .sidebar, .client-bar, button, .no-print, #toast, dialog, .exercise-video { display: none !important; }
       .main, .client-main { padding: 0; }
       .panel, .workout, details.log { break-inside: avoid; }
     }
@@ -216,6 +183,7 @@
   <input id="import-file" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-label="Valitse JSON-tiedosto">
   <noscript>Ota JavaScript käyttöön käyttääksesi valmennusalustaa.</noscript>
   <script id="shared-program" type="application/json"></script>
+  <script id="cloud-config" type="application/json">{}</script>
   <script id="app-logic">
   (function () {
   'use strict';
@@ -228,21 +196,200 @@
   const coachKey = 'strenghtbyelias-coach-v1';
   const clientKey = 'strenghtbyelias-client-v1';
   const fileLimit = 8 * 1024 * 1024;
-  const brand = '<div class="brand"><span class="mark" aria-hidden="true">s</span><span>strenghtbyelias</span></div>';
+  const brand = '<div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>strenghtbyelias</span></div>';
   const labels = {
-    dashboard: ['Valmennus', '▦'],
-    clients: ['Asiakkaat', '◎'],
-    programs: ['Ohjelmat', '▤'],
-    backup: ['Varmuuskopio', '□'],
+    dashboard: 'Valmennus',
+    clients: 'Asiakkaat',
+    programs: 'Ohjelmat',
+    backup: 'Varmuuskopio',
   };
 
-  let embedded = null;
-  try {
-    embedded = sharedProgram.textContent.trim() ? parsePacket(JSON.parse(sharedProgram.textContent)) : null;
-  } catch {
-    // An invalid embedded packet leaves the program import screen available.
+  const translations = {
+    "Valmennus": "Coaching",
+    "Asiakkaat": "Clients",
+    "Ohjelmat": "Programs",
+    "Varmuuskopio": "Backup",
+    "Kieli ja teema": "Language and appearance",
+    "Päävalikko": "Main navigation",
+    "Vaalea tila": "Light mode",
+    "Tumma tila": "Dark mode",
+    "Uusi ohjelma": "New program",
+    "Lisää asiakas": "Add client",
+    "Valmennuksen luvut": "Coaching totals",
+    "Treeniohjelmat": "Training programs",
+    "Kirjatut treenit": "Logged workouts",
+    "Katso kaikki": "View all",
+    "Ei vielä asiakkaita.": "No clients yet.",
+    "Ei vielä ohjelmia.": "No programs yet.",
+    "Käytä esimerkkipohjaa": "Use sample program",
+    "Odottaa treeniohjelmaa": "No program assigned",
+    "1 treeni": "1 workout",
+    "Hae asiakasta": "Find a client",
+    "Kirjoita nimi": "Enter a name",
+    "Hakusanalla ei löytynyt asiakkaita.": "No matching clients.",
+    "Tee oma ohjelma tai aloita muokattavasta esimerkkipohjasta.": "Create your own program or edit the sample.",
+    "Tallennetut treeniohjelmat näkyvät täällä.": "Saved programs will appear here.",
+    "Luo treeniohjelma": "Create program",
+    "Muokkaa asiakasta": "Edit client",
+    "Nimi tai nimimerkki": "Name or nickname",
+    "Tavoite": "Goal",
+    "Tallenna": "Save",
+    "Peruuta": "Cancel",
+    "Sulje": "Close",
+    "Kaikki asiakkaat": "All clients",
+    "Muokkaa": "Edit",
+    "Treeniohjelma": "Training program",
+    "Annettu": "Assigned",
+    "Jaa asiakaslinkki": "Share client link",
+    "Lataa treenisivu": "Download workout page",
+    "Lataa ohjelma (JSON)": "Download program (JSON)",
+    "Asiakkaalla ei ole vielä ohjelmaa.": "No program assigned yet.",
+    "Vaihda aktiivinen ohjelma": "Change active program",
+    "Valitse ohjelma": "Select a program",
+    "Anna ohjelma": "Assign program",
+    "Treeniseuranta": "Workout history",
+    "Ei vielä treenimerkintöjä.": "No workouts logged yet.",
+    "Tuo treenimerkinnät": "Import workout logs",
+    "Poista asiakas": "Delete client",
+    "Koko kehon treeni": "Full-body program",
+    "Treeni A": "Workout A",
+    "Treeni B": "Workout B",
+    "Jalkaprässi": "Leg press",
+    "Käsipainopenkkipunnerrus": "Dumbbell bench press",
+    "Ylätalja": "Lat pulldown",
+    "Askelkyykky": "Lunge",
+    "Pystypunnerrus": "Overhead press",
+    "Alatalja": "Seated cable row",
+    "Treenin nimi": "Workout name",
+    "Treeni": "Workout",
+    "Poista treeni": "Remove workout",
+    "Liike": "Exercise",
+    "Sarjat": "Sets",
+    "Toistot": "Reps",
+    "Lisäohje": "Cue",
+    "Poista": "Remove",
+    "Lisää liike": "Add exercise",
+    "Muokkaa ohjelmaa": "Edit program",
+    "Uusi treeniohjelma": "New training program",
+    "Asiakkaalle jo annettu ohjelma säilyy omana kopionaan.": "Programs already assigned to clients keep their saved version.",
+    "Ohjelman nimi": "Program name",
+    "Ohje asiakkaalle": "Instructions for the client",
+    "Lisää treeni": "Add workout",
+    "Tallenna ohjelma": "Save program",
+    "Poista ohjelma": "Delete program",
+    "Esimerkkivideo": "Demo video",
+    "Videon linkki": "Video URL",
+    "Näytä esimerkkivideo": "Show demo video",
+    "Avaa esimerkkivideo": "Open demo video",
+    "Avaa video uudessa välilehdessä": "Open video in a new tab",
+    "Sulje esimerkkivideo": "Hide demo video",
+    "Asiakkaat, ohjelmat ja treenimerkinnät tallentuvat tähän selaimeen. Varmuuskopiolla voit palauttaa ne tai jatkaa toisella laitteella.": "Clients, programs and workouts are stored in this browser. Download a backup to restore them or move them to another device.",
+    "Voit ladata yhteisen työtilan tiedot varmuuskopioksi.": "Download a backup of the shared workspace.",
+    "Lataa tiedot": "Download data",
+    "Lataa varmuuskopio": "Download backup",
+    "Palauta tiedot": "Restore data",
+    "Palautus korvaa selaimessa olevat valmennustiedot.": "Restoring replaces the coaching data in this browser.",
+    "Palautus korvaa yhteisen työtilan asiakas- ja ohjelmatiedot.": "Restoring replaces the clients and programs in the shared workspace.",
+    "Tuo varmuuskopio": "Import backup",
+    "Avaa treeninäkymä": "Open workout view",
+    "Poista merkintä": "Delete entry",
+    "Linkki on vanhentunut tai ohjelmaa ei voitu avata.": "The link expired or the program could not be opened.",
+    "Linkki on puutteellinen tai ohjelmaa ei voitu avata.": "The link is incomplete or the program could not be opened.",
+    "Ladataan ohjelmaa…": "Loading program…",
+    "Avaa valmentajaltasi saamasi linkki tai ohjelmatiedosto.": "Open the link or program file from your coach.",
+    "Treeninäkymä": "Workout view",
+    "Yritä uudelleen": "Try again",
+    "Avaa ohjelma (JSON)": "Open program (JSON)",
+    "Paino tai toteuma": "Weight or result",
+    "esim. 20 kg": "e.g. 20 kg",
+    "Päivä": "Date",
+    "Huomio treenistä": "Workout note",
+    "Kirjaa treeni": "Log workout",
+    "Avaa toinen ohjelma": "Open another program",
+    "Lataa valmentajalle": "Download for your coach",
+    "Merkinnät näkyvät myös valmentajallesi.": "Your coach can also see these entries.",
+    "Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.": "Entries are saved in this browser. Download them to send to your coach.",
+    "Asiakaslinkki": "Client link",
+    "Lähetä linkki asiakkaalle. Jokainen linkin saanut voi avata ohjelman.": "Send this link to your client. Anyone with the link can open the program.",
+    "Kopioi linkki": "Copy link",
+    "Linkki kopioitu.": "Link copied.",
+    "Kopioi valittu osoite.": "Copy the selected link.",
+    "Asiakaslinkkiä ei voitu luoda.": "Could not create the client link.",
+    "Ohjelma on liian pitkä jaettavaksi linkkinä. Lataa ohjelmatiedosto.": "This program is too long for a link. Download the program file.",
+    "Asiakaslinkin voi luoda verkossa avatusta sovelluksesta.": "Open the app on the web to create a client link.",
+    "Asiakastiedot päivitetty.": "Client updated.",
+    "Asiakas lisätty.": "Client added.",
+    "Anna asiakkaalle nimi tai nimimerkki.": "Enter a name or nickname.",
+    "Lisää esimerkkivideolle toimiva HTTPS-osoite.": "Enter a valid HTTPS URL for the demo video.",
+    "Täytä ohjelman, treenien ja liikkeiden nimet sekä sarjat ja toistot.": "Enter names for the program, workouts and exercises, and fill in the sets and reps.",
+    "Treeniohjelma tallennettu.": "Program saved.",
+    "Valitse ensin tallennettu ohjelma.": "Select a saved program first.",
+    "Treeniohjelma annettu asiakkaalle.": "Program assigned.",
+    "Asiakas poistettu.": "Client deleted.",
+    "Ohjelma poistettu.": "Program deleted.",
+    "Anna asiakkaalle ensin treeniohjelma.": "Assign a program to the client first.",
+    "Treeniohjelma ladattu.": "Program downloaded.",
+    "Valitse tämä päivä tai aiempi päivä.": "Select today or an earlier date.",
+    "Treeni kirjattu.": "Workout logged.",
+    "Treenimerkinnät ladattu.": "Workout logs downloaded.",
+    "Ei uusia merkintöjä.": "No new entries.",
+    "Yksi treenimerkintä tuotu.": "One workout entry imported.",
+    "Tiedosto kuuluu toiselle asiakkaalle tai ohjelmalle.": "This file belongs to a different client or program.",
+    "Tiedosto on liian suuri. Enimmäiskoko on 8 Mt.": "This file is too large. The limit is 8 MB.",
+    "Treeniohjelma avattu.": "Program opened.",
+    "Varmuuskopio palautettu.": "Backup restored.",
+    "Tiedosto ei ole kelvollinen JSON-tiedosto.": "The file is not valid JSON.",
+    "Tiedoston sisältöä ei tunnistettu.": "The file content was not recognized.",
+    "Ohjelmassa voi olla enintään 60 treeniä.": "A program can contain up to 60 workouts.",
+    "Treenissä voi olla enintään 75 liikettä.": "A workout can contain up to 75 exercises.",
+    "Hylätäänkö tallentamattomat ohjelmamuutokset?": "Discard unsaved program changes?",
+    "Korvataanko tämän selaimen valmennustiedot varmuuskopiolla?": "Replace the coaching data in this browser with this backup?",
+    "Korvataanko yhteisen työtilan asiakas- ja ohjelmatiedot?": "Replace the clients and programs in the shared workspace?",
+    "Poistetaanko tämä treenimerkintä?": "Delete this workout entry?",
+    "Treenimerkintä poistettu.": "Workout entry deleted.",
+    "Tietoja muutettiin toisessa välilehdessä. Näkymä päivitettiin. Yritä uudelleen.": "Another tab changed the data. The view was refreshed. Try again.",
+    "Tallennus ei onnistunut. Tarkista selaimen tallennustila ja käyttöoikeudet.": "Could not save. Check browser storage and permissions.",
+    "Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.": "Could not open browser storage. Try another browser or restore a backup on another device.",
+    "Ylläpitäjän kirjautuminen": "Admin sign-in",
+    "Yhdistetään…": "Connecting…",
+    "Sähköposti": "Email",
+    "Salasana": "Password",
+    "Kirjaudu sisään": "Sign in",
+    "Kirjaudu ulos": "Sign out",
+    "Tällä tilillä ei ole ylläpitäjäoikeuksia.": "This account does not have admin access.",
+    "Kirjautuminen ei onnistunut. Tarkista tiedot ja yhteys.": "Could not sign in. Check your credentials and connection.",
+    "Toinen ylläpitäjä ehti tallentaa ensin. Näkymä päivitettiin. Yritä uudelleen.": "Another admin saved first. The view was refreshed. Try again.",
+    "Tallennus ei onnistunut. Tarkista verkkoyhteys.": "Could not save. Check your connection.",
+    "Treeniä ei voitu tallentaa. Tarkista yhteys ja ohjelmalinkki.": "Could not log the workout. Check your connection and program link.",
+    "Tietoja ei voitu ladata. Tarkista verkkoyhteys.": "Could not load data. Check your connection.",
+    "Päivitä": "Refresh"
+  };
+
+  function t(text) {
+    return language === 'en' && Object.hasOwn(translations, text) ? translations[text] : text;
   }
-  const clientMode = Boolean(sharedProgram.textContent.trim()) || new URLSearchParams(location.search).get('tila') === 'asiakas';
+
+  let language = readPreference('language') === 'en' ? 'en' : 'fi';
+  let theme = readPreference('theme') || (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const cloud = cloudSettings();
+  const link = new URLSearchParams((location.hash || '').slice(1));
+  const remoteShare = link.get('avain') || '';
+  const encoded = link.get('ohjelma');
+  let session = null;
+  let authorized = false;
+  let syncing = false;
+  let saving = false;
+  let revision = 0;
+  let remoteLogs = [];
+  let embedded = null;
+  let badShare = false;
+  try {
+    if (sharedProgram.textContent.trim()) embedded = parsePacket(JSON.parse(sharedProgram.textContent));
+    else if (encoded) embedded = decodePacket(encoded);
+  } catch {
+    badShare = true;
+  }
+  const clientMode = Boolean(sharedProgram.textContent.trim() || encoded || remoteShare) || new URLSearchParams(location.search).get('tila') === 'asiakas';
   const storageKey = clientMode ? clientKey : coachKey;
   const emptyState = () => clientMode ? { version: 1, packet: null, logs: [] } : { version: 1, clients: [], programs: [] };
   let storageProblem = false;
@@ -293,6 +440,134 @@
     return values;
   }
 
+  function normalizeVideo(value = '') {
+    const input = valueOf(value, 1200).trim();
+    if (!input) return '';
+    let url;
+    try { url = new URL(input); } catch { throw new Error('video_url'); }
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('video_url');
+    return valueOf(url.href, 1200);
+  }
+
+  function videoSource(value) {
+    const url = new URL(normalizeVideo(value));
+    const host = url.hostname;
+    const parts = url.pathname.split('/').filter(Boolean);
+    let id = '';
+    if (host === 'youtu.be') id = parts[0];
+    if (['www.youtube.com', 'youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com'].includes(host)) {
+      id = parts[0] === 'watch' ? url.searchParams.get('v') : ['shorts', 'embed', 'live'].includes(parts[0]) ? parts[1] : '';
+    }
+    if (/^[A-Za-z0-9_-]{11}$/.test(id || '')) {
+      return { kind: 'embed', url: `https://www.youtube-nocookie.com/embed/${id}` };
+    }
+    if (['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(host)) {
+      id = parts[0] === 'video' ? parts[1] : parts[0];
+      if (/^\d{1,15}$/.test(id || '')) {
+        const embed = new URL(`https://player.vimeo.com/video/${id}`);
+        const hash = url.searchParams.get('h') || (parts[0] === 'video' ? parts[2] : parts[1]);
+        if (/^[a-f\d]{5,32}$/i.test(hash || '')) embed.searchParams.set('h', hash);
+        return { kind: 'embed', url: embed.href };
+      }
+    }
+    if (/\.(mp4|webm|ogv|ogg)$/i.test(url.pathname)) return { kind: 'file', url: url.href };
+    return null;
+  }
+
+  function videoView(exercise) {
+    const player = videoSource(exercise.video);
+    return `<div class="exercise-video">
+      ${player ? `<button class="text-button" type="button" data-action="play-video" data-kind="${player.kind}" data-url="${esc(player.url)}" data-title="${esc(exercise.name)}">${t('Näytä esimerkkivideo')}</button>` : ''}
+      <a class="text-button" href="${esc(exercise.video)}" target="_blank" rel="noopener noreferrer">${t(player ? 'Avaa video uudessa välilehdessä' : 'Avaa esimerkkivideo')}</a>
+    </div>`;
+  }
+
+  function toggleVideo(control) {
+    const existing = control.parentElement.querySelector('.video-frame');
+    if (existing) {
+      existing.remove();
+      control.textContent = t('Näytä esimerkkivideo');
+      return;
+    }
+    const { kind, url, title } = control.dataset;
+    const player = document.createElement(kind === 'file' ? 'video' : 'iframe');
+    player.className = 'video-frame';
+    player.title = `${t('Esimerkkivideo')} · ${title}`;
+    if (kind === 'file') {
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'metadata';
+    } else {
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.allowFullscreen = true;
+      player.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    }
+    player.src = url;
+    control.parentElement.append(player);
+    control.textContent = t('Sulje esimerkkivideo');
+  }
+
+  function encodePacket(packet) {
+    const bytes = new TextEncoder().encode(JSON.stringify(packet));
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodePacket(value) {
+    requireValue(/^[A-Za-z0-9_-]{1,16000}$/.test(value));
+    const bytes = Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), character => character.charCodeAt(0));
+    return parsePacket(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  }
+
+  function linkFor(value, key = 'ohjelma') {
+    const url = new URL(location.href);
+    if (!['https:', 'http:'].includes(url.protocol)) return '';
+    url.search = '?tila=asiakas';
+    url.hash = `${key}=${value}`;
+    return url.href;
+  }
+
+  async function shareProgram(id) {
+    const client = state.clients.find(item => item.id === id);
+    const assignment = client && assignmentFor(client);
+    if (!assignment) return;
+    const packet = { type: 'strenghtbyelias-program', version: 1, assignment };
+    let url;
+    try {
+      if (cloud) {
+        const token = await rpc('pt_issue_link', { p_assignment: assignment.id }, true);
+        url = linkFor(token, 'avain');
+      } else {
+        const encoded = encodePacket(packet);
+        if (encoded.length > 16000) return say('Ohjelma on liian pitkä jaettavaksi linkkinä. Lataa ohjelmatiedosto.');
+        url = linkFor(encoded);
+      }
+    } catch {
+      return say('Asiakaslinkkiä ei voitu luoda.');
+    }
+    if (!url) return say('Asiakaslinkin voi luoda verkossa avatusta sovelluksesta.');
+    modal.innerHTML = `<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${t('Asiakaslinkki')}</h2>
+      <div class="form-grid">
+        <p>${t('Lähetä linkki asiakkaalle. Jokainen linkin saanut voi avata ohjelman.')}</p>
+        <label>${t('Asiakaslinkki')}<input id="share-url" type="url" readOnly value="${esc(url)}"></label>
+        <div class="actions">${button('copy-link', 'Kopioi linkki')} <a class="button secondary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t('Avaa treeninäkymä')}</a>${button('close-modal', 'Sulje', 'secondary')}</div>
+      </div></dialog>`;
+    modal.querySelector('dialog').showModal();
+  }
+
+  async function copyLink() {
+    const input = document.getElementById('share-url');
+    try {
+      await navigator.clipboard.writeText(input.value);
+      say('Linkki kopioitu.');
+    } catch {
+      input.focus();
+      input.select();
+      say('Kopioi valittu osoite.');
+    }
+  }
+
   function parseProgram(value) {
     const workouts = uniqueIds(arrayOf(value.workouts, 60, workout => {
       const exercises = uniqueIds(arrayOf(workout.exercises, 75, exercise => ({
@@ -301,6 +576,7 @@
         sets: valueOf(exercise.sets, 12, true),
         reps: valueOf(exercise.reps, 24, true),
         note: valueOf(exercise.note, 160),
+        video: normalizeVideo(exercise.video),
       })));
       requireValue(exercises.length);
       return { id: idOf(workout.id), name: valueOf(workout.name, 90, true), exercises };
@@ -360,7 +636,8 @@
     return parsed;
   }
 
-  function save(next) {
+  async function save(next) {
+    if (cloud && !clientMode) return saveRemote(next);
     try {
       requireValue(storageWritable);
       if (localStorage.getItem(storageKey) !== rawState) {
@@ -394,7 +671,7 @@
   }
 
   function formatDate(date) {
-    return new Intl.DateTimeFormat('fi-FI', { dateStyle: 'medium' }).format(new Date(date + 'T12:00:00'));
+    return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'fi-FI', { dateStyle: 'medium' }).format(new Date(date + 'T12:00:00'));
   }
 
   function esc(value) {
@@ -405,20 +682,20 @@
 
   function say(message) {
     clearTimeout(toastTimer);
-    toast.textContent = message;
+    toast.textContent = t(message);
     toastTimer = setTimeout(() => { toast.textContent = ''; }, 6000);
   }
 
   function label(name, field, value, maxLength, options = '') {
-    return `<label>${name}<input name="${field}" value="${esc(value)}" maxlength="${maxLength}" ${options}></label>`;
+    return `<label>${t(name)}<input name="${field}" value="${esc(value)}" maxlength="${maxLength}" ${options}></label>`;
   }
 
   function button(action, name, style = '', id = '') {
-    return `<button type="button" class="button ${style}" data-action="${action}" data-id="${id}">${name}</button>`;
+    return `<button type="button" class="button ${style}" data-action="${action}" data-id="${id}">${t(name)}</button>`;
   }
 
   function textButton(action, name) {
-    return `<button type="button" class="text-button" data-action="${action}">${name}</button>`;
+    return `<button type="button" class="text-button" data-action="${action}">${t(name)}</button>`;
   }
 
   function heading(title, description = '', actions = '') {
@@ -427,34 +704,268 @@
 
   function warning() {
     return storageProblem
-      ? '<p class="notice" role="alert">Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.</p>'
+      ? `<p class="notice" role="alert">${t('Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.')}</p>`
       : '';
   }
 
+  function readPreference(key) {
+    try { return localStorage.getItem('strenghtbyelias-' + key); } catch { return null; }
+  }
+
+  function changePreference(key, value) {
+    if (key === 'language') language = value;
+    else theme = value;
+    try { localStorage.setItem('strenghtbyelias-' + key, value); } catch { /* Preference stays active in this tab. */ }
+    if (key === 'theme') document.documentElement.dataset.theme = value;
+    if (key === 'language') {
+      modal.replaceChildren();
+      render();
+    } else {
+      const current = document.querySelector('[data-action="theme"]');
+      if (current) current.textContent = t(theme === 'dark' ? 'Vaalea tila' : 'Tumma tila');
+    }
+  }
+
+  function cloudSettings() {
+    try {
+      const value = JSON.parse(document.getElementById('cloud-config').textContent);
+      const project = new URL(value.url);
+      const key = value.publishableKey;
+      if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(project.origin) || project.href !== project.origin + '/' ||
+          typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null;
+      return { origin: project.origin, key };
+    } catch { return null; }
+  }
+
+  function sessionKey() {
+    return `strenghtbyelias-session:${cloud.origin}`;
+  }
+
+  function saveSession(value) {
+    session = value;
+    try {
+      if (value) sessionStorage.setItem(sessionKey(), JSON.stringify(value));
+      else sessionStorage.removeItem(sessionKey());
+    } catch { /* Authentication still works for the open page. */ }
+  }
+
+  async function cloudRequest(path, payload, accessToken = '') {
+    if (!cloud) throw new Error('cloud_missing');
+    const headers = { apikey: cloud.key, 'Content-Type': 'application/json' };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(cloud.origin + path, { method: 'POST', headers, body: JSON.stringify(payload) });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      const error = new Error(body.code || 'cloud_error');
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204 ? null : response.json();
+  }
+
+  let refreshing = null;
+  async function getAccessToken() {
+    if (!session) throw new Error('signed_out');
+    if (session.expires_at * 1000 > Date.now() + 30000) return session.access_token;
+    if (!refreshing) {
+      const previousSession = session;
+      refreshing = cloudRequest('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token })
+        .then(value => {
+          if (session !== previousSession) throw new Error('signed_out');
+          saveSession(value);
+          return value.access_token;
+        })
+        .finally(() => { refreshing = null; });
+    }
+    return refreshing;
+  }
+
+  async function rpc(name, data, admin = false) {
+    return cloudRequest(`/rest/v1/rpc/${name}`, data, admin ? await getAccessToken() : '');
+  }
+
+  function signInView() {
+    return `${heading(t('Ylläpitäjän kirjautuminen'))}
+      ${syncing ? `<p>${t('Yhdistetään…')}</p>` : `<form class="panel form-grid" data-form="sign-in">
+        <label>${t('Sähköposti')}<input type="email" name="email" autocomplete="username" required></label>
+        <label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="actions"><button class="button" type="submit">${t('Kirjaudu sisään')}</button></div>
+      </form>`}`;
+  }
+
+  async function signIn(form) {
+    if (syncing) return;
+    const data = new FormData(form);
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    syncing = true;
+    try {
+      saveSession(await cloudRequest('/auth/v1/token?grant_type=password', {
+        email: data.get('email').trim(), password: data.get('password'),
+      }));
+      await readCloudState();
+      authorized = true;
+    } catch (error) {
+      saveSession(null);
+      say(error.status === 403 ? 'Tällä tilillä ei ole ylläpitäjäoikeuksia.' : 'Kirjautuminen ei onnistunut. Tarkista tiedot ja yhteys.');
+    } finally {
+      syncing = false;
+      if (authorized) render(true);
+      else submit.disabled = false;
+    }
+  }
+
+  async function signOut() {
+    if (saving || syncing || !session) return;
+    const access = session.access_token;
+    clearCloudSession();
+    render(true);
+    try { await cloudRequest('/auth/v1/logout', {}, access); } catch { /* Local session is already cleared. */ }
+  }
+
+  function clearCloudSession() {
+    authorized = false;
+    saveSession(null);
+    state = emptyState();
+    remoteLogs = [];
+    active = 'dashboard';
+    activeClient = '';
+    draft = null;
+    modal.replaceChildren();
+  }
+
+  function clientLogs(client) {
+    const ids = new Set(client.assignments.map(assignment => assignment.id));
+    const logs = new Map(client.logs.map(log => [log.id, log]));
+    for (const log of remoteLogs) if (ids.has(log.assignmentId)) logs.set(log.id, log);
+    return [...logs.values()];
+  }
+
+  async function readCloudState() {
+    const snapshot = await rpc('pt_workspace_read', {}, true);
+    requireValue(Number.isSafeInteger(snapshot.revision));
+    state = parseState(snapshot.data);
+    remoteLogs = arrayOf(snapshot.logs, 5000, parseLog);
+    revision = snapshot.revision;
+  }
+
+  async function saveRemote(next) {
+    if (!authorized || saving || syncing) return false;
+    saving = true;
+    try {
+      const parsed = parseState(next);
+      const result = await rpc('pt_workspace_write', { p_revision: revision, p_data: parsed }, true);
+      if (result === null) {
+        await readCloudState();
+        render();
+        say('Toinen ylläpitäjä ehti tallentaa ensin. Näkymä päivitettiin. Yritä uudelleen.');
+        return false;
+      }
+      requireValue(Number.isSafeInteger(result));
+      state = parsed;
+      revision = result;
+      return true;
+    } catch (error) {
+      if ([401, 403].includes(error.status)) {
+        clearCloudSession();
+        render(true);
+      }
+      say('Tallennus ei onnistunut. Tarkista verkkoyhteys.');
+      return false;
+    } finally { saving = false; }
+  }
+
+  async function readRemoteProgram() {
+    if (!/^[a-f0-9]{48}$/.test(remoteShare)) throw new Error('invalid_link');
+    const snapshot = await rpc('pt_client_read', { p_token: remoteShare });
+    embedded = parsePacket(snapshot.packet);
+    state.logs = arrayOf(snapshot.logs, 5000, parseLog);
+  }
+
+  async function recordRemote(entry, workout, data) {
+    if (saving) return false;
+    saving = true;
+    try {
+      const saved = await rpc('pt_client_log', {
+        p_token: remoteShare, p_id: entry.id, p_workout: workout.id, p_date: entry.date,
+        p_note: entry.note, p_actual: workout.exercises.map(exercise => data.get(exercise.id).trim()),
+      });
+      const log = parseLog(saved);
+      state.logs = [...state.logs.filter(item => item.id !== log.id), log];
+      return true;
+    } catch {
+      say('Treeniä ei voitu tallentaa. Tarkista yhteys ja ohjelmalinkki.');
+      return false;
+    } finally { saving = false; }
+  }
+
+  async function syncFromCloud() {
+    if (!cloud || syncing || saving || (!remoteShare && !session)) return;
+    syncing = true;
+    try {
+      if (remoteShare) await readRemoteProgram();
+      else {
+        await readCloudState();
+        authorized = true;
+      }
+    } catch (error) {
+      if (remoteShare) {
+        embedded = null;
+        state.logs = [];
+      } else if ([401, 403].includes(error.status)) clearCloudSession();
+      say('Tietoja ei voitu ladata. Tarkista verkkoyhteys.');
+    } finally {
+      syncing = false;
+      render();
+    }
+  }
+
+  function startApp() {
+    if (cloud && !clientMode) {
+      state = emptyState();
+      try { session = JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+    }
+    syncing = Boolean(cloud && (remoteShare || session));
+    render();
+    if (syncing) {
+      syncing = false;
+      void syncFromCloud();
+    }
+  }
+
+  function preferences() {
+    return `<div class="preferences" aria-label="${t('Kieli ja teema')}">
+      <button type="button" data-action="language" aria-label="${language === 'fi' ? 'Switch to English' : 'Vaihda suomeksi'}">${language === 'fi' ? 'EN' : 'FI'}</button>
+      <button type="button" data-action="theme">${t(theme === 'dark' ? 'Vaalea tila' : 'Tumma tila')}</button>
+      ${cloud && session && !clientMode ? `<button type="button" data-action="sign-out">${t('Kirjaudu ulos')}</button>` : ''}
+    </div>`;
+  }
+
   function render(focus = false) {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.theme = theme;
+    document.title = `${t(clientMode ? 'Treeninäkymä' : 'Valmennus')} | strenghtbyelias`;
+    const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
     if (clientMode) {
-      app.innerHTML = `<div class="client-shell"><header class="client-bar">${brand}</header><main id="page" class="client-main" tabindex="-1">${warning()}${clientView()}</main></div>`;
+      app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${clientView()}</main></div>`;
+    } else if (cloud && !authorized) {
+      app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${signInView()}</main></div>`;
     } else {
       const current = active === 'editor' ? 'programs' : active === 'client' ? 'clients' : active;
-      const nav = Object.entries(labels).map(([key, [title, icon]]) => (
-        `<button type="button" ${key === current ? 'aria-current="page"' : ''} data-action="nav" data-id="${key}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</button>`
-      )).join('');
+      const nav = Object.entries(labels).map(([key, title]) =>
+        `<button type="button" ${key === current ? 'aria-current="page"' : ''} data-action="nav" data-id="${key}">${t(title)}</button>`
+      ).join('');
       const views = { dashboard, clients: clientsView, programs: programsView, client: clientDetails, editor: editorView, backup: backupView };
       app.innerHTML = `<div class="shell">
-        <aside class="sidebar">${brand}<nav class="nav" aria-label="Päävalikko">${nav}</nav>
-          <div class="side-footer">${textButton('client-mode', 'Avaa treeninäkymä')}</div>
-        </aside>
-        <main class="main" id="page" tabindex="-1">
-          <div class="topline"><p>Valmentajan työtila</p>${button('new-client', 'Lisää asiakas', 'secondary compact')}</div>
-          ${warning()}${views[active]()}
-        </main>
+        <header class="sidebar"><div class="bar-inner">${brand}<nav class="nav" aria-label="${t('Päävalikko')}">${nav}</nav>${preferences()}</div></header>
+        <main class="main" id="page" tabindex="-1">${warning()}${views[active]()}</main>
       </div>`;
     }
     if (focus) document.getElementById('page').focus();
   }
 
   function openView(view, id = '') {
-    if (active === 'editor' && draft && editorChanged() && !confirm('Hylätäänkö tallentamattomat ohjelmamuutokset?')) return;
+    if (active === 'editor' && draft && editorChanged() && !confirm(t('Hylätäänkö tallentamattomat ohjelmamuutokset?'))) return;
     if (view !== 'editor') draft = null;
     active = view;
     activeClient = id;
@@ -477,11 +988,12 @@
   }
 
   function clientRow(client) {
-    return itemRow(initials(client.name), client.name, assignmentFor(client)?.program.title || 'Odottaa treeniohjelmaa', 'view-client', client.id);
+    return itemRow(initials(client.name), client.name, assignmentFor(client)?.program.title || t('Odottaa treeniohjelmaa'), 'view-client', client.id);
   }
 
   function workoutCount(program) {
-    return program.workouts.length === 1 ? '1 treeni' : `${program.workouts.length} treeniä`;
+    return program.workouts.length === 1 ? t('1 treeni') :
+      `${program.workouts.length} ${language === 'en' ? 'workouts' : 'treeniä'}`;
   }
 
   function programRow(program) {
@@ -489,52 +1001,47 @@
   }
 
   function dashboard() {
-    const total = state.clients.reduce((count, client) => count + client.logs.length, 0);
-    return `${heading('Valmennus')}
-      <section class="hero"><div>
-        <h2>Rakenna seuraava treeniohjelma.</h2>
-        <p>Lisää liikkeet, sarjat ja toistot ja anna asiakkaalle oma ohjelmatiedosto.</p>
-        ${button('new-program', 'Luo treeniohjelma', 'accent')}
-      </div></section>
-      <section class="metrics" aria-label="Valmennuksen luvut">
-        <button type="button" class="metric" data-action="nav" data-id="clients"><span class="count">${state.clients.length}</span><span class="label">Asiakkaat</span></button>
-        <button type="button" class="metric" data-action="nav" data-id="programs"><span class="count">${state.programs.length}</span><span class="label">Treeniohjelmat</span></button>
-        <div class="metric"><span class="count">${total}</span><span class="label">Kirjatut treenit</span></div>
+    const total = state.clients.reduce((count, client) => count + clientLogs(client).length, 0);
+    return `${heading(t('Valmennus'), '', button('new-program', 'Uusi ohjelma') + button('new-client', 'Lisää asiakas', 'secondary') + (cloud ? button('sync', 'Päivitä', 'secondary') : ''))}
+      <section class="metrics" aria-label="${t('Valmennuksen luvut')}">
+        <button type="button" class="metric" data-action="nav" data-id="clients"><span class="count">${state.clients.length}</span><span class="label">${t('Asiakkaat')}</span></button>
+        <button type="button" class="metric" data-action="nav" data-id="programs"><span class="count">${state.programs.length}</span><span class="label">${t('Treeniohjelmat')}</span></button>
+        <div class="metric"><span class="count">${total}</span><span class="label">${t('Kirjatut treenit')}</span></div>
       </section>
       <div class="split">
-        <section class="panel"><div class="section-heading"><h2>Asiakkaat</h2>${textButton('clients', 'Katso kaikki')}</div>
-          ${state.clients.length ? `<div class="item-list">${state.clients.slice(-4).reverse().map(clientRow).join('')}</div>` : '<p class="empty">Lisää ensimmäinen asiakkaasi, niin voit antaa hänelle treeniohjelman.</p>'}
+        <section class="panel"><div class="section-heading"><h2>${t('Asiakkaat')}</h2>${textButton('clients', 'Katso kaikki')}</div>
+          ${state.clients.length ? `<div class="item-list">${state.clients.slice(-4).reverse().map(clientRow).join('')}</div>` : `<p class="empty">${t('Ei vielä asiakkaita.')}</p>`}
         </section>
-        <section class="panel"><div class="section-heading"><h2>Ohjelmat</h2>${textButton('programs', 'Katso kaikki')}</div>
-          ${state.programs.length ? `<div class="item-list">${state.programs.slice(-4).reverse().map(programRow).join('')}</div>` : `<p class="empty">Aloita tyhjästä tai muokkaa esimerkkiohjelmaa.</p>${button('sample-program', 'Käytä esimerkkipohjaa', 'secondary compact')}`}
+        <section class="panel"><div class="section-heading"><h2>${t('Ohjelmat')}</h2>${textButton('programs', 'Katso kaikki')}</div>
+          ${state.programs.length ? `<div class="item-list">${state.programs.slice(-4).reverse().map(programRow).join('')}</div>` : `<p class="empty">${t('Ei vielä ohjelmia.')}</p>${button('sample-program', 'Käytä esimerkkipohjaa', 'secondary compact')}`}
         </section>
       </div>`;
   }
 
   function clientsView() {
-    return `${heading('Asiakkaat', 'Avaa asiakaskortti antaaksesi ohjelman tai tarkistaaksesi treenimerkinnät.')}
+    return `${heading(t('Asiakkaat'), '', button('new-client', 'Lisää asiakas'))}
       <section class="panel">
         ${state.clients.length
-          ? `<label class="search">Hae asiakasta<input id="client-search" type="search" placeholder="Kirjoita nimi"></label><div class="item-list" id="client-list">${state.clients.slice().reverse().map(clientRow).join('')}</div>`
-          : '<p class="empty">Ei vielä asiakkaita.</p>'}
+          ? `<label class="search">${t('Hae asiakasta')}<input id="client-search" type="search" placeholder="${t('Kirjoita nimi')}"></label><div class="item-list" id="client-list">${state.clients.slice().reverse().map(clientRow).join('')}</div>`
+          : `<p class="empty">${t('Ei vielä asiakkaita.')}</p>`}
       </section>`;
   }
 
   function programsView() {
-    return `${heading('Treeniohjelmat', 'Tee oma ohjelma tai aloita muokattavasta esimerkkipohjasta.',
+    return `${heading(t('Treeniohjelmat'), t('Tee oma ohjelma tai aloita muokattavasta esimerkkipohjasta.'),
       button('new-program', 'Luo treeniohjelma') + button('sample-program', 'Käytä esimerkkipohjaa', 'secondary'))}
       <section class="panel">${state.programs.length
         ? `<div class="item-list">${state.programs.slice().reverse().map(programRow).join('')}</div>`
-        : '<p class="empty">Tallennetut treeniohjelmat näkyvät täällä.</p>'}</section>`;
+        : `<p class="empty">${t('Tallennetut treeniohjelmat näkyvät täällä.')}</p>`}</section>`;
   }
 
   function showClientForm(id) {
     const client = state.clients.find(item => item.id === id);
-    modal.innerHTML = `<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${client ? 'Muokkaa asiakasta' : 'Lisää asiakas'}</h2>
+    modal.innerHTML = `<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${t(client ? 'Muokkaa asiakasta' : 'Lisää asiakas')}</h2>
       <form class="form-grid" data-form="client" data-id="${client?.id || ''}">
         ${label('Nimi tai nimimerkki', 'name', client?.name || '', 90, 'required autofocus')}
         ${label('Tavoite', 'goal', client?.goal || '', 300)}
-        <div class="actions"><button type="submit" class="button">Tallenna</button>${button('close-modal', 'Peruuta', 'secondary')}</div>
+        <div class="actions"><button type="submit" class="button">${t('Tallenna')}</button>${button('close-modal', 'Peruuta', 'secondary')}</div>
       </form></dialog>`;
     modal.querySelector('dialog').showModal();
   }
@@ -547,24 +1054,25 @@
     return `<div class="form-intro">${textButton('clients', 'Kaikki asiakkaat')}</div>
       ${heading(client.name, client.goal, button('edit-client', 'Muokkaa', 'secondary', client.id))}
       <div class="split">
-        <section class="panel"><div class="section-heading"><h2>Treeniohjelma</h2></div>
+        <section class="panel"><div class="section-heading"><h2>${t('Treeniohjelma')}</h2></div>
           ${assignment ? `
             <h3>${esc(assignment.program.title)}</h3>
-            <p class="muted">Annettu ${formatDate(assignment.date)}</p>
+            <p class="muted">${t('Annettu')} ${formatDate(assignment.date)}</p>
             ${preview(assignment.program)}
-            <div class="actions">${button('export-html', 'Lataa asiakkaan treenisivu', '', client.id)}
-              ${button('export-program', 'Lataa ohjelma (JSON)', 'secondary compact', client.id)}</div>
-            <p class="aside-note">Lähetä treenisivu asiakkaalle. Hän voi avata sen selaimessa ja kirjata treenit. Ohjelmatiedoston voi tuoda erikseen treeninäkymään.</p>`
-            : '<p class="empty">Asiakkaalla ei ole vielä ohjelmaa.</p>'}
+            <div class="actions">${button('share-program', 'Jaa asiakaslinkki', '', client.id)}
+              ${button('export-html', 'Lataa treenisivu', 'secondary compact', client.id)}
+              ${button('export-program', 'Lataa ohjelma (JSON)', 'secondary compact', client.id)}</div>`
+            : `<p class="empty">${t('Asiakkaalla ei ole vielä ohjelmaa.')}</p>`}
           ${options
             ? `<form data-form="assign" data-id="${client.id}" class="inline-form">
-                <label>${assignment ? 'Vaihda aktiivinen ohjelma' : 'Valitse ohjelma'}<select name="program" required><option value="">Valitse ohjelma</option>${options}</select></label>
-                <button class="button secondary" type="submit">Anna ohjelma</button>
+                <label>${t(assignment ? 'Vaihda aktiivinen ohjelma' : 'Valitse ohjelma')}<select name="program" required><option value="">${t('Valitse ohjelma')}</option>${options}</select></label>
+                <button class="button secondary" type="submit">${t('Anna ohjelma')}</button>
               </form>`
             : `<div class="divider"></div>${button('new-program', 'Luo treeniohjelma', 'secondary compact')}`}
         </section>
-        <section class="panel"><div class="section-heading"><h2>Treeniseuranta</h2></div>
-          ${client.logs.length ? logsView(client.logs) : '<p class="empty">Asiakas voi lähettää sinulle treenimerkintänsä tiedostona.</p>'}
+        <section class="panel"><div class="section-heading"><h2>${t('Treeniseuranta')}</h2></div>
+          ${clientLogs(client).length ? logsView(clientLogs(client)) : `<p class="empty">${t('Ei vielä treenimerkintöjä.')}</p>`}
+          ${cloud ? button('sync', 'Päivitä', 'secondary') : ''}
           ${assignment ? button('import-report', 'Tuo treenimerkinnät', 'secondary', client.id) : ''}
         </section>
       </div><div class="form-intro">${button('delete-client', 'Poista asiakas', 'danger compact', client.id)}</div>`;
@@ -579,7 +1087,7 @@
   }
 
   function newExercise(name = '', sets = '3', reps = '8–12', note = '') {
-    return { id: uid(), name, sets, reps, note };
+    return { id: uid(), name, sets, reps, note, video: '' };
   }
 
   function newWorkout(name = '') {
@@ -587,12 +1095,12 @@
   }
 
   function sampleProgram() {
-    return { id: uid(), title: 'Koko kehon treeni', note: '', workouts: [
-      { id: uid(), name: 'Treeni A', exercises: [
-        newExercise('Jalkaprässi'), newExercise('Käsipainopenkkipunnerrus'), newExercise('Ylätalja'),
+    return { id: uid(), title: t('Koko kehon treeni'), note: '', workouts: [
+      { id: uid(), name: t('Treeni A'), exercises: [
+        newExercise(t('Jalkaprässi')), newExercise(t('Käsipainopenkkipunnerrus')), newExercise(t('Ylätalja')),
       ] },
-      { id: uid(), name: 'Treeni B', exercises: [
-        newExercise('Askelkyykky'), newExercise('Pystypunnerrus'), newExercise('Alatalja'),
+      { id: uid(), name: t('Treeni B'), exercises: [
+        newExercise(t('Askelkyykky')), newExercise(t('Pystypunnerrus')), newExercise(t('Alatalja')),
       ] },
     ] };
   }
@@ -604,8 +1112,8 @@
 
   function editProgram(id, useSample = false) {
     const existing = state.programs.find(program => program.id === id);
-    if (active === 'editor' && draft && editorChanged() && !confirm('Hylätäänkö tallentamattomat ohjelmamuutokset?')) return;
-    const blank = () => ({ id: uid(), title: '', note: '', workouts: [newWorkout('Treeni A')] });
+    if (active === 'editor' && draft && editorChanged() && !confirm(t('Hylätäänkö tallentamattomat ohjelmamuutokset?'))) return;
+    const blank = () => ({ id: uid(), title: '', note: '', workouts: [newWorkout(t('Treeni A'))] });
     draft = existing ? JSON.parse(JSON.stringify(existing)) : useSample ? sampleProgram() : blank();
     draftOriginal = useSample ? '' : JSON.stringify(draft);
     active = 'editor';
@@ -613,12 +1121,12 @@
   }
 
   function draftInput(name, bind, value, maxLength, required = false) {
-    return `<label>${name}<input value="${esc(value)}" data-bind="${bind}" maxlength="${maxLength}" ${required ? 'required' : ''}></label>`;
+    return `<label>${t(name)}<input value="${esc(value)}" data-bind="${bind}" maxlength="${maxLength}" ${required ? 'required' : ''}></label>`;
   }
 
   function builderView() {
     return draft.workouts.map((workout, index) => `
-      <section class="workout" data-workout="${workout.id}" aria-label="Treeni ${index + 1}">
+      <section class="workout" data-workout="${workout.id}" aria-label="${t('Treeni')} ${index + 1}">
         <div class="workout-title">
           ${draftInput('Treenin nimi', 'name', workout.name, 90, true)}
           ${draft.workouts.length > 1 ? button('remove-workout', 'Poista treeni', 'danger compact', workout.id) : ''}
@@ -629,6 +1137,10 @@
           ${draftInput('Toistot', 'reps', exercise.reps, 24, true)}
           ${draftInput('Lisäohje', 'note', exercise.note, 160)}
           ${workout.exercises.length > 1 ? button('remove-exercise', 'Poista', 'danger compact', exercise.id) : ''}
+          <details class="video-field" ${exercise.video ? 'open' : ''}>
+            <summary>${t('Esimerkkivideo')}</summary>
+            <label>${t('Videon linkki')}<input type="url" inputmode="url" data-bind="video" value="${esc(exercise.video || '')}" maxlength="1200" placeholder="https://"></label>
+          </details>
         </div>`).join('')}
         ${button('add-exercise', 'Lisää liike', 'secondary compact', workout.id)}
       </section>`
@@ -637,13 +1149,13 @@
 
   function editorView() {
     const existing = state.programs.some(program => program.id === draft.id);
-    return `${heading(existing ? 'Muokkaa ohjelmaa' : 'Uusi treeniohjelma', existing ? 'Asiakkaalle jo annettu ohjelma säilyy omana kopionaan.' : '')}
+    return `${heading(t(existing ? 'Muokkaa ohjelmaa' : 'Uusi treeniohjelma'), existing ? t('Asiakkaalle jo annettu ohjelma säilyy omana kopionaan.') : '')}
       <form data-form="program" class="panel form-grid">
         ${draftInput('Ohjelman nimi', 'title', draft.title, 90, true)}
-        <label>Ohje asiakkaalle<textarea data-bind="note" maxlength="700" rows="3">${esc(draft.note)}</textarea></label>
+        <label>${t('Ohje asiakkaalle')}<textarea data-bind="note" maxlength="700" rows="3">${esc(draft.note)}</textarea></label>
         <div class="builder" id="builder">${builderView()}</div>
         <div class="actions program-form-actions">${button('add-workout', 'Lisää treeni', 'secondary')}</div>
-        <div class="actions"><button type="submit" class="button">Tallenna ohjelma</button>
+        <div class="actions"><button type="submit" class="button">${t('Tallenna ohjelma')}</button>
           ${button('programs', 'Peruuta', 'secondary')}${existing ? button('delete-program', 'Poista ohjelma', 'danger', draft.id) : ''}
         </div>
       </form>`;
@@ -657,7 +1169,7 @@
     }
   }
 
-  function saveClient(form) {
+  async function saveClient(form) {
     const fields = new FormData(form);
     const name = fields.get('name').trim();
     if (!name) return say('Anna asiakkaalle nimi tai nimimerkki.');
@@ -667,57 +1179,57 @@
       ? { ...existing, ...details }
       : { ...details, id: uid(), date: today(), assignments: [], logs: [] };
     const clients = existing ? state.clients.map(old => old.id === client.id ? client : old) : [...state.clients, client];
-    if (!save({ ...state, clients })) return;
+    if (!await save({ ...state, clients })) return;
     modal.querySelector('dialog').close();
     modal.replaceChildren();
     if (active !== 'editor') openView('client', client.id);
     say(existing ? 'Asiakastiedot päivitetty.' : 'Asiakas lisätty.');
   }
 
-  function saveProgram() {
+  async function saveProgram() {
     let program;
     try {
       const workouts = draft.workouts.map(workout => ({
         ...workout, name: workout.name.trim(), exercises: workout.exercises.map(exercise => ({
-          ...exercise, name: exercise.name.trim(), sets: exercise.sets.trim(), reps: exercise.reps.trim(), note: exercise.note.trim(),
+          ...exercise, name: exercise.name.trim(), sets: exercise.sets.trim(), reps: exercise.reps.trim(), note: exercise.note.trim(), video: normalizeVideo(exercise.video),
         })),
       }));
       program = parseProgram({ ...draft, title: draft.title.trim(), note: draft.note.trim(), workouts });
-    } catch {
-      return say('Täytä ohjelman, treenien ja liikkeiden nimet sekä sarjat ja toistot.');
+    } catch (error) {
+      return say(error.message === 'video_url' ? 'Lisää esimerkkivideolle toimiva HTTPS-osoite.' : 'Täytä ohjelman, treenien ja liikkeiden nimet sekä sarjat ja toistot.');
     }
     const existing = state.programs.some(old => old.id === program.id);
     const programs = existing ? state.programs.map(old => old.id === program.id ? program : old) : [...state.programs, program];
-    if (!save({ ...state, programs })) return;
+    if (!await save({ ...state, programs })) return;
     draft = null;
     openView('programs');
     say('Treeniohjelma tallennettu.');
   }
 
-  function assignProgram(form) {
+  async function assignProgram(form) {
     const client = state.clients.find(item => item.id === form.dataset.id);
     const program = state.programs.find(item => item.id === new FormData(form).get('program'));
     if (!client || !program) return say('Valitse ensin tallennettu ohjelma.');
     const assignment = { id: uid(), date: today(), program };
     const clients = state.clients.map(item => item.id === client.id
       ? { ...item, assignments: [...item.assignments, assignment] } : item);
-    if (!save({ ...state, clients })) return;
+    if (!await save({ ...state, clients })) return;
     render(true);
     say('Treeniohjelma annettu asiakkaalle.');
   }
 
-  function deleteClient(id) {
+  async function deleteClient(id) {
     const client = state.clients.find(item => item.id === id);
-    if (!client || !confirm(`Poistetaanko asiakas ${client.name} ja hänelle tallennetut merkinnät?`)) return;
-    if (!save({ ...state, clients: state.clients.filter(item => item.id !== id) })) return;
+    if (!client || !confirm(language === 'en' ? `Delete ${client.name} and their saved entries?` : `Poistetaanko asiakas ${client.name} ja hänelle tallennetut merkinnät?`)) return;
+    if (!await save({ ...state, clients: state.clients.filter(item => item.id !== id) })) return;
     openView('clients');
     say('Asiakas poistettu.');
   }
 
-  function deleteProgram(id) {
+  async function deleteProgram(id) {
     const program = state.programs.find(item => item.id === id);
-    if (!program || !confirm(`Poistetaanko ohjelma ${program.title} ohjelmapohjista?`)) return;
-    if (!save({ ...state, programs: state.programs.filter(item => item.id !== id) })) return;
+    if (!program || !confirm(language === 'en' ? `Delete the ${program.title} program template?` : `Poistetaanko ohjelma ${program.title} ohjelmapohjista?`)) return;
+    if (!await save({ ...state, programs: state.programs.filter(item => item.id !== id) })) return;
     draft = null;
     openView('programs');
     say('Ohjelma poistettu.');
@@ -752,6 +1264,7 @@
     if (asHtml) {
       const html = document.documentElement.cloneNode(true);
       for (const selector of ['#app', '#toast', '#modal', '#shared-program']) html.querySelector(selector).replaceChildren();
+      html.querySelector('#cloud-config').textContent = '{}';
       html.querySelector('#shared-program').textContent = JSON.stringify(packet).replace(/</g, '\\u003c');
       html.querySelector('title').textContent = 'Treeniohjelma | strenghtbyelias';
       download(`strenghtbyelias-${baseName}.html`, '<!doctype html>\n' + html.outerHTML, 'text/html;charset=utf-8');
@@ -762,13 +1275,13 @@
   }
 
   function backupView() {
-    return `${heading('Varmuuskopio', 'Asiakkaat, ohjelmat ja treenimerkinnät tallentuvat tähän selaimeen. Varmuuskopiolla voit palauttaa ne tai jatkaa toisella laitteella.')}
+    return `${heading(t('Varmuuskopio'), t(cloud ? 'Voit ladata yhteisen työtilan tiedot varmuuskopioksi.' : 'Asiakkaat, ohjelmat ja treenimerkinnät tallentuvat tähän selaimeen. Varmuuskopiolla voit palauttaa ne tai jatkaa toisella laitteella.'))}
       <div class="split">
-        <section class="panel"><div class="section-heading"><h2>Lataa tiedot</h2></div>
+        <section class="panel"><div class="section-heading"><h2>${t('Lataa tiedot')}</h2></div>
           ${button('export-backup', 'Lataa varmuuskopio')}
         </section>
-        <section class="panel"><div class="section-heading"><h2>Palauta tiedot</h2></div>
-          <p class="form-intro muted">Palautus korvaa selaimessa olevat valmennustiedot.</p>
+        <section class="panel"><div class="section-heading"><h2>${t('Palauta tiedot')}</h2></div>
+          <p class="form-intro muted">${t(cloud ? 'Palautus korvaa yhteisen työtilan asiakas- ja ohjelmatiedot.' : 'Palautus korvaa selaimessa olevat valmennustiedot.')}</p>
           ${button('import-backup', 'Tuo varmuuskopio', 'secondary')}
         </section>
       </div><div class="form-intro">${textButton('client-mode', 'Avaa treeninäkymä')}</div>`;
@@ -783,42 +1296,47 @@
       <details class="log"><summary>${formatDate(log.date)} · ${esc(log.title)}</summary>
         <ul>${log.readings.map(reading => `<li>${esc(reading.name)} · ${esc(reading.target)}${reading.actual ? ` · ${esc(reading.actual)}` : ''}</li>`).join('')}</ul>
         ${log.note ? `<p class="aside-note">${esc(log.note)}</p>` : ''}
-        ${clientMode ? `<div class="form-intro">${button('delete-log', 'Poista merkintä', 'danger compact', log.id)}</div>` : ''}
+        ${clientMode && !remoteShare ? `<div class="form-intro">${button('delete-log', 'Poista merkintä', 'danger compact', log.id)}</div>` : ''}
       </details>`).join('')}</div>`;
   }
 
   function clientView() {
     const packet = embedded || state.packet;
     if (!packet) {
-      return `${heading('Treeninäkymä', 'Valitse valmentajaltasi saamasi ohjelmatiedosto.')}
-        <div class="panel">${button('import-plan', 'Avaa ohjelma (JSON)')}</div>`;
+      const description = remoteShare ? t(syncing ? 'Ladataan ohjelmaa…' : 'Linkki on vanhentunut tai ohjelmaa ei voitu avata.') :
+        badShare ? t('Linkki on puutteellinen tai ohjelmaa ei voitu avata.') : t('Avaa valmentajaltasi saamasi linkki tai ohjelmatiedosto.');
+      return `${heading(t('Treeninäkymä'), description)}
+        ${remoteShare && !cloud ? '' : `<div class="panel">${remoteShare ? button('sync', 'Yritä uudelleen') : button('import-plan', 'Avaa ohjelma (JSON)')}</div>`}`;
     }
     const { id, program } = packet.assignment;
     const logs = state.logs.filter(log => log.assignmentId === id);
-    const plan = program.workouts.map(workout => `
-      <form data-form="record" data-id="${workout.id}" class="workout">
-        <h3>${esc(workout.name)}</h3>
-        ${workout.exercises.map(exercise => `
-          <div class="client-exercise">
-            <div><strong>${esc(exercise.name)}</strong><p>${esc(exercise.sets)} × ${esc(exercise.reps)}${exercise.note ? ` · ${esc(exercise.note)}` : ''}</p></div>
-            <label>Paino tai toteuma<span class="visually-hidden"> liikkeelle ${esc(exercise.name)}</span><input name="${exercise.id}" maxlength="45" placeholder="esim. 20 kg"></label>
-          </div>`).join('')}
-        <div class="three-fields">
-          <label>Päivä<input name="date" type="date" value="${today()}" max="${today()}" required></label>
-          ${label('Huomio treenistä', 'note', '', 450)}
-        </div>
-        <div class="actions"><button type="submit" class="button">Kirjaa treeni</button></div>
-      </form>`).join('');
+    const plan = program.workouts.map((workout, index) => `
+      <details class="client-workout" ${index === 0 ? 'open' : ''}>
+        <summary>${esc(workout.name)}</summary>
+        <form data-form="record" data-id="${workout.id}">
+          ${workout.exercises.map(exercise => `
+            <div class="client-exercise">
+              <div><strong>${esc(exercise.name)}</strong><p>${esc(exercise.sets)} × ${esc(exercise.reps)}${exercise.note ? ` · ${esc(exercise.note)}` : ''}</p></div>
+              <label>${t('Paino tai toteuma')}<input aria-label="${esc(t('Paino tai toteuma') + ' · ' + exercise.name)}" name="${exercise.id}" maxlength="45" placeholder="${t('esim. 20 kg')}"></label>
+              ${exercise.video ? videoView(exercise) : ''}
+            </div>`).join('')}
+          <div class="three-fields">
+            <label>${t('Päivä')}<input name="date" type="date" value="${today()}" max="${today()}" required></label>
+            ${label('Huomio treenistä', 'note', '', 450)}
+          </div>
+          <div class="actions"><button type="submit" class="button">${t('Kirjaa treeni')}</button></div>
+        </form>
+      </details>`).join('');
     return `${heading(program.title, program.note, embedded ? '' : button('import-plan', 'Avaa toinen ohjelma', 'secondary compact'))}
       <div class="card-flow">${plan}</div>
-      <section class="panel stacked" style="margin-top:16px">
-        <div class="section-heading"><h2>Kirjatut treenit</h2>${logs.length ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
-        ${logs.length ? logsView(logs) : '<p class="empty">Kun kirjaat treenin, se näkyy täällä.</p>'}
-        <p class="aside-note no-print">Merkinnät tallentuvat tähän selaimeen. Lähetä valmentajalle ladattu tiedosto.</p>
+      <section class="panel client-history">
+        <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !remoteShare ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
+        ${logs.length ? logsView(logs) : `<p class="empty">${t('Ei vielä treenimerkintöjä.')}</p>`}
+        <p class="aside-note no-print">${t(remoteShare ? 'Merkinnät näkyvät myös valmentajallesi.' : 'Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.')}</p>
       </section>`;
   }
 
-  function addLog(form) {
+  async function addLog(form) {
     const packet = embedded || state.packet;
     const workout = packet && packet.assignment.program.workouts.find(item => item.id === form.dataset.id);
     if (!workout) return;
@@ -831,7 +1349,9 @@
         name: exercise.name, target: `${exercise.sets} × ${exercise.reps}`, actual: data.get(exercise.id).trim(),
       })),
     };
-    if (!save({ ...state, logs: [...state.logs, entry] })) return;
+    if (remoteShare) {
+      if (!await recordRemote(entry, workout, data)) return;
+    } else if (!await save({ ...state, logs: [...state.logs, entry] })) return;
     render(true);
     say('Treeni kirjattu.');
   }
@@ -845,7 +1365,7 @@
     say('Treenimerkinnät ladattu.');
   }
 
-  function importReport(id, incoming) {
+  async function importReport(id, incoming) {
     requireValue(incoming.type === 'strenghtbyelias-training-log' && incoming.version === 1);
     const assignmentId = idOf(incoming.assignmentId);
     const client = state.clients.find(item => item.id === id);
@@ -854,13 +1374,13 @@
     }
     const logs = uniqueIds(arrayOf(incoming.logs, 5000, parseLog));
     requireValue(logs.every(log => log.assignmentId === assignmentId));
-    const known = new Set(client.logs.map(log => log.id));
+    const known = new Set(clientLogs(client).map(log => log.id));
     const additions = logs.filter(log => !known.has(log.id));
     if (!additions.length) return say('Ei uusia merkintöjä.');
     const clients = state.clients.map(item => item.id === id ? { ...item, logs: [...item.logs, ...additions] } : item);
-    if (!save({ ...state, clients })) return;
+    if (!await save({ ...state, clients })) return;
     render(true);
-    say(additions.length === 1 ? 'Yksi treenimerkintä tuotu.' : `${additions.length} treenimerkintää tuotu.`);
+    say(additions.length === 1 ? 'Yksi treenimerkintä tuotu.' : (language === 'en' ? `${additions.length} workout entries imported.` : `${additions.length} treenimerkintää tuotu.`));
   }
 
   function pickFile(kind, id = '') {
@@ -870,7 +1390,7 @@
   }
 
   function viewAsClient() {
-    if (active === 'editor' && draft && editorChanged() && !confirm('Hylätäänkö tallentamattomat ohjelmamuutokset?')) return;
+    if (active === 'editor' && draft && editorChanged() && !confirm(t('Hylätäänkö tallentamattomat ohjelmamuutokset?'))) return;
     const url = new URL(location.href);
     url.searchParams.set('tila', 'asiakas');
     const link = document.createElement('a');
@@ -889,18 +1409,18 @@
       const incoming = JSON.parse(await file.text());
       if (target.kind === 'plan') {
         const packet = parsePacket(incoming);
-        if (!save({ ...state, packet })) return;
+        if (!await save({ ...state, packet })) return;
         render(true);
         say('Treeniohjelma avattu.');
       } else if (target.kind === 'backup') {
         requireValue(incoming.type === 'strenghtbyelias-coach-backup' && incoming.version === 1);
         const restored = parseState(incoming.data);
-        if (!confirm('Korvataanko tämän selaimen valmennustiedot varmuuskopiolla?')) return;
-        if (!save(restored)) return;
+        if (!confirm(t(cloud ? 'Korvataanko yhteisen työtilan asiakas- ja ohjelmatiedot?' : 'Korvataanko tämän selaimen valmennustiedot varmuuskopiolla?'))) return;
+        if (!await save(restored)) return;
         render(true);
         say('Varmuuskopio palautettu.');
       } else {
-        importReport(target.id, incoming);
+        await importReport(target.id, incoming);
       }
     } catch (error) {
       say(error instanceof SyntaxError ? 'Tiedosto ei ole kelvollinen JSON-tiedosto.' : (error.message.startsWith('Tiedosto') ? error.message : 'Tiedoston sisältöä ei tunnistettu.'));
@@ -913,6 +1433,13 @@
     const { action, id } = control.dataset;
     const actions = {
       nav: () => openView(id),
+      language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
+      theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
+      'share-program': () => shareProgram(id),
+      'copy-link': copyLink,
+      'play-video': () => toggleVideo(control),
+      'sign-out': signOut,
+      sync: syncFromCloud,
       clients: () => openView('clients'),
       programs: () => openView('programs'),
       'view-client': () => openView('client', id),
@@ -926,7 +1453,7 @@
       'delete-program': () => deleteProgram(id),
       'add-workout': () => {
         if (draft.workouts.length >= 60) return say('Ohjelmassa voi olla enintään 60 treeniä.');
-        const workout = newWorkout(`Treeni ${draft.workouts.length + 1}`);
+        const workout = newWorkout(`${t('Treeni')} ${draft.workouts.length + 1}`);
         draft.workouts.push(workout);
         refreshBuilder(workout.id);
       },
@@ -952,14 +1479,14 @@
       'export-program': () => exportProgram(id, false),
       'import-report': () => pickFile('report', id),
       'export-backup': () => jsonDownload(`strenghtbyelias-varmuuskopio-${today()}.json`, {
-        type: 'strenghtbyelias-coach-backup', version: 1, data: state,
+        type: 'strenghtbyelias-coach-backup', version: 1, data: { ...state, clients: state.clients.map(client => ({ ...client, logs: clientLogs(client) })) },
       }),
       'import-backup': () => pickFile('backup'),
       'client-mode': viewAsClient,
       'import-plan': () => pickFile('plan'),
       'export-report': exportReport,
-      'delete-log': () => {
-        if (confirm('Poistetaanko tämä treenimerkintä?') && save({ ...state, logs: state.logs.filter(log => log.id !== id) })) {
+      'delete-log': async () => {
+        if (confirm(t('Poistetaanko tämä treenimerkintä?')) && await save({ ...state, logs: state.logs.filter(log => log.id !== id) })) {
           render(true);
           say('Treenimerkintä poistettu.');
         }
@@ -970,7 +1497,7 @@
 
   document.addEventListener('submit', event => {
     const form = event.target;
-    const handlers = { client: saveClient, program: saveProgram, assign: assignProgram, record: addLog };
+    const handlers = { client: saveClient, program: saveProgram, assign: assignProgram, record: addLog, 'sign-in': signIn };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
     event.preventDefault();
@@ -984,7 +1511,7 @@
       const matches = state.clients.filter(client => client.name.toLocaleLowerCase('fi-FI').includes(query));
       document.getElementById('client-list').innerHTML = matches.length
         ? matches.reverse().map(clientRow).join('')
-        : '<p class="empty">Hakusanalla ei löytynyt asiakkaita.</p>';
+        : `<p class="empty">${t('Hakusanalla ei löytynyt asiakkaita.')}</p>`;
     }
     const bind = control.dataset.bind;
     if (!draft || !bind) return;
@@ -996,7 +1523,7 @@
     target[bind] = control.value;
   });
 
-  render();
+  startApp();
 })();
   </script>
 </body>
