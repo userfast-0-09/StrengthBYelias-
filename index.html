@@ -357,6 +357,11 @@
     "Kirjaudu sisään": "Sign in",
     "Kirjaudu ulos": "Sign out",
     "Tällä tilillä ei ole ylläpitäjäoikeuksia.": "This account does not have admin access.",
+    "Avaa tämän selaimen työtila": "Open this browser's workspace",
+    "Tuo tämän selaimen tiedot": "Import this browser's data",
+    "Tuodaanko tämän selaimen asiakkaat ja ohjelmat yhteiseen työtilaan?": "Import this browser's clients and programs into the shared workspace?",
+    "Tässä selaimessa ei ole tuotavia tietoja.": "There is no coaching data to import from this browser.",
+    "Selaimen valmennustiedot tuotu.": "Browser coaching data imported.",
     "Kirjautuminen ei onnistunut. Tarkista tiedot ja yhteys.": "Could not sign in. Check your credentials and connection.",
     "Toinen ylläpitäjä ehti tallentaa ensin. Näkymä päivitettiin. Yritä uudelleen.": "Another admin saved first. The view was refreshed. Try again.",
     "Tallennus ei onnistunut. Tarkista verkkoyhteys.": "Could not save. Check your connection.",
@@ -371,7 +376,8 @@
 
   let language = readPreference('language') === 'en' ? 'en' : 'fi';
   let theme = readPreference('theme') || (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const cloud = cloudSettings();
+  const search = new URLSearchParams(location.search);
+  const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
   const remoteShare = link.get('avain') || '';
   const encoded = link.get('ohjelma');
@@ -389,7 +395,7 @@
   } catch {
     badShare = true;
   }
-  const clientMode = Boolean(sharedProgram.textContent.trim() || encoded || remoteShare) || new URLSearchParams(location.search).get('tila') === 'asiakas';
+  const clientMode = Boolean(sharedProgram.textContent.trim() || encoded || remoteShare) || search.get('tila') === 'asiakas';
   const storageKey = clientMode ? clientKey : coachKey;
   const emptyState = () => clientMode ? { version: 1, packet: null, logs: [] } : { version: 1, clients: [], programs: [] };
   let storageProblem = false;
@@ -790,7 +796,7 @@
         <label>${t('Sähköposti')}<input type="email" name="email" autocomplete="username" required></label>
         <label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>
         <div class="actions"><button class="button" type="submit">${t('Kirjaudu sisään')}</button></div>
-      </form>`}`;
+      </form><p class="aside-note"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a></p>`}`;
   }
 
   async function signIn(form) {
@@ -1282,13 +1288,25 @@
         </section>
         <section class="panel"><div class="section-heading"><h2>${t('Palauta tiedot')}</h2></div>
           <p class="form-intro muted">${t(cloud ? 'Palautus korvaa yhteisen työtilan asiakas- ja ohjelmatiedot.' : 'Palautus korvaa selaimessa olevat valmennustiedot.')}</p>
-          ${button('import-backup', 'Tuo varmuuskopio', 'secondary')}
+          <div class="actions">${button('import-backup', 'Tuo varmuuskopio', 'secondary')}
+            ${cloud && !state.clients.length && !state.programs.length ? button('import-local', 'Tuo tämän selaimen tiedot', 'secondary') : ''}</div>
         </section>
       </div><div class="form-intro">${textButton('client-mode', 'Avaa treeninäkymä')}</div>`;
   }
 
   function orderedLogs(logs) {
     return logs.slice().reverse().sort((first, second) => second.date.localeCompare(first.date));
+  }
+
+  async function importLocalData() {
+    if (!cloud || !authorized || state.clients.length || state.programs.length) return;
+    let local;
+    try { local = load(); } catch { return say('Tässä selaimessa ei ole tuotavia tietoja.'); }
+    if (!local.clients.length && !local.programs.length) return say('Tässä selaimessa ei ole tuotavia tietoja.');
+    if (!confirm(t('Tuodaanko tämän selaimen asiakkaat ja ohjelmat yhteiseen työtilaan?'))) return;
+    if (!await save(local)) return;
+    render(true);
+    say('Selaimen valmennustiedot tuotu.');
   }
 
   function logsView(logs) {
@@ -1482,6 +1500,7 @@
         type: 'strenghtbyelias-coach-backup', version: 1, data: { ...state, clients: state.clients.map(client => ({ ...client, logs: clientLogs(client) })) },
       }),
       'import-backup': () => pickFile('backup'),
+      'import-local': importLocalData,
       'client-mode': viewAsClient,
       'import-plan': () => pickFile('plan'),
       'export-report': exportReport,

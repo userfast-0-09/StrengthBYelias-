@@ -59,7 +59,7 @@ as $$
   limit 1
 $$;
 
-create or replace function public.pt_workspace_read()
+create or replace function pt_data.pt_workspace_read()
 returns jsonb
 language plpgsql
 stable
@@ -84,7 +84,7 @@ begin
 end;
 $$;
 
-create or replace function public.pt_workspace_write(p_revision bigint, p_data jsonb)
+create or replace function pt_data.pt_workspace_write(p_revision bigint, p_data jsonb)
 returns bigint
 language plpgsql
 security definer
@@ -118,7 +118,7 @@ begin
 end;
 $$;
 
-create or replace function public.pt_issue_link(p_assignment text)
+create or replace function pt_data.pt_issue_link(p_assignment text)
 returns text
 language plpgsql
 security definer
@@ -163,7 +163,7 @@ begin
 end;
 $$;
 
-create or replace function public.pt_client_read(p_token text)
+create or replace function pt_data.pt_client_read(p_token text)
 returns jsonb
 language plpgsql
 stable
@@ -185,7 +185,7 @@ begin
 end;
 $$;
 
-create or replace function public.pt_client_log(
+create or replace function pt_data.pt_client_log(
   p_token text, p_id text, p_workout text, p_date date, p_note text, p_actual jsonb
 )
 returns jsonb
@@ -242,6 +242,55 @@ begin
 end;
 $$;
 
+create or replace function public.pt_workspace_read()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select pt_data.pt_workspace_read()
+$$;
+
+create or replace function public.pt_workspace_write(p_revision bigint, p_data jsonb)
+returns bigint
+language sql
+security invoker
+set search_path = ''
+as $$
+  select pt_data.pt_workspace_write(p_revision, p_data)
+$$;
+
+create or replace function public.pt_issue_link(p_assignment text)
+returns text
+language sql
+security invoker
+set search_path = ''
+as $$
+  select pt_data.pt_issue_link(p_assignment)
+$$;
+
+create or replace function public.pt_client_read(p_token text)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select pt_data.pt_client_read(p_token)
+$$;
+
+create or replace function public.pt_client_log(p_token text, p_id text, p_workout text, p_date date, p_note text, p_actual jsonb)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $$
+  select pt_data.pt_client_log(p_token, p_id, p_workout, p_date, p_note, p_actual)
+$$;
+
+-- Only the public wrappers are exposed by the Data API.
+
 revoke all on all functions in schema pt_data from public, anon, authenticated;
 revoke all on function public.pt_workspace_read() from public, anon, authenticated;
 revoke all on function public.pt_workspace_write(bigint, jsonb) from public, anon, authenticated;
@@ -249,10 +298,16 @@ revoke all on function public.pt_issue_link(text) from public, anon, authenticat
 revoke all on function public.pt_client_read(text) from public, anon, authenticated;
 revoke all on function public.pt_client_log(text, text, text, date, text, jsonb) from public, anon, authenticated;
 
+grant usage on schema pt_data to anon, authenticated;
+grant execute on function pt_data.pt_workspace_read() to authenticated;
 grant execute on function public.pt_workspace_read() to authenticated;
-grant execute on function public.pt_workspace_write(bigint, jsonb) to authenticated;
-grant execute on function public.pt_issue_link(text) to authenticated;
-grant execute on function public.pt_client_read(text) to anon, authenticated;
-grant execute on function public.pt_client_log(text, text, text, date, text, jsonb) to anon, authenticated;
+grant execute on function pt_data.pt_workspace_write(p_revision bigint, p_data jsonb) to authenticated;
+grant execute on function public.pt_workspace_write(p_revision bigint, p_data jsonb) to authenticated;
+grant execute on function pt_data.pt_issue_link(p_assignment text) to authenticated;
+grant execute on function public.pt_issue_link(p_assignment text) to authenticated;
+grant execute on function pt_data.pt_client_read(p_token text) to anon, authenticated;
+grant execute on function public.pt_client_read(p_token text) to anon, authenticated;
+grant execute on function pt_data.pt_client_log(p_token text, p_id text, p_workout text, p_date date, p_note text, p_actual jsonb) to anon, authenticated;
+grant execute on function public.pt_client_log(p_token text, p_id text, p_workout text, p_date date, p_note text, p_actual jsonb) to anon, authenticated;
 
 commit;

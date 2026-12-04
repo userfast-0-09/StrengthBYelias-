@@ -24,6 +24,6 @@ Sovellus toimii ilman taustapalvelua. Tällöin valmentajan tiedot ovat selaimes
 
    Palvelinavaimet ja salasanat säilytetään julkaisun ulkopuolella.
 
-5. Halutessasi siirtää selainversion tiedot yhteiseen työtilaan, lataa varmuuskopio selainversiosta ennen asetusten julkaisemista. Kirjaudu julkaistuun versioon ja tuo varmuuskopio. Palautus korvaa yhteisen työtilan asiakas- ja ohjelmatiedot.
+5. Kirjaudu julkaistuun sovellukseen. Jos yhteinen työtila on tyhjä, voit tuoda aiemmat tiedot kohdasta **Varmuuskopio → Tuo tämän selaimen tiedot**. Voit myös tuoda varmuuskopiotiedoston, jolloin tiedosto korvaa yhteisen työtilan asiakas- ja ohjelmatiedot. Kirjautumissivun linkistä pääset edelleen selaimen omaan työtilaan.
 
 Kun yhteinen työtila on käytössä, ylläpitäjät pääsevät samoihin tietoihin omilla tunnuksillaan. Asiakas käyttää vain hänelle jaettua aktiivisen ohjelman linkkiä. Treenimerkinnät näkyvät ylläpitäjille päivityksen jälkeen. Kun asiakkaalle annetaan uusi ohjelma, aiemman ohjelman linkki lakkaa toimimasta. Jaa uusi linkki asiakaskortista.
