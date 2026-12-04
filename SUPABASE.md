@@ -1,8 +1,10 @@
 # Yhteinen työtila
 
+Strenghtbyeliasin julkaistu sivu käyttää Supabase-työtilaa. Käyttöönotossa ylläpitäjä avaa hänelle osoitetun kertakäyttöisen linkin ja valitsee salasanansa. Sen jälkeen hän kirjautuu omalla sähköpostiosoitteellaan ja salasanallaan.
+
 Sovellus toimii ilman taustapalvelua. Tällöin valmentajan tiedot ovat selaimessa ja asiakkaat voivat avata ohjelman linkistä. Asiakas lähettää treenimerkinnät valmentajalle tiedostona.
 
-## Ota käyttöön kahden ylläpitäjän työtila
+## Ota yhteinen työtila käyttöön uudessa projektissa
 
 1. Luo Supabase-projekti. Suorita tiedosto `supabase.sql` projektin SQL Editorissa.
 2. Luo kummallekin ylläpitäjälle oma vahvistettu sähköposti- ja salasanatunnus kohdassa **Authentication → Users**. Julkista rekisteröitymistä ei tarvita.

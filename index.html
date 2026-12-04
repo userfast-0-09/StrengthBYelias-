@@ -183,7 +183,7 @@
   <input id="import-file" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-label="Valitse JSON-tiedosto">
   <noscript>Ota JavaScript käyttöön käyttääksesi valmennusalustaa.</noscript>
   <script id="shared-program" type="application/json"></script>
-  <script id="cloud-config" type="application/json">{}</script>
+  <script id="cloud-config" type="application/json">{"url":"https://paslqcngygxnrdawrohu.supabase.co","publishableKey":"sb_publishable_FX61o8c9MnjQkqHStkDgLQ_TH9i0xM0"}</script>
   <script id="app-logic">
   (function () {
   'use strict';
@@ -357,6 +357,14 @@
     "Kirjaudu sisään": "Sign in",
     "Kirjaudu ulos": "Sign out",
     "Tällä tilillä ei ole ylläpitäjäoikeuksia.": "This account does not have admin access.",
+    "Ota ylläpitäjätili käyttöön": "Set up your admin account",
+    "Valitse salasana": "Choose a password",
+    "Vahvista salasana": "Confirm your password",
+    "Salasanat eivät täsmää.": "The passwords do not match.",
+    "Käytä vähintään 12 merkkiä. Liian pitkä salasana pitää lyhentää.": "Use at least 12 characters. If the password is too long, shorten it.",
+    "Käyttöönottolinkki on vanhentunut tai jo käytetty.": "This invitation has expired or has already been used.",
+    "Tilin käyttöönotto ei onnistunut. Yritä uudelleen.": "Could not set up the account. Try again.",
+    "Tili on nyt käytössä. Kirjaudu omalla sähköpostiosoitteellasi ja salasanallasi.": "Your account is ready. Sign in with your email and password.",
     "Avaa tämän selaimen työtila": "Open this browser's workspace",
     "Tuo tämän selaimen tiedot": "Import this browser's data",
     "Tuodaanko tämän selaimen asiakkaat ja ohjelmat yhteiseen työtilaan?": "Import this browser's clients and programs into the shared workspace?",
@@ -379,6 +387,7 @@
   const search = new URLSearchParams(location.search);
   const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
+  let setupToken = link.get('setup') || '';
   const remoteShare = link.get('avain') || '';
   const encoded = link.get('ohjelma');
   let session = null;
@@ -799,6 +808,43 @@
       </form><p class="aside-note"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a></p>`}`;
   }
 
+  function setupView() {
+    return `${heading(t('Ota ylläpitäjätili käyttöön'))}
+      <form class="panel form-grid" data-form="setup-admin">
+        <label>${t('Valitse salasana')}<input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+        <label>${t('Vahvista salasana')}<input type="password" name="repeat" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+        <div class="actions"><button class="button" type="submit">${t('Ota ylläpitäjätili käyttöön')}</button></div>
+      </form>`;
+  }
+
+  async function setupAdmin(form) {
+    if (saving || !/^[a-f0-9]{64}$/.test(setupToken)) return say('Käyttöönottolinkki on vanhentunut tai jo käytetty.');
+    const data = new FormData(form);
+    const password = data.get('password');
+    if (password !== data.get('repeat')) return say('Salasanat eivät täsmää.');
+    if (password.length < 12 || new TextEncoder().encode(password).length > 72) {
+      return say('Käytä vähintään 12 merkkiä. Liian pitkä salasana pitää lyhentää.');
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    saving = true;
+    try {
+      await cloudRequest('/functions/v1/pt-admin-setup', { token: setupToken, password });
+      setupToken = '';
+      const clean = new URL(location.href);
+      clean.hash = '';
+      history.replaceState(null, '', clean.href);
+      clearCloudSession();
+      render(true);
+      say('Tili on nyt käytössä. Kirjaudu omalla sähköpostiosoitteellasi ja salasanallasi.');
+    } catch (error) {
+      say(error.status === 404 ? 'Käyttöönottolinkki on vanhentunut tai jo käytetty.' : 'Tilin käyttöönotto ei onnistunut. Yritä uudelleen.');
+    } finally {
+      submit.disabled = false;
+      saving = false;
+    }
+  }
+
   async function signIn(form) {
     if (syncing) return;
     const data = new FormData(form);
@@ -929,7 +975,7 @@
   function startApp() {
     if (cloud && !clientMode) {
       state = emptyState();
-      try { session = JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+      try { session = setupToken ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
     }
     syncing = Boolean(cloud && (remoteShare || session));
     render();
@@ -954,8 +1000,8 @@
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
     if (clientMode) {
       app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${clientView()}</main></div>`;
-    } else if (cloud && !authorized) {
-      app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${signInView()}</main></div>`;
+    } else if (cloud && (!authorized || setupToken)) {
+      app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken ? setupView() : signInView()}</main></div>`;
     } else {
       const current = active === 'editor' ? 'programs' : active === 'client' ? 'clients' : active;
       const nav = Object.entries(labels).map(([key, title]) =>
@@ -1516,7 +1562,7 @@
 
   document.addEventListener('submit', event => {
     const form = event.target;
-    const handlers = { client: saveClient, program: saveProgram, assign: assignProgram, record: addLog, 'sign-in': signIn };
+    const handlers = { client: saveClient, program: saveProgram, assign: assignProgram, record: addLog, 'sign-in': signIn, 'setup-admin': setupAdmin };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
     event.preventDefault();
