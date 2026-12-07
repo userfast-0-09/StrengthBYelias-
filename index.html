@@ -381,6 +381,10 @@
     "Kirjaudu Strength by Elias -sovellukseen": "Sign in to Strength by Elias",
     "Tilillä ei ole käyttöoikeutta valmennusalustaan.": "This account does not have access to the coaching workspace.",
     "Ota asiakastili käyttöön": "Set up your client account",
+    "Vaihda salasana": "Reset password",
+    "Salasana vaihdettu. Kirjaudu uudella salasanalla.": "Password updated. Sign in with your new password.",
+    "Salasanan vaihtolinkki on vanhentunut.": "The password reset link has expired.",
+    "Salasanan vaihto ei onnistunut. Tarkista salasana ja yritä uudelleen.": "Could not update your password. Check the password and try again.",
     "Kutsu asiakkaaksi": "Invite client",
     "Luo kutsulinkki": "Create invitation link",
     "Asiakkaan sähköposti": "Client email",
@@ -414,6 +418,15 @@
   const search = new URLSearchParams(location.search);
   const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
+  let recovering = Boolean(cloud && (link.get('type') === 'recovery' ||
+    (search.has('palautus') && link.has('error'))));
+  let recoveryAccess = recovering ? link.get('access_token') : null;
+  if (recovering) {
+    const clean = new URL(location.href);
+    clean.hash = '';
+    clean.searchParams.delete('palautus');
+    history.replaceState(null, '', clean.href);
+  }
   const clientSetup = link.has('asiakaskutsu');
   let setupToken = link.get(clientSetup ? 'asiakaskutsu' : 'setup') || '';
   const remoteShare = link.get('avain') || '';
@@ -795,11 +808,11 @@
     } catch { /* Authentication still works for the open page. */ }
   }
 
-  async function cloudRequest(path, payload, accessToken = '') {
+  async function cloudRequest(path, payload, accessToken = '', method = 'POST') {
     if (!cloud) throw new Error('cloud_missing');
     const headers = { apikey: cloud.key, 'Content-Type': 'application/json' };
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const response = await fetch(cloud.origin + path, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const response = await fetch(cloud.origin + path, { method, headers, body: JSON.stringify(payload) });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       const error = new Error(body.code || 'cloud_error');
@@ -840,9 +853,14 @@
   }
 
   function setupView() {
-    const title = clientSetup ? 'Ota asiakastili käyttöön' : 'Ota ylläpitäjätili käyttöön';
+    const title = recovering ? 'Vaihda salasana' :
+      clientSetup ? 'Ota asiakastili käyttöön' : 'Ota ylläpitäjätili käyttöön';
+    if (recovering && !recoveryAccess) {
+      return `${heading(t(title), t('Salasanan vaihtolinkki on vanhentunut.'))}
+        <a class="button secondary" href="${esc(location.pathname)}">${t('Kirjaudu sisään')}</a>`;
+    }
     return `${heading(t(title))}
-      <form class="panel form-grid" data-form="setup-admin">
+      <form class="panel form-grid" data-form="${recovering ? 'reset-password' : 'setup-admin'}">
         <label>${t('Valitse salasana')}<input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
         <label>${t('Vahvista salasana')}<input type="password" name="repeat" minlength="12" maxlength="72" autocomplete="new-password" required></label>
         <div class="actions"><button class="button" type="submit">${t(title)}</button></div>
@@ -873,6 +891,39 @@
       say('Tili on nyt käytössä. Kirjaudu omalla sähköpostiosoitteellasi ja salasanallasi.');
     } catch (error) {
       say(error.status === 404 ? 'Käyttöönottolinkki on vanhentunut tai jo käytetty.' : 'Tilin käyttöönotto ei onnistunut. Yritä uudelleen.');
+    } finally {
+      submit.disabled = false;
+      saving = false;
+    }
+  }
+
+  async function resetPassword(form) {
+    if (saving || !recoveryAccess) return;
+    const data = new FormData(form);
+    const password = data.get('password');
+    if (password !== data.get('repeat')) return say('Salasanat eivät täsmää.');
+    if (password.length < 12 || new TextEncoder().encode(password).length > 72) {
+      return say('Käytä vähintään 12 merkkiä. Liian pitkä salasana pitää lyhentää.');
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    saving = true;
+    submit.disabled = true;
+    const access = recoveryAccess;
+    try {
+      await cloudRequest('/auth/v1/user', { password }, access, 'PUT');
+      recoveryAccess = null;
+      recovering = false;
+      clearCloudSession();
+      render(true);
+      say('Salasana vaihdettu. Kirjaudu uudella salasanalla.');
+      await cloudRequest('/auth/v1/logout?scope=local', {}, access).catch(() => {});
+    } catch (error) {
+      if ([401, 403].includes(error.status)) {
+        recoveryAccess = null;
+        render(true);
+      } else {
+        say('Salasanan vaihto ei onnistunut. Tarkista salasana ja yritä uudelleen.');
+      }
     } finally {
       submit.disabled = false;
       saving = false;
@@ -1028,7 +1079,7 @@
   function startApp() {
     if (cloud && !clientMode) {
       state = emptyState();
-      try { session = setupToken ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+      try { session = setupToken || recovering ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
     }
     syncing = Boolean(cloud && (remoteShare || session));
     render();
@@ -1053,8 +1104,8 @@
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
     if (clientMode || portal) {
       app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalView() : clientView()}</main></div>`;
-    } else if (cloud && (!authorized || setupToken)) {
-      app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken ? setupView() : signInView()}</main></div>`;
+    } else if (cloud && (!authorized || setupToken || recovering)) {
+      app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken || recovering ? setupView() : signInView()}</main></div>`;
     } else {
       const current = active === 'editor' ? 'programs' : active === 'client' ? 'clients' : active;
       const nav = Object.entries(labels).map(([key, title]) =>
@@ -1797,7 +1848,7 @@
     const form = event.target;
     const handlers = {
       client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
-      'sign-in': signIn, 'setup-admin': setupAdmin, 'invite-client': createClientInvitation, chat: sendChat,
+      'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
