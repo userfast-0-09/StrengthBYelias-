@@ -139,7 +139,11 @@
     .notice { margin-bottom: 13px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--danger-bg); color: var(--danger); }
     dialog { border: 1px solid var(--strong-line); border-radius: 8px; width: min(calc(100% - 28px), 540px); padding: 19px; color: var(--text); background: var(--paper); }
     dialog::backdrop { background: #0c15277f; }
-    dialog h2 { margin-bottom: 12px; }
+    dialog h2 { margin-bottom: 12px; overflow-wrap: anywhere; }
+    .chat-messages { display: grid; gap: 8px; max-height: min(45vh, 360px); overflow: auto; margin-block: 10px; padding: 3px; }
+    .chat-message { justify-self: start; max-width: 90%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+    .chat-message.mine { justify-self: end; border-color: var(--strong-line); }
+    .chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; }
     #toast { position: fixed; bottom: 17px; right: 17px; z-index: 4; max-width: min(calc(100% - 34px), 460px); padding: 10px 13px; background: var(--text); color: var(--paper); border-radius: 7px; }
     #toast:empty { display: none; }
     .client-workout { background: var(--paper); padding: 13px; }
@@ -350,13 +354,11 @@
     "Tietoja muutettiin toisessa välilehdessä. Näkymä päivitettiin. Yritä uudelleen.": "Another tab changed the data. The view was refreshed. Try again.",
     "Tallennus ei onnistunut. Tarkista selaimen tallennustila ja käyttöoikeudet.": "Could not save. Check browser storage and permissions.",
     "Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.": "Could not open browser storage. Try another browser or restore a backup on another device.",
-    "Ylläpitäjän kirjautuminen": "Admin sign-in",
     "Yhdistetään…": "Connecting…",
     "Sähköposti": "Email",
     "Salasana": "Password",
     "Kirjaudu sisään": "Sign in",
     "Kirjaudu ulos": "Sign out",
-    "Tällä tilillä ei ole ylläpitäjäoikeuksia.": "This account does not have admin access.",
     "Ota ylläpitäjätili käyttöön": "Set up your admin account",
     "Valitse salasana": "Choose a password",
     "Vahvista salasana": "Confirm your password",
@@ -375,7 +377,32 @@
     "Tallennus ei onnistunut. Tarkista verkkoyhteys.": "Could not save. Check your connection.",
     "Treeniä ei voitu tallentaa. Tarkista yhteys ja ohjelmalinkki.": "Could not log the workout. Check your connection and program link.",
     "Tietoja ei voitu ladata. Tarkista verkkoyhteys.": "Could not load data. Check your connection.",
-    "Päivitä": "Refresh"
+    "Päivitä": "Refresh",
+    "Kirjaudu Strength by Elias -sovellukseen": "Sign in to Strength by Elias",
+    "Tilillä ei ole käyttöoikeutta valmennusalustaan.": "This account does not have access to the coaching workspace.",
+    "Ota asiakastili käyttöön": "Set up your client account",
+    "Kutsu asiakkaaksi": "Invite client",
+    "Luo kutsulinkki": "Create invitation link",
+    "Asiakkaan sähköposti": "Client email",
+    "Lähetä linkki suoraan asiakkaalle. Hän voi valita salasanansa linkistä 48 tunnin kuluessa.": "Send this link directly to the client. They can choose a password from the link within 48 hours.",
+    "Kutsulinkki": "Invitation link",
+    "Sähköposti on jo käytössä.": "This email is already in use.",
+    "Asiakkaalla on jo tili tai kutsu toiselta valmentajalta.": "This client already has an account or an invitation from another coach.",
+    "Kutsulinkkiä ei voitu luoda.": "Could not create an invitation link.",
+    "Viestit": "Messages",
+    "Viesti valmentajalle": "Message your coach",
+    "Kirjoita viesti": "Write a message",
+    "Lähetä": "Send",
+    "Lataa aiemmat viestit": "Load older messages",
+    "Sinä": "You",
+    "Valmentaja": "Coach",
+    "Ei vielä viestejä.": "No messages yet.",
+    "Keskustelu avautuu asiakkaan omalle valmentajalle, kun asiakas on ottanut tilinsä käyttöön.": "The client’s coach can open this conversation after the client activates their account.",
+    "Viestejä ei voitu ladata.": "Could not load messages.",
+    "Viestiä ei voitu lähettää. Yritä uudelleen.": "Could not send this message. Try again.",
+    "Valmentajasi lisää treeniohjelman tähän näkymään.": "Your coach will add your workout plan here.",
+    "Aiemmat treenit": "Previous workouts",
+    "Treeniä ei voitu tallentaa. Päivitä ohjelma ja yritä uudelleen.": "Could not log the workout. Refresh your plan and try again."
   };
 
   function t(text) {
@@ -387,11 +414,13 @@
   const search = new URLSearchParams(location.search);
   const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
-  let setupToken = link.get('setup') || '';
+  const clientSetup = link.has('asiakaskutsu');
+  let setupToken = link.get(clientSetup ? 'asiakaskutsu' : 'setup') || '';
   const remoteShare = link.get('avain') || '';
   const encoded = link.get('ohjelma');
   let session = null;
   let authorized = false;
+  let portal = null;
   let syncing = false;
   let saving = false;
   let revision = 0;
@@ -416,6 +445,7 @@
   let draft = null;
   let importTarget = null;
   let toastTimer;
+  let chat = null;
 
   try {
     state = load();
@@ -733,6 +763,7 @@
     try { localStorage.setItem('strenghtbyelias-' + key, value); } catch { /* Preference stays active in this tab. */ }
     if (key === 'theme') document.documentElement.dataset.theme = value;
     if (key === 'language') {
+      closeChat();
       modal.replaceChildren();
       render();
     } else {
@@ -795,12 +826,12 @@
     return refreshing;
   }
 
-  async function rpc(name, data, admin = false) {
-    return cloudRequest(`/rest/v1/rpc/${name}`, data, admin ? await getAccessToken() : '');
+  async function rpc(name, data, authenticated = false) {
+    return cloudRequest(`/rest/v1/rpc/${name}`, data, authenticated ? await getAccessToken() : '');
   }
 
   function signInView() {
-    return `${heading(t('Ylläpitäjän kirjautuminen'))}
+    return `${heading(t('Kirjaudu Strength by Elias -sovellukseen'))}
       ${syncing ? `<p>${t('Yhdistetään…')}</p>` : `<form class="panel form-grid" data-form="sign-in">
         <label>${t('Sähköposti')}<input type="email" name="email" autocomplete="username" required></label>
         <label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>
@@ -809,11 +840,12 @@
   }
 
   function setupView() {
-    return `${heading(t('Ota ylläpitäjätili käyttöön'))}
+    const title = clientSetup ? 'Ota asiakastili käyttöön' : 'Ota ylläpitäjätili käyttöön';
+    return `${heading(t(title))}
       <form class="panel form-grid" data-form="setup-admin">
         <label>${t('Valitse salasana')}<input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
         <label>${t('Vahvista salasana')}<input type="password" name="repeat" minlength="12" maxlength="72" autocomplete="new-password" required></label>
-        <div class="actions"><button class="button" type="submit">${t('Ota ylläpitäjätili käyttöön')}</button></div>
+        <div class="actions"><button class="button" type="submit">${t(title)}</button></div>
       </form>`;
   }
 
@@ -829,7 +861,9 @@
     submit.disabled = true;
     saving = true;
     try {
-      await cloudRequest('/functions/v1/pt-admin-setup', { token: setupToken, password });
+      await cloudRequest('/functions/v1/pt-admin-setup', {
+        token: setupToken, password, kind: clientSetup ? 'client' : undefined,
+      });
       setupToken = '';
       const clean = new URL(location.href);
       clean.hash = '';
@@ -855,14 +889,13 @@
       saveSession(await cloudRequest('/auth/v1/token?grant_type=password', {
         email: data.get('email').trim(), password: data.get('password'),
       }));
-      await readCloudState();
-      authorized = true;
+      await readSignedInState();
     } catch (error) {
       saveSession(null);
-      say(error.status === 403 ? 'Tällä tilillä ei ole ylläpitäjäoikeuksia.' : 'Kirjautuminen ei onnistunut. Tarkista tiedot ja yhteys.');
+      say([403, 404].includes(error.status) ? 'Tilillä ei ole käyttöoikeutta valmennusalustaan.' : 'Kirjautuminen ei onnistunut. Tarkista tiedot ja yhteys.');
     } finally {
       syncing = false;
-      if (authorized) render(true);
+      if (authorized || portal) render(true);
       else submit.disabled = false;
     }
   }
@@ -877,6 +910,9 @@
 
   function clearCloudSession() {
     authorized = false;
+    if (portal) embedded = null;
+    portal = null;
+    closeChat();
     saveSession(null);
     state = emptyState();
     remoteLogs = [];
@@ -899,6 +935,24 @@
     state = parseState(snapshot.data);
     remoteLogs = arrayOf(snapshot.logs, 5000, parseLog);
     revision = snapshot.revision;
+  }
+
+  async function readSignedInState() {
+    if (!portal) {
+      try {
+        await readCloudState();
+        authorized = true;
+        return;
+      } catch (error) {
+        if (error.status !== 403) throw error;
+      }
+    }
+    const snapshot = await rpc('pt_portal_read', {}, true);
+    const packet = snapshot.packet ? parsePacket(snapshot.packet) : null;
+    const logs = arrayOf(snapshot.logs, 5000, parseLog);
+    portal = { name: valueOf(snapshot.name, 90, true), chat: snapshot.chat === true };
+    embedded = packet;
+    state.logs = logs;
   }
 
   async function saveRemote(next) {
@@ -938,15 +992,17 @@
     if (saving) return false;
     saving = true;
     try {
-      const saved = await rpc('pt_client_log', {
-        p_token: remoteShare, p_id: entry.id, p_workout: workout.id, p_date: entry.date,
+      const identity = portal ? { p_assignment: entry.assignmentId } : { p_token: remoteShare };
+      const saved = await rpc(portal ? 'pt_portal_log' : 'pt_client_log', {
+        ...identity, p_id: entry.id, p_workout: workout.id, p_date: entry.date,
         p_note: entry.note, p_actual: workout.exercises.map(exercise => data.get(exercise.id).trim()),
-      });
+      }, Boolean(portal));
       const log = parseLog(saved);
       state.logs = [...state.logs.filter(item => item.id !== log.id), log];
       return true;
     } catch {
-      say('Treeniä ei voitu tallentaa. Tarkista yhteys ja ohjelmalinkki.');
+      say(portal ? 'Treeniä ei voitu tallentaa. Päivitä ohjelma ja yritä uudelleen.' :
+        'Treeniä ei voitu tallentaa. Tarkista yhteys ja ohjelmalinkki.');
       return false;
     } finally { saving = false; }
   }
@@ -956,15 +1012,12 @@
     syncing = true;
     try {
       if (remoteShare) await readRemoteProgram();
-      else {
-        await readCloudState();
-        authorized = true;
-      }
+      else await readSignedInState();
     } catch (error) {
       if (remoteShare) {
         embedded = null;
         state.logs = [];
-      } else if ([401, 403].includes(error.status)) clearCloudSession();
+      } else if ([401, 403, 404].includes(error.status)) clearCloudSession();
       say('Tietoja ei voitu ladata. Tarkista verkkoyhteys.');
     } finally {
       syncing = false;
@@ -996,10 +1049,10 @@
   function render(focus = false) {
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
-    document.title = `${t(clientMode ? 'Treeninäkymä' : 'Valmennus')} | strenghtbyelias`;
+    document.title = `${t(clientMode || portal ? 'Treeninäkymä' : 'Valmennus')} | strenghtbyelias`;
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
-    if (clientMode) {
-      app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${clientView()}</main></div>`;
+    if (clientMode || portal) {
+      app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalView() : clientView()}</main></div>`;
     } else if (cloud && (!authorized || setupToken)) {
       app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken ? setupView() : signInView()}</main></div>`;
     } else {
@@ -1104,7 +1157,9 @@
     const assignment = assignmentFor(client);
     const options = state.programs.map(program => `<option value="${program.id}">${esc(program.title)}</option>`).join('');
     return `<div class="form-intro">${textButton('clients', 'Kaikki asiakkaat')}</div>
-      ${heading(client.name, client.goal, button('edit-client', 'Muokkaa', 'secondary', client.id))}
+      ${heading(client.name, client.goal, button('edit-client', 'Muokkaa', 'secondary', client.id) +
+        (cloud ? button('invite-client', 'Kutsu asiakkaaksi', 'secondary', client.id) +
+          button('open-chat', 'Viestit', 'secondary', client.id) : ''))}
       <div class="split">
         <section class="panel"><div class="section-heading"><h2>${t('Treeniohjelma')}</h2></div>
           ${assignment ? `
@@ -1128,6 +1183,169 @@
           ${assignment ? button('import-report', 'Tuo treenimerkinnät', 'secondary', client.id) : ''}
         </section>
       </div><div class="form-intro">${button('delete-client', 'Poista asiakas', 'danger compact', client.id)}</div>`;
+  }
+
+  function inviteClient(id) {
+    const client = state.clients.find(item => item.id === id);
+    if (!client || !cloud || !authorized) return;
+    modal.innerHTML = `<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${t('Kutsu asiakkaaksi')} · ${esc(client.name)}</h2>
+      <form class="form-grid" data-form="invite-client" data-id="${id}">
+        <label>${t('Asiakkaan sähköposti')}<input type="email" name="email" maxlength="254" required></label>
+        <p role="status" data-invite-status></p>
+        <div class="actions"><button type="submit" class="button">${t('Luo kutsulinkki')}</button>
+          ${button('close-modal', 'Sulje', 'secondary')}</div>
+      </form></dialog>`;
+    modal.querySelector('dialog').showModal();
+  }
+
+  async function createClientInvitation(form) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const dialog = form.closest('dialog');
+    try {
+      const token = await rpc('pt_invite_client', { p_client: form.dataset.id, p_email: new FormData(form).get('email') }, true);
+      requireValue(typeof token === 'string' && /^[a-f0-9]{64}$/.test(token));
+      if (!dialog.open || !dialog.isConnected) return;
+      const url = new URL(location.pathname, location.origin);
+      url.hash = `asiakaskutsu=${token}`;
+      form.outerHTML = `<div class="form-grid">
+        <p>${t('Lähetä linkki suoraan asiakkaalle. Hän voi valita salasanansa linkistä 48 tunnin kuluessa.')}</p>
+        <label>${t('Kutsulinkki')}<input id="share-url" type="url" readonly value="${esc(url.href)}"></label>
+        <div class="actions">${button('copy-link', 'Kopioi linkki')}${button('close-modal', 'Sulje', 'secondary')}</div>
+      </div>`;
+      dialog.querySelector('#share-url').select();
+    } catch (error) {
+      const message = error.message === '23505' ? 'Sähköposti on jo käytössä.' :
+        error.status === 403 ? 'Asiakkaalla on jo tili tai kutsu toiselta valmentajalta.' : 'Kutsulinkkiä ei voitu luoda.';
+      form.querySelector('[data-invite-status]').textContent = t(message);
+    } finally { submit.disabled = false; }
+  }
+
+  function closeChat() {
+    if (chat) window.clearInterval(chat.timer);
+    chat = null;
+  }
+
+  function openChat(id = '') {
+    const client = id && authorized && state.clients.find(item => item.id === id);
+    if (!client && !portal?.chat) return;
+    closeChat();
+    modal.innerHTML = `<dialog aria-labelledby="modal-heading">
+      <h2 id="modal-heading">${client ? `${t('Viestit')} · ${esc(client.name)}` : t('Viesti valmentajalle')}</h2>
+      <div hidden data-chat-older>${button('chat-older', 'Lataa aiemmat viestit', 'secondary compact')}</div>
+      <div class="chat-messages" role="log" aria-label="${t('Viestit')}" tabindex="0"><p>${t('Yhdistetään…')}</p></div>
+      <p class="aside-note" role="status" data-chat-status></p>
+      <form class="form-grid" data-form="chat">
+        <label>${t('Kirjoita viesti')}<textarea name="body" rows="2" maxlength="2000" required disabled></textarea></label>
+        <div class="actions"><button type="submit" class="button" disabled>${t('Lähetä')}</button>
+          ${button('close-modal', 'Sulje', 'secondary')}</div>
+      </form></dialog>`;
+    const dialog = modal.querySelector('dialog');
+    chat = { dialog, id: client ? id : null, name: client ? client.name : t('Valmentaja'),
+      messages: new Map(), oldest: null, latest: null, reading: false };
+    const current = chat;
+    dialog.addEventListener('close', () => { if (chat === current) closeChat(); });
+    dialog.showModal();
+    current.timer = window.setInterval(() => {
+      if (!dialog.isConnected || !dialog.open) closeChat();
+      else if (!document.hidden) void loadChat(current);
+    }, 15000);
+    void loadChat(current);
+  }
+
+  async function loadChat(current, older = false) {
+    if (!current || current.reading || (older && !current.oldest)) return;
+    current.reading = true;
+    const { dialog } = current;
+    const list = dialog.querySelector('.chat-messages');
+    const status = dialog.querySelector('[data-chat-status]');
+    const olderControl = dialog.querySelector('[data-chat-older]');
+    try {
+      const after = older ? null : current.latest;
+      const messages = await rpc('pt_chat_read', {
+        p_client: current.id, p_before: older ? current.oldest : null, p_after: after,
+      }, true);
+      if (chat !== current || !dialog.open) return;
+      const firstLoad = !current.loaded;
+      const scrollHeight = list.scrollHeight;
+      const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+      let changed = firstLoad;
+      for (const message of messages) {
+        if (current.messages.has(message.id)) continue;
+        current.messages.set(message.id, message);
+        changed = true;
+      }
+      if (changed) {
+        const ordered = [...current.messages.values()].sort((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id));
+        current.oldest = ordered[0]?.id ?? null;
+        current.latest = ordered.at(-1)?.id ?? null;
+        list.innerHTML = ordered.length ? ordered.map(message => `<article class="chat-message${message.mine ? ' mine' : ''}">
+          <small>${esc(message.mine ? t('Sinä') : current.name)} · ${esc(new Date(message.at).toLocaleString(language === 'fi' ? 'fi-FI' : 'en-GB'))}</small>
+          <p>${esc(message.body)}</p></article>`).join('') : `<p>${t('Ei vielä viestejä.')}</p>`;
+        if (older) list.scrollTop += list.scrollHeight - scrollHeight;
+        else if (firstLoad || atBottom) list.scrollTop = list.scrollHeight;
+      }
+      if (firstLoad || older) olderControl.hidden = messages.length < 50;
+      current.loaded = true;
+      if (after && messages.length === 50) current.reload = true;
+      dialog.querySelector('textarea').disabled = false;
+      if (!current.sending) {
+        dialog.querySelector('[type="submit"]').disabled = false;
+        if (!current.sendFailed) status.textContent = '';
+      }
+    } catch (error) {
+      if (chat !== current || !dialog.open) return;
+      if (error.status === 403 || error.status === 401) {
+        current.loaded = false;
+        current.messages.clear();
+        current.oldest = null;
+        current.latest = null;
+        olderControl.hidden = true;
+        list.replaceChildren();
+        dialog.querySelector('textarea').disabled = true;
+        dialog.querySelector('[type="submit"]').disabled = true;
+      } else if (!current.loaded) list.replaceChildren();
+      status.textContent = t(error.status === 403 && current.id ?
+        'Keskustelu avautuu asiakkaan omalle valmentajalle, kun asiakas on ottanut tilinsä käyttöön.' : 'Viestejä ei voitu ladata.');
+    } finally {
+      current.reading = false;
+      if (current.reload && chat === current) {
+        current.reload = false;
+        void loadChat(current);
+      }
+    }
+  }
+
+  async function sendChat(form) {
+    const current = chat;
+    if (!current || !current.loaded || current.sending) return;
+    const field = form.elements.body;
+    const body = field.value.trim();
+    if (!body) return;
+    const submit = form.querySelector('[type="submit"]');
+    const status = current.dialog.querySelector('[data-chat-status]');
+    current.sending = true;
+    current.sendFailed = false;
+    submit.disabled = true;
+    status.textContent = '';
+    if (current.pending?.body !== body) current.pending = { body, id: crypto.randomUUID() };
+    try {
+      await rpc('pt_chat_send', { p_client: current.id, p_body: body, p_request: current.pending.id }, true);
+      current.pending = null;
+      if (chat !== current) return;
+      if (field.value.trim() === body) field.value = '';
+      if (current.reading) current.reload = true;
+      else await loadChat(current);
+    } catch {
+      if (chat === current) {
+        current.sendFailed = true;
+        status.textContent = t('Viestiä ei voitu lähettää. Yritä uudelleen.');
+      }
+    } finally {
+      current.sending = false;
+      submit.disabled = !current.loaded;
+    }
   }
 
   function preview(program) {
@@ -1364,6 +1582,15 @@
       </details>`).join('')}</div>`;
   }
 
+  function portalView() {
+    const actions = (portal.chat ? button('open-chat', 'Viesti valmentajalle') : '') +
+      button('sync', 'Päivitä', 'secondary');
+    const history = state.logs.filter(log => log.assignmentId !== embedded?.assignment.id);
+    return `${heading(portal.name, embedded ? '' : t('Valmentajasi lisää treeniohjelman tähän näkymään.'), actions)}
+      ${embedded ? clientView() : ''}
+      ${history.length ? `<section class="panel client-history"><h2>${t('Aiemmat treenit')}</h2>${logsView(history)}</section>` : ''}`;
+  }
+
   function clientView() {
     const packet = embedded || state.packet;
     if (!packet) {
@@ -1391,12 +1618,15 @@
           <div class="actions"><button type="submit" class="button">${t('Kirjaa treeni')}</button></div>
         </form>
       </details>`).join('');
-    return `${heading(program.title, program.note, embedded ? '' : button('import-plan', 'Avaa toinen ohjelma', 'secondary compact'))}
+    const title = portal ? `<header class="section-heading"><div><h2>${esc(program.title)}</h2>
+      ${program.note ? `<p>${esc(program.note)}</p>` : ''}</div></header>` :
+      heading(program.title, program.note, embedded ? '' : button('import-plan', 'Avaa toinen ohjelma', 'secondary compact'));
+    return `${title}
       <div class="card-flow">${plan}</div>
       <section class="panel client-history">
-        <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !remoteShare ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
+        <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !remoteShare && !portal ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
         ${logs.length ? logsView(logs) : `<p class="empty">${t('Ei vielä treenimerkintöjä.')}</p>`}
-        <p class="aside-note no-print">${t(remoteShare ? 'Merkinnät näkyvät myös valmentajallesi.' : 'Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.')}</p>
+        <p class="aside-note no-print">${t(remoteShare || portal ? 'Merkinnät näkyvät myös valmentajallesi.' : 'Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.')}</p>
       </section>`;
   }
 
@@ -1413,7 +1643,7 @@
         name: exercise.name, target: `${exercise.sets} × ${exercise.reps}`, actual: data.get(exercise.id).trim(),
       })),
     };
-    if (remoteShare) {
+    if (remoteShare || portal) {
       if (!await recordRemote(entry, workout, data)) return;
     } else if (!await save({ ...state, logs: [...state.logs, entry] })) return;
     render(true);
@@ -1500,6 +1730,9 @@
       language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
       theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
       'share-program': () => shareProgram(id),
+      'invite-client': () => inviteClient(id),
+      'open-chat': () => openChat(id),
+      'chat-older': () => loadChat(chat, true),
       'copy-link': copyLink,
       'play-video': () => toggleVideo(control),
       'sign-out': signOut,
@@ -1562,7 +1795,10 @@
 
   document.addEventListener('submit', event => {
     const form = event.target;
-    const handlers = { client: saveClient, program: saveProgram, assign: assignProgram, record: addLog, 'sign-in': signIn, 'setup-admin': setupAdmin };
+    const handlers = {
+      client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
+      'sign-in': signIn, 'setup-admin': setupAdmin, 'invite-client': createClientInvitation, chat: sendChat,
+    };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
     event.preventDefault();

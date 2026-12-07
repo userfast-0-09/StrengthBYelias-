@@ -21,7 +21,9 @@ Deno.serve(async (request: Request) => {
   try {
     const body = await request.text();
     if (body.length > 1024) return response(400, { code: 'invalid_setup' });
-    const { token, password } = JSON.parse(body);
+    const { token, password, kind } = JSON.parse(body);
+    if (kind !== undefined && kind !== 'client') return response(400, { code: 'invalid_setup' });
+    const clientInvite = kind === 'client';
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token) || typeof password !== 'string') {
       return response(400, { code: 'invalid_setup' });
     }
@@ -36,12 +38,13 @@ Deno.serve(async (request: Request) => {
     const service = createClient(url, secret, {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     });
-    const { data: email, error: lookupError } = await service.rpc('pt_admin_invite_email', { p_hash });
+    const { data: email, error: lookupError } = await service.rpc(clientInvite ? 'pt_client_invite_email' : 'pt_admin_invite_email', { p_hash });
     if (lookupError) return response(503, { code: 'setup_unavailable' });
     if (typeof email !== 'string') return response(404, { code: 'invalid_setup' });
 
     const { error } = await service.auth.admin.createUser({
-      email, password, email_confirm: true, app_metadata: { pt_admin_invitation: p_hash },
+      email, password, email_confirm: true,
+      app_metadata: clientInvite ? { pt_client_invitation: p_hash } : { pt_admin_invitation: p_hash },
     });
     if (error) return response(409, { code: 'setup_failed' });
     return response(200, { ok: true });

@@ -28,4 +28,15 @@ Sovellus toimii ilman taustapalvelua. Tällöin valmentajan tiedot ovat selaimes
 
 5. Kirjaudu julkaistuun sovellukseen. Jos yhteinen työtila on tyhjä, voit tuoda aiemmat tiedot kohdasta **Varmuuskopio → Tuo tämän selaimen tiedot**. Voit myös tuoda varmuuskopiotiedoston, jolloin tiedosto korvaa yhteisen työtilan asiakas- ja ohjelmatiedot. Kirjautumissivun linkistä pääset edelleen selaimen omaan työtilaan.
 
-Kun yhteinen työtila on käytössä, ylläpitäjät pääsevät samoihin tietoihin omilla tunnuksillaan. Asiakas käyttää vain hänelle jaettua aktiivisen ohjelman linkkiä. Treenimerkinnät näkyvät ylläpitäjille päivityksen jälkeen. Kun asiakkaalle annetaan uusi ohjelma, aiemman ohjelman linkki lakkaa toimimasta. Jaa uusi linkki asiakaskortista.
+Kun yhteinen työtila on käytössä, ylläpitäjät pääsevät samoihin tietoihin omilla tunnuksillaan. Asiakas voi avata aktiivisen ohjelman hänelle jaetusta ohjelmalinkistä. Treenimerkinnät näkyvät ylläpitäjille päivityksen jälkeen. Kun asiakkaalle annetaan uusi ohjelma, aiemman ohjelman linkki lakkaa toimimasta. Jaa uusi linkki asiakaskortista.
+
+## Asiakastilit ja viestit
+
+1. Käytössä olevaan projektiin riittää, että suoritat `supabase/client-portal.sql`-tiedoston SQL Editorissa. Uudessa projektissa suorita ensin `supabase.sql`. Jos otat käyttöön myös ylläpitäjien kertakäyttöiset kutsut uudessa projektissa, suorita lisäksi `supabase/admin-invitations.sql`.
+2. Julkaise päivitetty `pt-admin-setup`-Edge Function samassa Supabase-projektissa komennolla `supabase functions deploy pt-admin-setup --project-ref PROJEKTIN_TUNNISTE --no-verify-jwt`. Kutsun saaja käyttää toimintoa ennen kirjautumista. Funktio varmistaa käyttöoikeuden kertakäyttöisellä kutsutunnisteella. Jos sivusto käyttää muuta kuin nykyistä GitHub Pages -osoitetta, päivitä funktion `appOrigin`.
+3. Julkaise päivitetty `index.html`. Kirjaudu PT:n tunnuksella, avaa **Asiakkaat**, valitse asiakas ja paina **Kutsu asiakkaaksi**. Anna asiakkaan sähköposti ja lähetä sovelluksen antama henkilökohtainen linkki asiakkaalle. Hän valitsee salasanan linkistä ja kirjautuu tämän jälkeen yhteiseltä kirjautumissivulta. Kutsu vanhenee 48 tunnissa. Saman asiakkaan uusi kutsu korvaa edellisen käyttämättömän kutsun.
+4. Kutsun luoneesta ylläpitäjästä tulee asiakkaan valmentaja viesteissä. Kun asiakas on aktivoinut tilinsä, valmentaja avaa **Viestit** asiakaskortista ja asiakas avaa **Viesti valmentajalle** tililtään. Viestit päivittyvät avoimessa keskustelussa 15 sekunnin välein. Asiakas näkee tilillään aktiivisen ohjelman ja voi kirjata treenit suoraan yhteiseen työtilaan.
+
+Kukin PT käyttää omaa ylläpitäjätiliään. Ylläpitäjät näkevät edelleen yhteisen työtilan asiakaskortit, ohjelmat ja treenimerkinnät. Viestit näkevät keskustelun asiakas ja hänelle osoitettu valmentaja. Suomessa ja englanniksi toimiva kirjautuminen on yhteinen molemmille käyttäjäryhmille.
+
+Aiemmat ohjelmalinkit toimivat edelleen. Ne antavat pääsyn vain linkitettyyn aktiiviseen ohjelmaan ja sen treenimerkintöihin. Sovelluksen JSON-varmuuskopio sisältää työtilan asiakas- ja ohjelmatiedot. Asiakastilien kytkennät ja viestit tallentuvat erikseen Supabaseen.
