@@ -21,7 +21,11 @@
 
 ## Salasanan palautus
 
-Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/?palautus=1) ja pyydä palautusviesti omalla sähköpostiosoitteellasi. Kopioi viestin painikkeesta alkuperäinen linkki avaamatta sitä. Liitä se vain sovelluksen palautussivulle. Käytetty linkki täytyy uusia. Palautussivu hyväksyy vain tähän projektiin osoitetun palautuslinkin. Jos ylläpitäjä haluaa mahdollistaa myös suoran avauksen sähköpostista, Auth-asetusten Site URL ja Redirect URLs -kohtiin kuuluu sovelluksen osoite https://userfast-0-09.github.io/StrengthBYelias-/ loppuviivoineen.
+Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
+
+Jos olet saanut linkin etkä vielä avannut sitä, voit vaihtoehtoisesti käyttää palautussivun kohtaa **Onko sinulla avaamaton linkki?**. Liitä vain oma alkuperäinen palautuslinkkisi sovellukseen. Älä jaa linkkiä muille.
+
+Julkaisun osoite on `https://userfast-0-09.github.io/StrengthBYelias-/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
 
 ## Valokuvat
 

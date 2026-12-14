@@ -10,7 +10,7 @@ function context(mode){
   const nodes=Object.fromEntries(['app','toast','modal','page','shared-program','cloud-config','import-file'].map(s=>[s,element()]));
   nodes['cloud-config'].textContent='{"url":"https://example.supabase.co","publishableKey":"sb_publishable_test"}';
   const document={documentElement:{dataset:{}},addEventListener(){},getElementById:k=>nodes[k]};
-  return {crypto:globalThis.crypto,URLSearchParams,URL,TextEncoder,TextDecoder,console,assert,document,localStorage:storage,sessionStorage:storage,location:new URL('https://example.org/'+mode),confirm:()=>true,clearTimeout,setTimeout:()=>0,clearInterval,btoa,atob,FormData:class{constructor(f){return new Map(Object.entries(f.fields))}}};
+  return {history:{replaceState(a,b,url){this.cleaned=url}},crypto:globalThis.crypto,URLSearchParams,URL,TextEncoder,TextDecoder,console,assert,document,localStorage:storage,sessionStorage:storage,location:new URL('https://example.org/'+mode),confirm:()=>true,clearTimeout,setTimeout:()=>0,clearInterval,btoa,atob,FormData:class{constructor(f){return new Map(Object.entries(f.fields))}}};
 }
 async function test(mode,fn){
  const code=intro+'return ('+fn.toString()+')();})();';
@@ -87,7 +87,31 @@ async function test(mode,fn){
    rpc=async(name)=>name==='pt_workspace_read'?{data:{version:1,clients:[],programs:[]},revision:0,logs:[]}:{team:['a@example.invalid','b@example.invalid'],items:[]};
    await readSignedInState();openView('backup');assert.match(app.innerHTML,/a@example.invalid/);
  });
+ await test('#access_token=fixture-only&refresh_token=ignored&type=recovery',async()=>{
+   assert.match(app.innerHTML,/data-form="reset-password"/);
+   assert.doesNotMatch(app.innerHTML,/fixture-only|data-form="sign-in"|data-form="verify-recovery"/);
+   assert.equal(history.cleaned,'https://example.org/');
+   assert(!session);
+   const actions=[];
+   cloudRequest=async(path,payload,access,method)=>{ actions.push([path,method,access]);return {}; };
+   const value='fixture-value-only';
+   await resetPassword({querySelector:()=>({}),fields:{password:value,repeat:value}});
+   assert.equal(actions[0][0],'/auth/v1/user');assert.equal(actions[0][1],'PUT');
+   assert.equal(actions[0][2],'fixture-only');assert(!recoveryAccess);
+   assert.match(app.innerHTML,/data-form="sign-in"/);
+ });
+ await test('#error=access_denied&error_code=otp_expired',async()=>{
+   assert.match(app.innerHTML,/Pyydä uusi linkki/);
+   assert.equal(history.cleaned,'https://example.org/');
+   assert.doesNotMatch(app.innerHTML,/data-form="reset-password"/);
+ });
  await test('?palautus=1',async()=>{
+   const feedback={};let dest;
+   cloudRequest=async(path)=>{dest=new URL(path,cloud.origin).searchParams.get('redirect_to');return {};};
+   await recoverAccount({querySelector:selector=>selector==='#auth-feedback'?feedback:{},fields:{email:'demo@example.invalid'}});
+   assert.equal(dest,'https://example.org/');
+   assert.match(feedback.textContent,/Avaa uusimman/);
+   assert(app.innerHTML.indexOf('data-form="recover"')<app.innerHTML.indexOf('data-form="verify-recovery"'));
    assert.match(app.innerHTML,/Jatka salasanan vaihtoon/);
    const url='https://example.supabase.co/auth/v1/verify?token='+'a'.repeat(56)+'&type=recovery&redirect_to=http%3A%2F%2Flocalhost%3A3000';
    for(const bad of [url.replace('example.','wrong.'),url.replace('recovery','signup'),url.replace('verify','other'),url+'&type=recovery','http://localhost:3000/','invalid'])assert.throws(()=>recoveryProof(bad));
