@@ -210,17 +210,12 @@
     .metric { padding:20px;gap:12px }
     .metric .count {font-size:clamp(1.45rem,3vw,2.2rem);font-weight:750;line-height:1.1;overflow-wrap:anywhere}
     .metric .label {font-weight:580;font-size:.94rem}
-    .start {position:relative; isolation:isolate; overflow:hidden; padding:32px; background:linear-gradient(120deg,#101d39,#183669 72%,#2051b2);color:white; border-radius:16px;margin-bottom:18px}
+    .start {position:relative; isolation:isolate; overflow:hidden; padding:32px; background:linear-gradient(90deg,rgba(8,21,39,.98),rgba(8,21,39,.88) 42%,rgba(8,21,39,.08) 80%),url("assets/barbell.jpg") center 55%/cover no-repeat #112338;color:white; border-radius:16px;margin-bottom:18px}
     .start h2 {font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.045em}
     .start p {color:#dae6ff; max-width:52ch;margin:12px 0 22px}
     .start .button {margin:3px 8px 3px 0; background:#d0f86f;color:#14263f}
     .start .button.secondary {background:transparent; color:white;border-color:#7892bc}
     .start .button:hover {background:white;color:#14263f}
-    .plates {position:absolute; width:350px;height:340px; right:6%;top:-10%;z-index:-1; transform:rotate(24deg) skewY(-6deg)}
-    .plates i {position:absolute;inset:0; border-radius:50%;background:repeating-radial-gradient(ellipse at center,#1d4187 0 10px,#1c3e80 11px 12px); border:9px solid #3c65bb;box-shadow:inset 4px 5px 16px #91b6ff70,inset -20px -20px 30px #132f69,18px 4px 0 #0f2c65,21px 6px 10px #0e255e;transform:scaleX(.74)}
-    .plates i:nth-child(2) {right:-35%;left:35%}
-    .plates i:nth-child(3){right:-70%;left:70%;border-color:#b9ed56;background:repeating-radial-gradient(ellipse at center,#c1ed5b 0 10px,#b6e055 11px 12px);box-shadow:inset 4px 4px 6px #ffffff90,inset -7px -8px 9px #729739}
-    .plates i:after {content:"";position:absolute; inset:37%;background:#102552;border:8px solid #96abd8; border-radius:50%; box-shadow:0 0 0 15px #101f460f,0 0 0 45px #101f460a}
     .stack,.grid2 { display:grid;gap:16px;min-width:0;align-content:start;grid-template-columns:minmax(0,1fr) }
     .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;align-items:end }
     .tabs {display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:14px 0 22px}
@@ -270,14 +265,14 @@
     .signin .text-button{justify-self:center}
     #service {text-align:center}
     @media(min-width:811px) and (max-width:1140px){.sidebar .nav{order:3;flex:1 1 100%}}
-    @media(max-width:900px){.plates{right:-70px}.start p{max-width:60%}}
+    @media(max-width:900px){.start p{max-width:60%}}
     @media(max-width:730px){
       .split {grid-template-columns:minmax(0,1fr)}
       .bar-inner{gap:7px}.brand{font-size:1.05rem}
       .nav{display:grid;grid-template-columns:repeat(3,1fr);margin-top:7px}
       .nav button{padding:5px 2px}.preferences button{padding:5px;font-size:.875rem}
       .tabs button {padding:8px 6px;font-size:.9rem}
-      .plates {opacity:.22; right:-130px;top:15%}.start {padding:21px}.start p{max-width:none}
+      .start {padding:21px}.start p{max-width:none}
       .metrics{gap:6px}.metric{padding:12px 8px;gap:9px}.metric .label{font-size:.875rem;line-height:1.3}
       .metric .count {font-size:1.25rem}
       .week {gap:3px}.week button{border-radius:6px}.planner{padding:11px}
@@ -302,14 +297,27 @@
       .auth-layout {display:grid;grid-template-columns:.94fr 1.06fr;max-width:none;box-shadow:0 16px 70px #11213d12;border-radius:22px}
       .auth-layout .signin {border-radius:0 22px 22px 0;padding:48px clamp(36px,4.2vw,60px);box-shadow:none}
       .auth-layout .signin:before {display:none}
-      .auth-graphic {display:block;position:relative;overflow:hidden;border-radius:22px 0 0 22px;background:linear-gradient(138deg,#0f1d3b,#193674 68%,#2759cd);isolation:isolate}
+      .auth-graphic {display:block;position:relative;overflow:hidden;border-radius:22px 0 0 22px;background:linear-gradient(155deg,#081426ee 0%,#102139a6 28%,#0b192923 60%),url("assets/gym.jpg") center 52%/cover no-repeat #0f1d3b;isolation:isolate}
       .auth-graphic .wordmark {position:absolute;left:11%;top:10%;font-size:clamp(3.2rem,6.2vw,4.65rem);letter-spacing:-.08em;line-height:.98;font-weight:840;color:#fff}
       .wordmark em {font-style:normal;color:#ccf875}
-      .auth-graphic .plates {width:106%;height:auto;aspect-ratio:1;right:28%;top:53%;transform:rotate(-21deg) skewY(10deg)}
-      .auth-graphic .plates i:nth-child(2){left:28%;right:-28%}
-      .auth-graphic .plates i:nth-child(3){left:56%;right:-56%}
     }
     @media(max-width:480px) { .metrics:has(.count) .count {white-space:normal}.grid2{gap:9px}.signin{padding:24px 20px}.actions .button{max-width:100%;overflow-wrap:anywhere} }
+    .recovery {padding-block:15px 20px;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .recovery p {font-size:.95rem}
+    .signin .send-reset {margin-top:20px}
+    .signin .send-reset .button {margin-top:0}
+    .signin .send-reset label {font-weight:550}
+    #auth-feedback {color:var(--primary)}
+    @media (max-width:819px) {
+      .auth-layout .auth-graphic {display:flex;align-items:center;padding:22px;border-radius:16px 16px 0 0;background:linear-gradient(105deg,#07152bec 0%,#0a1a304a 85%),url('assets/gym.jpg') center 53%/cover no-repeat #112338;color:white}
+      .auth-graphic .wordmark{font-size:clamp(2rem,8vw,2.65rem);line-height:1;letter-spacing:-.06em;font-weight:840}
+      .wordmark em{color:#cef779;font-style:normal}
+      .auth-main:has(.auth-layout){padding-top:18px}
+      .auth-layout .signin{border-radius:0 0 16px 16px}
+      .auth-layout .signin:before{display:none}
+      .auth-layout .signin h1 {font-size:1.75rem}
+      .start {background-image:linear-gradient(90deg,#08172aee,#08172ab0),url('assets/barbell.jpg')}
+    }
   </style>
 </head>
 <body>
@@ -976,15 +984,16 @@
   }
 
   function tr(fi, en) { return language === 'en' ? en : fi; }
-  let forgot = false;
+  let forgot=search.has('palautus')&&!recovering, recoveryEmail='';
   function signInView() {
     if (syncing) return '<p>' + t('Yhdistetään…') + '</p>';
     const title = forgot ? tr('Palauta salasana','Reset password') : t('Kirjaudu sisään');
-    const art=`<div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div><div class="plates"><i></i><i></i><i></i></div></div>`;
+    const art=`<div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div></div>`;
     return `<div class="auth-layout">${art}<section class="signin panel">
       <h1>${title}</h1>
-      <p class="muted">${forgot ? tr('Saat sähköpostiin henkilökohtaisen linkin salasanan vaihtoon.','You will receive a personal password reset link by email.') : tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>
-      <form class="form-grid" data-form="${forgot?'recover':'sign-in'}">
+      ${forgot?recoveryForm():`<p class="muted">${tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>`}
+      <form class="form-grid ${forgot?'send-reset':''}" data-form="${forgot?'recover':'sign-in'}">
+        ${forgot?`<h2>${tr('Tarvitsetko uuden linkin?','Need a fresh link?')}</h2>`:''}
         <label>${t('Sähköposti')}<input type="email" name="email" maxlength="254" autocomplete="username" required></label>
         ${forgot ? '' : `<label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>`}
         <button class="button" type="submit">${forgot ? tr('Lähetä palautuslinkki','Send reset link') : title}</button>
@@ -1010,6 +1019,55 @@
     }
   }
 
+
+  function recoveryForm(){
+    return `<form class="form-grid recovery" data-form="verify-recovery" autocomplete="off">
+      <p>${tr('Kopioi sähköpostin uusin palautuslinkki avaamatta sitä. Paina puhelimella linkkiä pitkään ja valitse Kopioi linkki.','Copy the newest reset link without opening it. On a phone, press and hold, then choose Copy link.')}</p>
+      <label>${tr('Palautuslinkki','Reset link')}<input type="password" name="resetLink" required maxlength="4096" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${tr('Liitä linkki tähän','Paste reset link here')}"></label>
+      <button class="button" type="submit">${tr('Jatka salasanan vaihtoon','Continue to password reset')}</button>
+      <p role="status" class="danger-text" hidden></p>
+    </form>`;
+  }
+
+  function recoveryProof(value) {
+    // Accept only this project's original email verification URL. Never follow a pasted redirect.
+    const u=new URL(value.trim().replaceAll('&amp;','&'));
+    const token=u.searchParams.get('token');
+    if(u.origin!==cloud.origin || u.pathname!=='/auth/v1/verify' || u.username || u.password ||
+       u.searchParams.get('type')!=='recovery' || !token || !/^[0-9a-zA-Z_-]{32,256}$/.test(token) ||
+       u.searchParams.getAll('type').length!==1 || u.searchParams.getAll('token').length!==1) throw Error('invalid_link');
+    return { token_hash:token, type:'recovery' };
+  }
+
+  async function verifyRecovery(form){
+    if (saving || syncing || !cloud || !forgot || authorized || portal) return;
+    const field=form.elements.namedItem('resetLink');
+    const status=form.querySelector('[role=status]');
+    const submit=form.querySelector('button[type=submit]');
+    let proof;
+    try{ proof=recoveryProof(field.value); }
+    catch {
+      field.value='';status.hidden=false;
+      status.textContent=tr('Kopioi alkuperäinen linkki sähköpostin painikkeesta. Selaimen osoiterivin osoite ei käy.','Copy the original link from the email button. The browser address bar URL cannot be used.');
+      return;
+    }
+    field.value=''; saving=true; submit.disabled=true;
+    status.textContent=tr('Tarkistetaan linkkiä…','Checking link…');status.hidden=false;
+    try{
+      const data=await cloudRequest('/auth/v1/verify',proof);
+      if(!data?.access_token||!data?.user?.email) throw Error('no_session');
+      recoveryAccess=data.access_token;
+      recoveryEmail=data.user.email;
+      recovering=true;forgot=false;
+      clearCloudSession();
+      render(true);
+    } catch(e) {
+      status.textContent=[400,401,403,422].includes(e.status)?
+        tr('Linkki on käytetty tai vanhentunut. Pyydä uusi ja kopioi se avaamatta sitä.','Link used or expired. Request a new one and copy it without opening it.'):
+        tr('Tarkistus ei onnistunut. Tarkista yhteys ja yritä uudelleen.','Verification failed. Check your connection and try again.');
+    } finally {saving=false;submit.disabled=false;}
+  }
+
   async function recoverAccount(form) {
     const submit = form.querySelector('[type=submit]');
     const feedback = form.querySelector('#auth-feedback');
@@ -1017,9 +1075,9 @@
     submit.disabled = true;
     try {
       const url = new URL(location.pathname,location.origin);
-      url.searchParams.set('palautus','1');
+
       await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent(url.href),{email:new FormData(form).get('email').trim()});
-      feedback.textContent = tr('Jos tilisi on käytössä, tarkista sähköpostisi ja roskapostikansio.','If your account is active, check your inbox and spam folder.');
+      feedback.textContent = tr('Tarkista sähköpostisi. Kopioi uusi linkki avaamatta sitä ja liitä se yllä olevaan kenttään.','Check your inbox. Copy the new link without opening it and paste it above.');
     } catch {
       feedback.textContent = tr('Linkin lähetys ei onnistunut. Odota hetki ja yritä uudelleen.','Could not send link. Wait a moment and try again.');
       submit.disabled = false;
@@ -1032,10 +1090,11 @@
       clientSetup ? 'Ota asiakastili käyttöön' : 'Ota ylläpitäjätili käyttöön';
     if (recovering && !recoveryAccess) {
       return `${heading(t(title), t('Salasanan vaihtolinkki on vanhentunut.'))}
-        <a class="button secondary" href="${esc(location.pathname)}">${t('Kirjaudu sisään')}</a>`;
+        <a class="button" href="?palautus=1">${tr('Pyydä uusi linkki','Request a new link')}</a>`;
     }
-    return `${heading(t(title))}
-      <form class="panel form-grid" data-form="${recovering ? 'reset-password' : 'setup-admin'}">
+    return `${heading(t(title),recoveryEmail)}
+      <form class="panel form-grid"  data-form="${recovering ? 'reset-password' : 'setup-admin'}">
+        <p class="muted">${tr('Käytä vähintään 12 merkkiä.','Use at least 12 characters.')}</p>
         <label>${t('Valitse salasana')}<input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
         <label>${t('Vahvista salasana')}<input type="password" name="repeat" minlength="12" maxlength="72" autocomplete="new-password" required></label>
         <div class="actions"><button class="button" type="submit">${t(title)}</button></div>
@@ -1088,6 +1147,8 @@
       await cloudRequest('/auth/v1/user', { password }, access, 'PUT');
       recoveryAccess = null;
       recovering = false;
+      recoveryEmail=''; forgot=false;
+      history.replaceState(null,'',location.pathname);
       clearCloudSession();
       render(true);
       say('Salasana vaihdettu. Kirjaudu uudella salasanalla.');
@@ -1259,7 +1320,7 @@
   function startApp() {
     if (cloud && !clientMode) {
       state = emptyState();
-      try { session = setupToken || recovering ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+      try { session = setupToken || recovering || forgot ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
     }
     syncing = Boolean(cloud && (remoteShare || session));
     render();
@@ -1926,7 +1987,7 @@
     if (!control) return;
     const { action, id } = control.dataset;
     const actions = {
-      forgot: () => { forgot = !forgot; render(true); }, recheck: checkService,
+      forgot: () => { if(saving||syncing)return; forgot = !forgot; history.replaceState(null,'',location.pathname+(forgot?'?palautus=1':'')); render(true); }, recheck: checkService,
       nav: () => openView(id),
       language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
       theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
@@ -1998,7 +2059,7 @@
     const form = event.target;
     const handlers = {
       journal:saveRecord, bulk:bulkAssign, client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
-      recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
+      'verify-recovery':verifyRecovery, recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
@@ -2435,7 +2496,7 @@
     return `<div class="kicker">${shortDate(today())} · ${cloud?tr('Yhteinen työtila','Team workspace'):tr('Tämä selain','This browser')}</div>`+
       heading(welcome,'',button('new-client','Lisää asiakas')+act('new-program',t('Uusi ohjelma'))+(cloud?act('sync',t('Päivitä')):''))+
       `<div class="metrics">${metric(t('Asiakkaat'),state.clients.length,'nav','clients')}${metric(tr('Treenit · 7 pv','Workouts · 7 days'),sessions)}${metric(tr('Tapahtumat · 7 pv','Upcoming · 7 days'),upcoming.length,'nav','calendar')}</div>`+
-      (first?`<section class="start"><div><h2>${tr('Aloita ensimmäinen valmennus','Start coaching')}</h2><p>${tr('Lisää asiakkaan nimi ja tavoite. Valitse sitten treeniohjelma ja sovi ensimmäinen tapaaminen.','Enter a name and a goal, assign a program and book the first session.')}</p>${button('new-client','Lisää asiakas')+act('sample-program',tr('Avaa ohjelmapohja','Open a template'))}</div><div class="plates" aria-hidden="true"><i></i><i></i><i></i></div></section>`:'')+
+      (first?`<section class="start"><div><h2>${tr('Aloita ensimmäinen valmennus','Start coaching')}</h2><p>${tr('Lisää asiakkaan nimi ja tavoite. Valitse sitten treeniohjelma ja sovi ensimmäinen tapaaminen.','Enter a name and a goal, assign a program and book the first session.')}</p>${button('new-client','Lisää asiakas')+act('sample-program',tr('Avaa ohjelmapohja','Open a template'))}</div></section>`:'')+
       split(panel(tr('Tulevat tapahtumat','Upcoming events'),rows(upcoming,true,4,tr('Ei varauksia seuraaville 7 päivälle.','No events in the next 7 days.')),first?act('nav',tr('Kalenteri','Calendar'),'calendar'):entryButton('event','',tr('Lisää tapahtuma','New event')))+
         panel(t('Asiakkaat'),state.clients.length?state.clients.slice(-4).reverse().map(clientRow).join(''):empty(t('Ei vielä asiakkaita.')),textButton('clients','Katso kaikki')),
         panel(tr('Vaatii huomiota','Needs attention'),attention.map(([c,reason,k])=>itemRow(initials(c.name),c.name,reason,'focus-'+k,c.id)).join('')||empty(tr('Ei avoimia tehtäviä.','No open tasks.')))+

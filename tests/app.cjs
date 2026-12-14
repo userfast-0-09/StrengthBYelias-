@@ -87,6 +87,25 @@ async function test(mode,fn){
    rpc=async(name)=>name==='pt_workspace_read'?{data:{version:1,clients:[],programs:[]},revision:0,logs:[]}:{team:['a@example.invalid','b@example.invalid'],items:[]};
    await readSignedInState();openView('backup');assert.match(app.innerHTML,/a@example.invalid/);
  });
+ await test('?palautus=1',async()=>{
+   assert.match(app.innerHTML,/Jatka salasanan vaihtoon/);
+   const url='https://example.supabase.co/auth/v1/verify?token='+'a'.repeat(56)+'&type=recovery&redirect_to=http%3A%2F%2Flocalhost%3A3000';
+   for(const bad of [url.replace('example.','wrong.'),url.replace('recovery','signup'),url.replace('verify','other'),url+'&type=recovery','http://localhost:3000/','invalid'])assert.throws(()=>recoveryProof(bad));
+   let called=false;
+   cloudRequest=async(path,payload)=>{
+     called=true;
+     assert.equal(path,'/auth/v1/verify');
+     assert.equal(payload.type,'recovery');
+     assert.equal(payload.token_hash,'a'.repeat(56));
+     assert.equal(Object.keys(payload).length,2);
+     return {access_token:'test-session',user:{email:'demo@example.invalid'}};
+   };
+   const box={value:url};
+   await verifyRecovery({querySelector:()=>({}),elements:{namedItem:()=>box}});
+   assert(called);assert(recovering);assert(!session);assert.equal(box.value,'');
+   assert.match(app.innerHTML,/Vaihda salasana/);
+   assert.doesNotMatch(app.innerHTML,/test-session/);
+ });
  await test('?tila=asiakas',async()=>{assert.match(app.innerHTML,/Treeninäkymä/);assert.doesNotMatch(app.innerHTML,/Vain PT|Asiakkaat/);});
  console.log('Passed: templates, assignment, journal CRUD and persistence, calendar, billing, reports, nutrition, progress, FI/EN, portal, sign out and admin roles');
 })().catch(err=>{console.error(err);process.exitCode=1});
