@@ -186,6 +186,107 @@
     #service { border-top:1px solid var(--line); padding-top:16px; }
     .online:before { content:''; display:inline-block; width:8px; height:8px; border-radius:100%; background:#23956a; margin-right:8px }
     .brand-mark { width:27px; height:26px; border-radius:0; transform:skewX(-19deg); background:linear-gradient(90deg,currentColor 0 24%,transparent 24% 38%,currentColor 38% 62%,transparent 62% 76%,currentColor 76%); clip-path:polygon(0 40%,38% 40%,38% 0,62% 0,62% 22%,100% 22%,100% 80%,62% 80%,62% 100%,38% 100%,38% 88%,0 88%) }
+
+    :root { --background:#f3f5f8; --text:#122037; --line:#dce2eb; --primary:#234fc8; --primary-hover:#173d9f; --selected:#e8efff; --muted:#54637b }
+    :root[data-theme=dark] { --primary:#a8c3ff; --selected:#243b64; --text:#f2f6ff; --background:#101826; --line:#354458; --muted:#b0bfd5; --primary-hover:#c9dcff }
+    .panel,.metric,dialog,.client-workout { border-radius:14px; box-shadow:0 2px 3px #162b4504 }
+    .panel { padding:clamp(16px,2vw,24px) }
+    .button, input, select, textarea { border-radius:9px }
+    input, select, textarea { font-size:1rem }
+    select { appearance:none; padding-right:32px; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%); background-position:calc(100% - 19px) 52%,calc(100% - 13px) 52%; background-size:6px 6px; background-repeat:no-repeat }
+    .button { padding-inline:17px }
+    .button.secondary {border-color:var(--line)}
+    .button.secondary:hover {border-color:var(--primary);color:var(--primary)}
+    .button.linklike { min-height:28px; padding:0; color:var(--primary);background:transparent; margin-right:12px; text-align:left;overflow-wrap:anywhere; }
+    .button.linklike:hover { text-decoration:underline }
+    .bar-inner {min-height:75px; width:min(100%,1270px);gap:10px 15px}
+    .brand {font-size:1.18rem; white-space:nowrap; letter-spacing:-.05em; gap:13px}
+    .brand-mark { color:var(--primary);margin-left:3px}
+    .kicker {text-transform:uppercase; font-weight:740;letter-spacing:.11em;font-size:.81rem; color:var(--muted);margin-bottom:6px}
+    .nav button,.preferences button {padding-inline:9px}
+    .nav button[aria-current=page]{background:var(--text);color:var(--paper);border-radius:8px}
+    .main { padding-top:34px }
+    .metrics {gap:16px}
+    .metric { padding:20px;gap:12px }
+    .metric .count {font-size:clamp(1.45rem,3vw,2.2rem);font-weight:750;line-height:1.1;overflow-wrap:anywhere}
+    .metric .label {font-weight:580;font-size:.94rem}
+    .start {position:relative; isolation:isolate; overflow:hidden; padding:32px; background:linear-gradient(120deg,#101d39,#183669 72%,#2051b2);color:white; border-radius:16px;margin-bottom:18px}
+    .start h2 {font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.045em}
+    .start p {color:#dae6ff; max-width:52ch;margin:12px 0 22px}
+    .start .button {margin:3px 8px 3px 0; background:#d0f86f;color:#14263f}
+    .start .button.secondary {background:transparent; color:white;border-color:#7892bc}
+    .start .button:hover {background:white;color:#14263f}
+    .plates {position:absolute; width:350px;height:340px; right:6%;top:-10%;z-index:-1; transform:rotate(24deg) skewY(-6deg)}
+    .plates i {position:absolute;inset:0; border-radius:50%;background:repeating-radial-gradient(ellipse at center,#1d4187 0 10px,#1c3e80 11px 12px); border:9px solid #3c65bb;box-shadow:inset 4px 5px 16px #91b6ff70,inset -20px -20px 30px #132f69,18px 4px 0 #0f2c65,21px 6px 10px #0e255e;transform:scaleX(.74)}
+    .plates i:nth-child(2) {right:-35%;left:35%}
+    .plates i:nth-child(3){right:-70%;left:70%;border-color:#b9ed56;background:repeating-radial-gradient(ellipse at center,#c1ed5b 0 10px,#b6e055 11px 12px);box-shadow:inset 4px 4px 6px #ffffff90,inset -7px -8px 9px #729739}
+    .plates i:after {content:"";position:absolute; inset:37%;background:#102552;border:8px solid #96abd8; border-radius:50%; box-shadow:0 0 0 15px #101f460f,0 0 0 45px #101f460a}
+    .stack,.grid2 { display:grid;gap:16px;min-width:0;align-content:start;grid-template-columns:minmax(0,1fr) }
+    .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;align-items:end }
+    .tabs {display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:14px 0 22px}
+    .tabs button {border:none;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:11px 13px 10px;font-size:.94rem;font-weight:650;}
+    .tabs [aria-current=page],.tabs button:hover {border-color:var(--primary);color:var(--primary)}
+    .section-heading { align-items:center;gap:10px }
+    .item-wrap {min-width:0}
+    .avatar { border-radius:50% }
+    .actions { min-width:0 }
+    .entry { display:grid;gap:7px; padding:14px 0; overflow-wrap:anywhere;border-top:1px solid var(--line) }
+    .entry:last-child { padding-bottom:0 }
+    .entry-head,.meter>div,.program-row,.rest,.trend {display:flex;align-items:center;justify-content:space-between; flex-wrap:wrap;gap:10px}
+    .entry-head h3 {margin-top:5px;font-size:1.07rem}
+    .entry .actions {margin-top:5px}
+    .tag {display:inline-flex;font-size:.875rem; padding:4px 10px; background:var(--selected); color:var(--primary); border-radius:20px; font-weight:630;}
+    .tag.late,.danger-text { color:var(--danger) }
+    .tag.late {background:var(--danger-bg)}
+    .bodycopy {white-space:pre-wrap;overflow-wrap:anywhere}
+    .tick { display:flex;align-items:center; gap:12px;min-height:38px;overflow-wrap:anywhere }
+    input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--primary);flex-shrink:0}
+    .meter {margin:16px 0} .meter>div{font-size:.94rem}
+    .trend {margin:14px 0; font-size:1.4rem;letter-spacing:-.04em}
+    .trend span {font-size:1rem}
+    .weekline {display:grid;grid-template-columns:5.5rem 1fr 2rem;align-items:center;gap:8px;margin:12px 0}
+    progress {width:100%;height:9px;display:block;margin:7px 0;border:none;background:var(--line);border-radius:10px;accent-color:var(--primary);overflow:hidden}
+    progress::-webkit-progress-bar {background:var(--line)}
+    progress::-webkit-progress-value {background:var(--primary);border-radius:10px}
+    .older {border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere }
+    .older p {margin-top:6px}
+    .week { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:18px}
+    .week button {display:grid;gap:3px;background:var(--subtle);color:var(--text);padding:10px 0;border:1px solid var(--line);border-radius:10px; font-size:.875rem}
+    .week button:hover { border-color:var(--primary) }
+    .week button[aria-current] {background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+    .week button[aria-current] small {color:inherit}
+    .week b {font-size:1.3rem}
+    .rest {padding:10px 0;margin-bottom:15px}
+    .rest output {font-size:1.3rem;font-variant-numeric:tabular-nums;font-weight:700}
+    .program-row {padding:13px 0;border-top:1px solid var(--line)}
+    .program-row .item-wrap {flex:1 1 270px;padding:0}
+    .sort-tools {grid-column:1/-1; display:flex;gap:9px;flex-wrap:wrap}
+    .sort-tools:empty,.danger-text:empty {display:none}
+    .sort-tools .button {font-size:.875rem; min-height:32px;padding:3px 9px}
+    .planner label {max-width:100%}
+    .signin {padding:clamp(24px,3vw,36px);position:relative; overflow:hidden; box-shadow:0 16px 60px #1024440c}
+    .signin:before {display:block;content:'';position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#204bc4 0 78%,#b4e14d 78%)}
+    .auth-main {width:min(100%,530px)}
+    .signin .text-button{justify-self:center}
+    #service {text-align:center}
+    @media(min-width:811px) and (max-width:1140px){.sidebar .nav{order:3;flex:1 1 100%}}
+    @media(max-width:900px){.plates{right:-70px}.start p{max-width:60%}}
+    @media(max-width:730px){
+      .split {grid-template-columns:minmax(0,1fr)}
+      .bar-inner{gap:7px}.brand{font-size:1.05rem}
+      .nav{display:grid;grid-template-columns:repeat(3,1fr);margin-top:7px}
+      .nav button{padding:5px 2px}.preferences button{padding:5px;font-size:.875rem}
+      .tabs button {padding:8px 6px;font-size:.9rem}
+      .plates {opacity:.22; right:-130px;top:15%}.start {padding:21px}.start p{max-width:none}
+      .metrics{gap:6px}.metric{padding:12px 8px;gap:9px}.metric .label{font-size:.875rem;line-height:1.3}
+      .metric .count {font-size:1.25rem}
+      .week {gap:3px}.week button{border-radius:6px}.planner{padding:11px}
+      .client-main,.main {padding:20px 12px 50px}
+      .calendar .actions {gap:4px}
+      .section-heading h2{font-size:1.22rem}
+      .program-row .actions{margin-left:45px}
+    }
+    @media print { .tabs,.rest,.sort-tools,.start {display:none} }
   </style>
 </head>
 <body>
@@ -213,10 +314,11 @@
     dashboard: 'Valmennus',
     clients: 'Asiakkaat',
     programs: 'Ohjelmat',
-    backup: 'Varmuuskopio',
+    calendar: 'Kalenteri', billing: 'Maksut', backup: 'Työtila',
   };
 
   const translations = {
+    'Kalenteri':'Calendar', 'Maksut':'Payments', 'Työtila':'Workspace',
     "Valmennus": "Coaching",
     "Asiakkaat": "Clients",
     "Ohjelmat": "Programs",
@@ -468,13 +570,6 @@
   let toastTimer;
   let chat = null;
 
-  try {
-    state = load();
-  } catch {
-    storageProblem = true;
-    storageWritable = false;
-  }
-
   function requireValue(condition) {
     if (!condition) throw new Error('Tiedoston sisältöä ei tunnistettu.');
   }
@@ -692,7 +787,12 @@
       assignments: uniqueIds(arrayOf(client.assignments, 500, parseAssignment)),
       logs: uniqueIds(arrayOf(client.logs, 5000, parseLog)),
     })));
-    return { version: 1, clients, programs: uniqueIds(arrayOf(value.programs, 750, parseProgram)) };
+    const result={ version: 1, clients, programs: uniqueIds(arrayOf(value.programs, 750, parseProgram)) };
+    if(!cloud){
+      const ids=new Set(clients.map(c=>c.id));
+      result.entries=uniqueIds(arrayOf(value.entries||[],100000,parseEntry)).filter(r=>ids.has(r.client));
+    }
+    return result;
   }
 
   function load() {
@@ -769,6 +869,7 @@
   }
 
   function warning() {
+    if (cloud && (authorized||portal) && !journalReady) return `<p class="notice">${tr('Valmennuspäiväkirjaa ei saatu ladattua.','Could not load journal.')} ${act('sync',t('Päivitä'))}</p>`;
     return storageProblem
       ? `<p class="notice" role="alert">${t('Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.')}</p>`
       : '';
@@ -874,13 +975,14 @@
   async function checkService() {
     const target = document.getElementById('service');
     if (!target || !cloud) return;
+    target.textContent=tr('Tarkistetaan yhteyttä…','Checking connection…');
     try {
       const result = await fetch(cloud.origin+'/auth/v1/settings', {headers:{apikey:cloud.key},cache:'no-store',signal:AbortSignal.timeout(25000)});
       if (!result.ok || !(await result.json()).external) throw Error();
       target.textContent = tr('Kirjautumispalvelu on käytettävissä','Sign-in service available');
       target.classList.add('online');
     } catch {
-      target.innerHTML = tr('Yhteyttä ei saatu. ','Could not connect. ') + textButton('recheck',tr('Tarkista uudelleen','Check again'));
+      target.innerHTML = tr('Palvelu voi olla käynnistymässä. Kokeile hetken kuluttua. ','The service may be starting up. Try again shortly. ') + textButton('recheck',tr('Tarkista uudelleen','Check again'));
     }
   }
 
@@ -1010,6 +1112,8 @@
 
   function clearCloudSession() {
     authorized = false;
+    section='training'; journal=[]; team=[]; links={}; journalReady=false; selectedClient='';
+    clearInterval(timerHandle);
     if (portal) embedded = null;
     portal = null;
     closeChat();
@@ -1035,6 +1139,7 @@
     state = parseState(snapshot.data);
     remoteLogs = arrayOf(snapshot.logs, 5000, parseLog);
     revision = snapshot.revision;
+    await updateJournal();
   }
 
   async function readSignedInState() {
@@ -1053,6 +1158,7 @@
     portal = { name: valueOf(snapshot.name, 90, true), chat: snapshot.chat === true };
     embedded = packet;
     state.logs = logs;
+    await updateJournal();
   }
 
   async function saveRemote(next) {
@@ -1069,6 +1175,7 @@
       }
       requireValue(Number.isSafeInteger(result));
       state = parsed;
+      journal=journal.filter(x=>lookup(x.client));
       revision = result;
       return true;
     } catch (error) {
@@ -1152,7 +1259,7 @@
     document.title = `${t(clientMode || portal ? 'Treeninäkymä' : 'Valmennus')} | Strength by Elias`;
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
     if (clientMode || portal) {
-      app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalView() : clientView()}</main></div>`;
+      app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalHome() : clientView()}</main></div>`;
     } else if (cloud && (!authorized || setupToken || recovering)) {
       app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken || recovering ? setupView() : signInView()}</main></div>`;
     } else {
@@ -1160,7 +1267,7 @@
       const nav = Object.entries(labels).map(([key, title]) =>
         `<button type="button" ${key === current ? 'aria-current="page"' : ''} data-action="nav" data-id="${key}">${t(title)}</button>`
       ).join('');
-      const views = { dashboard, clients: clientsView, programs: programsView, client: clientDetails, editor: editorView, backup: backupView };
+      const views = { dashboard, clients: clientsView, programs: programList, client: clientHome, editor: editorView, calendar, billing, backup: teamView };
       app.innerHTML = `<div class="shell">
         <header class="sidebar"><div class="bar-inner">${brand}<nav class="nav" aria-label="${t('Päävalikko')}">${nav}</nav>${preferences()}</div></header>
         <main class="main" id="page" tabindex="-1">${warning()}${views[active]()}</main>
@@ -1173,6 +1280,8 @@
   function openView(view, id = '') {
     if (active === 'editor' && draft && editorChanged() && !confirm(t('Hylätäänkö tallentamattomat ohjelmamuutokset?'))) return;
     if (view !== 'editor') draft = null;
+    if (view==='client') { section='training'; calendarDate=today(); foodDate=today(); }
+    if (view==='calendar') { selectedClient='';calendarDate=today(); }
     active = view;
     activeClient = id;
     render(true);
@@ -1206,24 +1315,6 @@
     return itemRow('▤', program.title, workoutCount(program), 'edit-program', program.id);
   }
 
-  function dashboard() {
-    const total = state.clients.reduce((count, client) => count + clientLogs(client).length, 0);
-    return `${heading(t('Valmennus'), '', button('new-program', 'Uusi ohjelma') + button('new-client', 'Lisää asiakas', 'secondary') + (cloud ? button('sync', 'Päivitä', 'secondary') : ''))}
-      <section class="metrics" aria-label="${t('Valmennuksen luvut')}">
-        <button type="button" class="metric" data-action="nav" data-id="clients"><span class="count">${state.clients.length}</span><span class="label">${t('Asiakkaat')}</span></button>
-        <button type="button" class="metric" data-action="nav" data-id="programs"><span class="count">${state.programs.length}</span><span class="label">${t('Treeniohjelmat')}</span></button>
-        <div class="metric"><span class="count">${total}</span><span class="label">${t('Kirjatut treenit')}</span></div>
-      </section>
-      <div class="split">
-        <section class="panel"><div class="section-heading"><h2>${t('Asiakkaat')}</h2>${textButton('clients', 'Katso kaikki')}</div>
-          ${state.clients.length ? `<div class="item-list">${state.clients.slice(-4).reverse().map(clientRow).join('')}</div>` : `<p class="empty">${t('Ei vielä asiakkaita.')}</p>`}
-        </section>
-        <section class="panel"><div class="section-heading"><h2>${t('Ohjelmat')}</h2>${textButton('programs', 'Katso kaikki')}</div>
-          ${state.programs.length ? `<div class="item-list">${state.programs.slice(-4).reverse().map(programRow).join('')}</div>` : `<p class="empty">${t('Ei vielä ohjelmia.')}</p>${button('sample-program', 'Käytä esimerkkipohjaa', 'secondary compact')}`}
-        </section>
-      </div>`;
-  }
-
   function clientsView() {
     return `${heading(t('Asiakkaat'), '', button('new-client', 'Lisää asiakas'))}
       <section class="panel">
@@ -1231,14 +1322,6 @@
           ? `<label class="search">${t('Hae asiakasta')}<input id="client-search" type="search" placeholder="${t('Kirjoita nimi')}"></label><div class="item-list" id="client-list">${state.clients.slice().reverse().map(clientRow).join('')}</div>`
           : `<p class="empty">${t('Ei vielä asiakkaita.')}</p>`}
       </section>`;
-  }
-
-  function programsView() {
-    return `${heading(t('Treeniohjelmat'), t('Tee oma ohjelma tai aloita muokattavasta esimerkkipohjasta.'),
-      button('new-program', 'Luo treeniohjelma') + button('sample-program', 'Käytä esimerkkipohjaa', 'secondary'))}
-      <section class="panel">${state.programs.length
-        ? `<div class="item-list">${state.programs.slice().reverse().map(programRow).join('')}</div>`
-        : `<p class="empty">${t('Tallennetut treeniohjelmat näkyvät täällä.')}</p>`}</section>`;
   }
 
   function showClientForm(id) {
@@ -1257,11 +1340,7 @@
     if (!client) return clientsView();
     const assignment = assignmentFor(client);
     const options = state.programs.map(program => `<option value="${program.id}">${esc(program.title)}</option>`).join('');
-    return `<div class="form-intro">${textButton('clients', 'Kaikki asiakkaat')}</div>
-      ${heading(client.name, client.goal, button('edit-client', 'Muokkaa', 'secondary', client.id) +
-        (cloud ? button('invite-client', 'Kutsu asiakkaaksi', 'secondary', client.id) +
-          button('open-chat', 'Viestit', 'secondary', client.id) : ''))}
-      <div class="split">
+    return `      <div class="split">
         <section class="panel"><div class="section-heading"><h2>${t('Treeniohjelma')}</h2></div>
           ${assignment ? `
             <h3>${esc(assignment.program.title)}</h3>
@@ -1308,6 +1387,7 @@
       const token = await rpc('pt_invite_client', { p_client: form.dataset.id, p_email: new FormData(form).get('email') }, true);
       requireValue(typeof token === 'string' && /^[a-f0-9]{64}$/.test(token));
       if (!dialog.open || !dialog.isConnected) return;
+      links[form.dataset.id]='pending';
       const url = new URL(location.pathname, location.origin);
       url.hash = `asiakaskutsu=${token}`;
       form.outerHTML = `<div class="form-grid">
@@ -1492,7 +1572,7 @@
   }
 
   function draftInput(name, bind, value, maxLength, required = false) {
-    return `<label>${t(name)}<input value="${esc(value)}" data-bind="${bind}" maxlength="${maxLength}" ${required ? 'required' : ''}></label>`;
+    return `<label>${t(name)}<input value="${esc(value)}" data-bind="${bind}" ${name==='Liike'?'list="movements" autocomplete="off"':''} maxlength="${maxLength}" ${required ? 'required' : ''}></label>`;
   }
 
   function builderView() {
@@ -1502,12 +1582,13 @@
           ${draftInput('Treenin nimi', 'name', workout.name, 90, true)}
           ${draft.workouts.length > 1 ? button('remove-workout', 'Poista treeni', 'danger compact', workout.id) : ''}
         </div>
-        ${workout.exercises.map(exercise => `<div class="exercise-line" data-exercise="${exercise.id}">
+        ${workout.exercises.map((exercise,pos) => `<div class="exercise-line" data-exercise="${exercise.id}">
           ${draftInput('Liike', 'name', exercise.name, 90, true)}
           ${draftInput('Sarjat', 'sets', exercise.sets, 12, true)}
           ${draftInput('Toistot', 'reps', exercise.reps, 24, true)}
           ${draftInput('Lisäohje', 'note', exercise.note, 160)}
           ${workout.exercises.length > 1 ? button('remove-exercise', 'Poista', 'danger compact', exercise.id) : ''}
+          <div class="sort-tools">${pos?act('earlier',tr('Siirrä ylemmäs','Move up'),exercise.id):''}${pos<workout.exercises.length-1?act('later',tr('Siirrä alemmas','Move down'),exercise.id):''}</div>
           <details class="video-field" ${exercise.video ? 'open' : ''}>
             <summary>${t('Esimerkkivideo')}</summary>
             <label>${t('Videon linkki')}<input type="url" inputmode="url" data-bind="video" value="${esc(exercise.video || '')}" maxlength="1200" placeholder="https://"></label>
@@ -1521,7 +1602,7 @@
   function editorView() {
     const existing = state.programs.some(program => program.id === draft.id);
     return `${heading(t(existing ? 'Muokkaa ohjelmaa' : 'Uusi treeniohjelma'), existing ? t('Asiakkaalle jo annettu ohjelma säilyy omana kopionaan.') : '')}
-      <form data-form="program" class="panel form-grid">
+      ${exerciseChoices()}<form data-form="program" class="panel form-grid">
         ${draftInput('Ohjelman nimi', 'title', draft.title, 90, true)}
         <label>${t('Ohje asiakkaalle')}<textarea data-bind="note" maxlength="700" rows="3">${esc(draft.note)}</textarea></label>
         <div class="builder" id="builder">${builderView()}</div>
@@ -1683,15 +1764,6 @@
       </details>`).join('')}</div>`;
   }
 
-  function portalView() {
-    const actions = (portal.chat ? button('open-chat', 'Viesti valmentajalle') : '') +
-      button('sync', 'Päivitä', 'secondary');
-    const history = state.logs.filter(log => log.assignmentId !== embedded?.assignment.id);
-    return `${heading(portal.name, embedded ? '' : t('Valmentajasi lisää treeniohjelman tähän näkymään.'), actions)}
-      ${embedded ? clientView() : ''}
-      ${history.length ? `<section class="panel client-history"><h2>${t('Aiemmat treenit')}</h2>${logsView(history)}</section>` : ''}`;
-  }
-
   function clientView() {
     const packet = embedded || state.packet;
     if (!packet) {
@@ -1708,7 +1780,7 @@
         <form data-form="record" data-id="${workout.id}">
           ${workout.exercises.map(exercise => `
             <div class="client-exercise">
-              <div><strong>${esc(exercise.name)}</strong><p>${esc(exercise.sets)} × ${esc(exercise.reps)}${exercise.note ? ` · ${esc(exercise.note)}` : ''}</p></div>
+              <div><strong>${esc(exercise.name)}</strong><p>${esc(exercise.sets)} × ${esc(exercise.reps)}${exercise.note ? ` · ${esc(exercise.note)}` : ''}</p>${previous(exercise,logs)}</div>
               <label>${t('Paino tai toteuma')}<input aria-label="${esc(t('Paino tai toteuma') + ' · ' + exercise.name)}" name="${exercise.id}" maxlength="45" placeholder="${t('esim. 20 kg')}"></label>
               ${exercise.video ? videoView(exercise) : ''}
             </div>`).join('')}
@@ -1722,7 +1794,7 @@
     const title = portal ? `<header class="section-heading"><div><h2>${esc(program.title)}</h2>
       ${program.note ? `<p>${esc(program.note)}</p>` : ''}</div></header>` :
       heading(program.title, program.note, embedded ? '' : button('import-plan', 'Avaa toinen ohjelma', 'secondary compact'));
-    return `${title}
+    return `${title}${restClock()}
       <div class="card-flow">${plan}</div>
       <section class="panel client-history">
         <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !remoteShare && !portal ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
@@ -1811,6 +1883,7 @@
         requireValue(incoming.type === 'strenghtbyelias-coach-backup' && incoming.version === 1);
         const restored = parseState(incoming.data);
         if (!confirm(t(cloud ? 'Korvataanko yhteisen työtilan asiakas- ja ohjelmatiedot?' : 'Korvataanko tämän selaimen valmennustiedot varmuuskopiolla?'))) return;
+        if(cloud && state.clients.some(c=>!restored.clients.some(y=>y.id===c.id))&&!confirm(tr('Puuttuvien asiakkaiden päiväkirjat ja maksut poistuvat pysyvästi. Jatketaanko?','Missing clients and their journal records and payments will be deleted permanently. Continue?')))return;
         if (!await save(restored)) return;
         render(true);
         say('Varmuuskopio palautettu.');
@@ -1892,13 +1965,13 @@
         }
       },
     };
-    actions[action]?.();
+    if(Object.hasOwn(actions,action))actions[action](); else extraActions(action,id);
   });
 
   document.addEventListener('submit', event => {
     const form = event.target;
     const handlers = {
-      client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
+      journal:saveRecord, bulk:bulkAssign, client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
       recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
     const handler = handlers[form.dataset.form];
@@ -1925,6 +1998,566 @@
     const target = exercise || workout || draft;
     target[bind] = control.value;
   });
+
+
+  // Personal coaching records. Program links and standalone exports never request the journal.
+  let journal = [], team = [], links = {}, journalReady = !cloud, section = 'training';
+  let calendarDate = today(), foodDate = today(), selectedMetric = 'weight', selectedClient = '';
+  let timerEnd=0, timerHandle;
+  const types = {
+    plan:['Ravinto ja tavoitteet','Nutrition and goals'], event:['Kalenterimerkintä','Calendar event'],
+    fee:['Maksu','Payment'], note:['Sisäinen muistiinpano','Coach note'], feedback:['Palaute','Feedback'],
+    check:['Viikkoraportti','Weekly check-in'], measure:['Mittaus','Measurements'], meal:['Ateria','Meal'],
+    day:['Päivän tavat','Daily habits'], intake:['Alkukartoitus','Intake']
+  };
+  const kindLabel=k=>tr(...types[k]);
+  const num=s=>Number.isFinite(Number(s)) ? Math.max(0,Math.min(1e8,Number(s))) : 0;
+  const fmt=(n,d=1)=>Number(n).toLocaleString(language==='fi'?'fi-FI':'en-GB',{maximumFractionDigits:d});
+  const money=n=>new Intl.NumberFormat(language==='fi'?'fi-FI':'en-GB',{style:'currency',currency:'EUR'}).format(n);
+  function offset(date,n) {
+    const d=new Date(date+'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate()+n);
+    return d.toISOString().slice(0,10);
+  }
+  const monday=d=>offset(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));
+  const shortDate=d=>new Intl.DateTimeFormat(language==='fi'?'fi-FI':'en-GB',{weekday:'short',day:'numeric',month:'numeric'}).format(new Date(d+'T12:00:00'));
+  const allEntries=()=>cloud?journal:(state.entries||[]);
+  const records=(kind,client)=>allEntries().filter(x=>(!kind||x.kind===kind)&&(!client||client===x.client))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.updated.localeCompare(a.updated));
+  const lookup=id=>state.clients?.find(x=>x.id===id);
+  const agenda=(from,to,id)=>records('event',id).filter(x=>x.date>=from&&x.date<=to)
+    .sort((a,b)=>(a.date+a.p.time).localeCompare(b.date+b.p.time));
+  const planFor=id=>records('plan',id).find(x=>x.date<=today())?.p||{};
+  function parseEntry(x) {
+    requireValue(Object.hasOwn(types,x.kind) && Number.isInteger(x.v) && x.v>=1 && x.p && typeof x.p==='object' && !Array.isArray(x.p));
+    const p={};
+    for (const [k,v] of Object.entries(x.p)) {
+      requireValue(/^[A-Za-z][A-Za-z0-9]{0,30}$/.test(k));
+      p[k]=valueOf(v,4000);
+    }
+    return {id:idOf(x.id),client:idOf(x.client),kind:x.kind,date:dateOf(x.date),p,v:x.v,mine:!!x.mine,updated:valueOf(x.updated,64)};
+  }
+  async function loadJournal() {
+    const actor=session?.user?.id;
+    let after=null, rows=[], first;
+    do {
+      const page=await rpc('pt_journal_read',{p_after:after},true);
+      if (!actor || session?.user?.id!==actor) throw Error('signed_out');
+      first ||= page;
+      rows.push(...page.items.map(parseEntry));
+      after=page.items.length===500?page.items.at(-1).id:null;
+    } while (after);
+    if (portal) portal.id=idOf(first.client);
+    journal=rows; team=first.team||[]; links=first.links||{}; journalReady=true;
+  }
+  async function updateJournal() {
+    journalReady=false;
+    try { await loadJournal(); } catch { journal=[]; team=[]; links={}; }
+  }
+  async function persist(batch) {
+    if (saving||syncing||!journalReady) return false;
+    if (!cloud) {
+      const entries=(state.entries||[]).filter(r=>!batch.some(x=>x.id===r.id));
+      for(const row of batch) if (!row.remove) entries.push({...row,v:row.v+1,updated:new Date().toISOString(),mine:true});
+      return save({...state,entries});
+    }
+    saving=true;
+    try {
+      await rpc('pt_journal_write',{p_batch:batch},true);
+      await updateJournal();
+      return true;
+    } catch (e) {
+      if(e.status===409) { await updateJournal(); render(); }
+      const problem=e.status===409?tr('Merkintä on muuttunut. Sulje lomake ja avaa merkintä uudelleen.','Record changed. Close this form and open the record again.'):tr('Tallennus epäonnistui. Tarkista yhteys ja tiedot.','Save failed. Check connection and details.');
+      const target=modal.querySelector('dialog[open] [role=status]');
+      if(target) target.textContent=problem; else say(problem);
+      return false;
+    } finally { saving=false; }
+  }
+  function entryButton(k,c='',title='',style='secondary compact') {
+    return journalReady ? button('entry-'+k,title||kindLabel(k),style,c) : '';
+  }
+  function dialogForm(title,form,content,attrs='',submit=t('Tallenna')) {
+    modal.innerHTML=`<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${esc(title)}</h2>
+      <form class="form-grid" data-form="${form}" ${attrs}>${content}<p role="status" class="danger-text"></p>
+        <div class="actions"><button type="submit" class="button">${esc(submit)}</button>${button('close-modal','Peruuta','secondary')}</div>
+      </form></dialog>`;
+    modal.querySelector('dialog').showModal();
+  }
+  const field=(k,title,val='',attrs='')=>`<label>${esc(title)}<input name="${k}" value="${esc(val)}" ${attrs}></label>`;
+  const area=(k,title,val='',required=false)=>`<label>${esc(title)}<textarea name="${k}" rows="3" maxlength="1500" ${required?'required':''}>${esc(val)}</textarea></label>`;
+  const choice=(k,title,opts,val='',attrs='')=>`<label>${esc(title)}<select name="${k}" ${attrs}>${opts.map(([key,name])=>`<option value="${esc(key)}" ${key===val?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
+  const clientOpts=()=>state.clients.map(c=>[c.id,c.name]);
+  const macros=()=>[['kcal',tr('Energia (kcal)','Energy (kcal)')],['protein',tr('Proteiini (g)','Protein (g)')],['carbs',tr('Hiilihydraatit (g)','Carbs (g)')],['fat',tr('Rasva (g)','Fat (g)')]];
+  const measures=()=>[['weight',tr('Paino','Weight'),'kg'],['waist',tr('Vyötärö','Waist'),'cm'],['hip',tr('Lantio','Hip'),'cm'],['chest',tr('Rinta','Chest'),'cm'],['arm',tr('Olkavarsi','Upper arm'),'cm'],['thigh',tr('Reisi','Thigh'),'cm']];
+  const eventStates=()=>[['booked',tr('Sovittu','Booked')],['done',tr('Pidetty','Completed')],['cancel',tr('Peruttu','Cancelled')]];
+  const eventLabel=p=>eventStates().find(([k])=>k===p.status)?.[1]||'';
+  const habits=p=>['h1','h2','h3','h4','h5'].filter(k=>p[k]);
+  const numberAttrs='type="number" step="0.1" min="0" max="99999"';
+  const dateAttrs='type="date" min="1900-01-01" max="2200-12-31" required';
+
+  function editRecord(kind,client='',record=null,copy=false) {
+    if(!journalReady) return;
+    if(!portal&&!state.clients.length) return showClientForm();
+    const p=record?.p||{};
+    const date=copy?foodDate:(record?.date||(kind==='meal'?foodDate:kind==='event'&&active==='calendar'?calendarDate:today()));
+    const id=portal?.id||client||record?.client||selectedClient||state.clients[0].id;
+    const locked=!!(record||portal||client);
+    let html=locked?`<p class="muted">${esc(portal?.name||lookup(id)?.name||'')}</p>`:choice('client',t('Asiakkaat'),clientOpts(),id,'required');
+    const numField=(k,title,attrs=numberAttrs,def='')=>field(k,title,p[k]??def,attrs);
+    const line=(k,title,required=false)=>field(k,title,p[k],'maxlength="120" '+(required?'required':''));
+    const note=(title,needed=false)=>area('text',title,p.text,needed);
+    const pair=s=>`<div class="grid2">${s}</div>`;
+    const macroFields=()=>pair(macros().map(([k,l])=>numField(k,l)).join(''));
+    const past=['day','measure','check','intake','meal'].includes(kind);
+    html+=field('date',kind==='fee'?tr('Eräpäivä','Due date'):kind==='plan'?tr('Voimassa alkaen','Effective from'):t('Päivä'),date,past?dateAttrs.replace('2200-12-31',today()):dateAttrs);
+    if(kind==='event'){
+      html+=line('title',tr('Tapaaminen tai treeni','Session or workout'),true)+
+        pair(field('time',tr('Klo (Suomen aikaa)','Time in Finland'),p.time||'10:00','type="time" required')+
+          numField('minutes',tr('Kesto (min)','Duration (min)'),'type="number" min="5" max="720" required','60'))+
+        line('location',tr('Paikka tai videolinkki','Location or video link'))+
+        choice('status',tr('Tila','Status'),eventStates(),p.status)+
+        (!record?field('repeat',tr('Viikoittain, kertoja yhteensä','Weekly, total occurrences'),'1','type="number" min="1" max="52" required'):'')+
+        note(tr('Ohje asiakkaalle','Client instructions'));
+    } else if (kind==='fee'){
+      html+=line('title',tr('Palvelu tai paketti','Service or package'),true)+
+        pair(numField('amount',tr('Summa (€)','Amount (€)'),'type="number" step="0.01" min="0.01" max="999999" required')+
+          field('paid',tr('Maksupäivä, jos maksettu','Payment date if paid'),p.paid,'type="date" min="1900-01-01" max="'+today()+'"'))+
+        pair(numField('total',tr('Pakettiin kuuluvat kerrat','Sessions in package'),'type="number" min="1" max="999"')+
+        numField('used',tr('Käytetyt kerrat','Used sessions'),'type="number" min="0" max="999"'))+
+        note(tr('Sisäinen lisätieto','Internal note'));
+    } else if(kind==='plan'){
+      html+=`<p class="muted">${tr('Päiväkohtaiset tavoitteet ja ohjeet näkyvät asiakkaalle. Täytä vain sovitut kentät.','Daily targets and instructions are visible to the client. Fill in the agreed fields.')}</p>`+
+        macroFields()+pair(numField('steps',tr('Askeleet','Steps'),'type="number" min="0" max="200000"')+numField('water',tr('Vesi (l)','Water (l)')))+
+        note(tr('Ateriasuunnitelma ja ohjeet','Meal plan and guidance'))+
+        `<h3>${tr('Seurattavat tavat','Habits to track')}</h3>`+
+        [1,2,3,4,5].map(i=>line('h'+i,tr('Tapa ','Habit ')+i)).join('');
+    } else if(kind==='meal'){
+      html+=line('title',tr('Ateria tai ruoka','Meal or food'),true)+macroFields()+note(tr('Sisältö ja annoskoko','Ingredients and serving'));
+    } else if(kind==='measure'){
+      html+=pair(measures().map(([k,l,u])=>numField(k,l+' ('+u+')')).join(''))+note(tr('Huomiot','Notes'));
+    } else if(kind==='day'){
+      const plan=record?p:planFor(id);
+      html+=pair(numField('steps',tr('Askeleet','Steps'),'type="number" min="0" max="200000"')+numField('water',tr('Vesi (l)','Water (l)')))+
+        habits(plan).map(k=>`<label class="tick"><input name="${k}" type="hidden" value="${esc(plan[k])}"><input type="checkbox" name="${k}done" ${p[k+'done']?'checked':''}>${esc(plan[k])}</label>`).join('')+
+        note(tr('Päivän kuulumiset','Daily notes'));
+    } else if(kind==='check'){
+      html+=pair(numField('sleep',tr('Uni (h/yö)','Sleep (h/night)'),'type="number" min="0" max="24" step="0.1"')+
+        numField('energy',tr('Vireys (1–5)','Energy (1–5)'),'type="number" min="1" max="5" required')+
+        numField('recovery',tr('Palautuminen (1–5)','Recovery (1–5)'),'type="number" min="1" max="5" required')+
+        numField('stress',tr('Stressi (1–5)','Stress (1–5)'),'type="number" min="1" max="5"'))+
+        area('wins',tr('Missä onnistuit?','What went well?'),p.wins)+note(tr('Haasteet ja toiveet ensi viikolle','Challenges and goals for next week'));
+    } else if (kind==='intake') {
+      html+=area('goals',tr('Tavoitteet','Goals'),p.goals,true)+area('experience',tr('Harjoittelutausta','Training background'),p.experience)+
+        line('availability',tr('Aikataulu ja harjoituspaikka','Availability and location'))+note(tr('Välineet ja muut toiveet','Equipment and other preferences'));
+    } else html+=note(kind==='note'?tr('Näkyy vain ylläpitäjille','Visible only to admins'):tr('Näkyy asiakkaalle','Visible to the client'),true);
+    dialogForm(kindLabel(kind),'journal',html,`data-kind="${kind}" data-client="${id}" data-id="${copy?'':record?.id||''}" data-v="${copy?0:record?.v||0}"`);
+  }
+
+  async function saveRecord(form) {
+    const {id,kind,client,v}=form.dataset;
+    const {date,repeat,client:chosen,...p}=Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,x.trim()]));
+    const target=chosen||client;
+    const error=message=>form.querySelector('[role=status]').textContent=message;
+    if(!Object.values(p).some(Boolean)||('title' in p&&!p.title))return error(tr('Täytä merkinnän tiedot.','Add details before saving.'));
+    if(kind==='fee' && +p.used>+p.total) return error(tr('Tarkista paketin käyntimäärä.','Check the package size.'));
+    if(kind==='day' && records('day',target).some(r=>r.date===date&&r.id!==id))return error(tr('Muokkaa päivän aiempaa merkintää.','Edit the existing entry for this date.'));
+    const batch=Array.from({length:Math.min(52,Number(repeat)||1)},(_,i)=>({id:id||uid(),v:Number(v),kind,client:target,date:offset(date,i*7),p}));
+    if(kind==='event' && p.status!=='cancel'){
+      const conflict=batch.some(e=>agenda(e.date,e.date).some(x=>x.id!==id&&x.p.status!=='cancel'&&overlap(x.p,p)));
+      if(conflict&&!confirm(tr('Kalenterissa on samaan aikaan toinen tapahtuma. Tallennetaanko silti?','Overlapping event. Save anyway?')))return;
+    }
+    const submit=form.querySelector('button[type=submit]');
+    submit.disabled=true;
+    const ok=await persist(batch);
+    submit.disabled=false;
+    if(!ok)return;
+    if(kind==='event') calendarDate=date;
+    if(kind==='meal') foodDate=date;
+    form.closest('dialog')?.close();render();
+    say(tr('Tallennettu.','Saved.'));
+  }
+  function overlap(a,b) {
+    const mins=p=>+p.time.slice(0,2)*60 + +p.time.slice(-2);
+    return mins(a)<mins(b)+num(b.minutes)&&mins(b)<mins(a)+num(a.minutes);
+  }
+
+  async function changeRow(action,id) {
+    const r=allEntries().find(x=>x.id===id);
+    if(!r)return;
+    if(action==='change'||action==='copy')return editRecord(r.kind,r.client,r,action==='copy');
+    if(action==='ics')return exportCalendar([r]);
+    const entry={...r,p:{...r.p}};
+    if(action==='remove'){
+      if(!confirm(tr('Poistetaanko merkintä?','Delete this entry?')))return;
+      entry.remove=true;
+    }
+    if(action==='paid')entry.p.paid=today();
+    if(action==='used'&&num(entry.p.used)<num(entry.p.total))entry.p.used=String(num(entry.p.used)+1);
+    if(action==='done')entry.p.status='done';
+    if(await persist([entry]))render();
+  }
+
+  function exportCalendar(items){
+    const text=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+    const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Strength by Elias//PT//FI'];
+    for(const x of items){
+      lines.push('BEGIN:VEVENT','UID:'+x.id+'@strength-by-elias','DTSTAMP:'+stamp,'SEQUENCE:'+x.v,
+        'DTSTART;TZID=Europe/Helsinki:'+x.date.replaceAll('-','')+'T'+x.p.time.replace(':','')+'00',
+        'DURATION:PT'+num(x.p.minutes)+'M','SUMMARY:'+text(x.p.title),'LOCATION:'+text(x.p.location),'END:VEVENT');
+    }
+    download('strength-by-elias.ics',[...lines,'END:VCALENDAR',''].join('\r\n'),'text/calendar;charset=utf-8');
+  }
+
+  const empty=msg=>`<p class="empty">${esc(msg||tr('Ei vielä merkintöjä.','No entries yet.'))}</p>`;
+  const panel=(name,body,act='')=>`<section class="panel"><div class="section-heading"><h2>${esc(name)}</h2><div class="actions">${act}</div></div>${body}</section>`;
+  const act=(action,title,id='')=>button(action,title,'secondary compact',id);
+  const stack=html=>`<div class="stack">${html}</div>`;
+  const group=html=>`<div class="actions">${html}</div>`;
+  const split=(a,b)=>`<div class="split">${stack(a)}${stack(b)}</div>`;
+  const lineText=s=>s?`<p class="bodycopy">${esc(s)}</p>`:'';
+  const dateTitle=(s,d)=>`<p class="muted">${esc(s)} · ${formatDate(d)}</p>`;
+  function showFields(p,pairs) {
+    return pairs.filter(([k])=>p[k]).map(([k,l,u])=>`${l} ${p[k]}${u?' '+u:''}`).join(' · ');
+  }
+  function row(r,withClient=false) {
+    const {id,kind:k,date,p}=r;
+    let title=kindLabel(k),info='',buttons='',details='',status='',bad=false;
+    const owner=withClient?lookup(r.client):null;
+    const option=(action,s)=>act('row-'+action,s,id);
+    if(k==='event'){
+      title=p.time+' · '+p.title;
+      info=[p.minutes+' min',p.location].filter(Boolean).join(' · ');
+      status=eventLabel(p);
+      if(p.status!=='cancel')buttons+=option('ics',tr('Vie kalenteriin','Export event'));
+      if(p.status==='booked'&&!portal)buttons+=option('done',tr('Merkitse pidetyksi','Complete'));
+    }
+    if(k==='fee'){
+      bad=!p.paid&&date<today();
+      title=p.title+' · '+money(num(p.amount));
+      status=p.paid?tr('Maksettu','Paid'):bad?tr('Myöhässä','Overdue'):tr('Avoin','Open');
+      info=p.paid?tr('Maksettu ','Paid ')+formatDate(p.paid):tr('Eräpäivä ','Due ')+formatDate(date);
+      if(!p.paid) buttons+=option('paid',tr('Merkitse maksetuksi','Mark paid'));
+      if(num(p.total)){
+        info+=tr(' · Käyntejä jäljellä ',' · Sessions left ')+(num(p.total)-num(p.used))+' / '+num(p.total);
+        if(num(p.used)<num(p.total))buttons+=option('used',tr('Käytä yksi kerta','Use a session'));
+      }
+    }
+    if(k==='measure')info=showFields(p,measures());
+    if(k==='meal'||k==='plan'){
+      title=p.title||title;
+      info=showFields(p,macros().concat([['steps',tr('Askeleet','Steps')],['water',tr('Vesi (l)','Water (l)')]]));
+      if(k==='meal') buttons+=option('copy',tr('Kopioi ateria','Copy meal'));
+      else details=habits(p).map(h=>lineText(p[h])).join('');
+    }
+    if(k==='day'){
+      info=showFields(p,[['steps',tr('Askeleet','Steps')],['water',tr('Vesi','Water'),'l']]);
+      details=habits(p).map(h=>lineText((p[h+'done']?'✓ ':'– ')+p[h])).join('');
+    }
+    if(k==='check'){
+      info=showFields(p,[['sleep',tr('Uni','Sleep'),'h'],['energy',tr('Vireys','Energy'),'/5'],['recovery',tr('Palautuminen','Recovery'),'/5'],['stress',tr('Stressi','Stress'),'/5']]);
+      details=lineText(p.wins?tr('Onnistumiset · ','Highlights · ')+p.wins:'');
+      if(!portal) buttons+=entryButton('feedback',r.client,tr('Anna palaute','Send feedback'));
+    }
+    if(k==='intake')details=[p.goals,p.experience,p.availability].map(lineText).join('');
+    if(!portal||r.mine)buttons+=option('change',t('Muokkaa'))+button('row-remove','Poista','danger compact',id);
+    return `<article class="entry">
+      <div class="entry-head"><div>${owner?button('view-client',esc(owner.name),'linklike',owner.id):''}<small>${formatDate(date)}</small>
+        <h3>${esc(title)}</h3></div>${status?`<span class="tag ${bad?'late':''}">${esc(status)}</span>`:''}</div>
+      ${info?`<p class="muted">${esc(info)}</p>`:''}${details}${lineText(p.text)}
+      ${buttons?group(buttons):''}</article>`;
+  }
+  function rows(list,withClient=false,limit=8,message=''){
+    if(!list.length)return empty(message);
+    return list.slice(0,limit).map(r=>row(r,withClient)).join('')+(list.length>limit?
+      `<details class="older"><summary>${tr('Näytä loput','Show remaining')} (${list.length-limit})</summary>${list.slice(limit).map(r=>row(r,withClient)).join('')}</details>`:'');
+  }
+  function meter(title,total,goal,unit=''){
+    const pct=goal?Math.min(100,total*100/goal):0;
+    return `<div class="meter"><div><span>${esc(title)}</span><strong>${fmt(total)}${goal?' / '+fmt(goal):''} ${unit}</strong></div>
+      ${goal?`<progress max="100" value="${pct}"></progress>`:''}</div>`;
+  }
+  function diet(id) {
+    const plan=records('plan',id).find(x=>x.date<=foodDate)?.p||{};
+    const meals=records('meal',id).filter(x=>x.date===foodDate);
+    const totals=macros().map(([k,l])=>meter(l,meals.reduce((n,r)=>n+num(r.p[k]),0),num(plan[k]))).join('');
+    const dates=field('foodDate',tr('Päivämäärä','Date'),foodDate,'type="date" min="1900-01-01" max="'+today()+'" id="food-date"');
+    const history=records('meal',id).filter(x=>x.date!==foodDate);
+    return split(panel(tr('Ravintopäiväkirja','Food diary'),dates+totals+rows(meals), entryButton('meal',id,tr('Lisää ateria','Log meal'),'')),
+      panel(tr('Ateriasuunnitelma','Meal plan'),lineText(plan.text)||empty(tr('Ei vielä ohjetta.','No instructions yet.')),portal?'':entryButton('plan',id,tr('Aseta tavoitteet','Set goals')))+
+      panel(tr('Tavoitehistoria','Plan history'),rows(records('plan',id),false,2))+
+      panel(tr('Muut ateriat','Other meals'),rows(history,false,3)));
+  }
+  function daily(id) {
+    const plan=planFor(id),days=records('day',id),current=days.find(r=>r.date===today());
+    const p=current?.p||{};
+    const goals=habits(current?p:plan);
+    const week=days.filter(r=>r.date>=offset(today(),-6)&&r.date<=today());
+    const stats=goals.map(k=>meter((current?p:plan)[k],week.filter(x=>habits(x.p).some(h=>x.p[h]===(current?p:plan)[k]&&x.p[h+'done'])).length,7,tr('pv','days'))).join('');
+    return split(panel(tr('Tänään','Today'),meter(tr('Askeleet','Steps'),num(p.steps),num(plan.steps))+meter(tr('Vesi','Water'),num(p.water),num(plan.water),'l')+
+      (current?row(current):empty(tr('Päivä on vielä kirjaamatta.','No entry for today.'))),current?'':entryButton('day',id,tr('Kirjaa päivä','Log day'),''))+
+      panel(tr('Tavat viimeisen 7 päivän aikana','Habits in the last 7 days'),stats||empty(),portal?'':entryButton('plan',id,tr('Aseta tavoitteet','Set goals'))),
+      panel(tr('Aiemmat päivät','Past days'),rows(days.filter(r=>r!==current))));
+  }
+  function progressView(id,logs) {
+    const list=records('measure',id),m=measures().find(a=>a[0]===selectedMetric);
+    const pts=list.filter(x=>x.p[m[0]]).slice(0,20).reverse();
+    let chart=empty(tr('Kirjaa ensimmäinen mittaus.','Add your first measurement.'));
+    if(pts.length){
+      const vals=pts.map(r=>num(r.p[m[0]])),min=Math.min(...vals),max=Math.max(...vals),delta=vals.at(-1)-vals[0];
+      const coords=vals.map((n,i)=>[pts.length===1?150:8+i*284/(pts.length-1),max===min?55:96-82*(n-min)/(max-min)]);
+      chart=`<div class="trend"><strong>${fmt(vals.at(-1))} ${m[2]}</strong><span>${pts.length>1?(delta>0?'+':'')+fmt(delta)+' '+m[2]:''}</span></div>
+      <svg viewBox="0 0 300 110" role="img" aria-label="${esc(m[1])}"><path d="M8 14H292 M8 55H292 M8 96H292" fill="none" stroke="var(--line)"/>
+      <polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>
+      ${coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--primary)"><title>${formatDate(pts[i].date)} · ${fmt(vals[i])} ${m[2]}</title></circle>`).join('')}</svg>
+      <div class="entry-head"><small>${formatDate(pts[0].date)}</small><small>${formatDate(pts.at(-1).date)}</small></div>`;
+    }
+    const last=Array.from({length:6},(_,i)=>offset(monday(today()),(i-5)*7));
+    const trains=last.map(d=>[shortDate(d),logs.filter(x=>x.date>=d&&x.date<=offset(d,6)).length]);
+    const max=Math.max(1,...trains.map(x=>x[1]));
+    const movements=new Map();
+    for(const log of orderedLogs(logs))for(const r of log.readings){
+      if(!r.actual)continue;
+      if(!movements.has(r.name))movements.set(r.name,[]);
+      movements.get(r.name).push([log.date,r.actual]);
+    }
+    return split(panel(tr('Kehitys','Progress'),choice('metric',tr('Mittari','Metric'),measures(),selectedMetric,'id="chart-key"')+chart,entryButton('measure',id,tr('Uusi mittaus','Add measurement'),''))+
+      panel(tr('Mittaushistoria','Measurements'),rows(list)),
+      panel(tr('Treenit viikoittain','Workouts per week'),trains.map(([l,n])=>`<div class="weekline"><small>${l}</small><progress value="${n}" max="${max}"></progress><b>${n}</b></div>`).join(''))+
+      panel(tr('Liikekohtaiset tulokset','Exercise history'),[...movements].map(([k,a])=>`<details class="older"><summary>${esc(k)}</summary>${a.map(([d,n])=>dateTitle(n,d)).join('')}</details>`).join('')||empty()));
+  }
+  function reports(id) {
+    return split(panel(tr('Viikkoraportit','Weekly reports'),rows(records('check',id)),entryButton('check',id,tr('Kirjaa viikko','Log week'),'')),
+      panel(tr('Valmentajan palaute','Coach feedback'),rows(records('feedback',id)),portal?'':entryButton('feedback',id,tr('Anna palaute','Add feedback')))+
+      panel(tr('Alkukartoitus','Intake'),rows(records('intake',id)),entryButton('intake',id,tr('Täytä lomake','Complete form'))));
+  }
+
+  function tabs(id,logs,training) {
+    const sections={
+      training:[tr('Treenit','Training'),training],
+      calendar:[tr('Kalenteri','Calendar'),()=>calendar(id)],
+      report:[tr('Raportit','Reports'),()=>reports(id)],
+      nutrition:[tr('Ravinto','Nutrition'),()=>diet(id)],
+      day:[tr('Tavat','Habits'),()=>daily(id)],
+      results:[tr('Kehitys','Progress'),()=>progressView(id,logs)],
+      ...(!portal?{private:[tr('Vain PT','Coach only'),()=>split(
+        panel(tr('Sisäiset muistiinpanot','Coach notes'),rows(records('note',id)),entryButton('note',id,tr('Uusi muistiinpano','New note'))),
+        panel(tr('Maksut ja paketit','Payments and packages'),rows(records('fee',id)),entryButton('fee',id,tr('Lisää maksu','New charge'))))]}:{})
+    };
+    if(!journalReady)return training();
+    const nav=Object.entries(sections).map(([k,[name]])=>`<button type="button" data-action="tab" data-id="${k}" ${section===k?'aria-current="page"':''}>${name}</button>`).join('');
+    return `<nav class="tabs" aria-label="${tr('Asiakaskortti','Client profile')}">${nav}</nav>${(sections[section]||sections.training)[1]()}`;
+  }
+  function calendar(id=''){
+    const start=monday(calendarDate), end=offset(start,6);
+    const list=agenda(start,end,id||selectedClient);
+    const week=Array.from({length:7},(_,i)=>offset(start,i)).map(d=>{
+      const n=list.filter(x=>x.date===d&&x.p.status!=='cancel').length;
+      return `<button type="button" data-action="pick-date" data-id="${d}" ${calendarDate===d?'aria-current="date"':''}><span>${shortDate(d).split(' ')[0]}</span><b>${+d.slice(-2)}</b><small>${n||'–'}</small></button>`;
+    }).join('');
+    const filter=id?'':choice('calendar-filter',tr('Asiakas','Client'),[['',tr('Kaikki','All')],...clientOpts()],selectedClient,'id="calendar-filter"');
+    const select=field('calendar-date',tr('Siirry päivään','Jump to date'),calendarDate,'id="calendar-date" '+dateAttrs);
+    const top=`<div class="panel planner"><div class="section-heading">${group(act('prev-week',tr('Edellinen viikko','Previous week'))+act('today',tr('Tänään','Today'))+act('next-week',tr('Seuraava viikko','Next week')))}${group(filter+select)}</div>
+      <div class="week">${week}</div></div>`;
+    const add=portal?'':entryButton('event',id,tr('Lisää tapahtuma','Add event'),'');
+    return (id?'':heading(tr('Kalenteri','Calendar'),tr('Ajat esitetään Suomen ajassa.','Times shown in Finnish time.')))+stack(top+
+      split(panel(formatDate(calendarDate),rows(list.filter(r=>r.date===calendarDate),!id,8,tr('Ei varauksia.','No bookings.')),add),
+      panel(tr('Viikon muut tapahtumat','Rest of the week'),rows(list.filter(r=>r.date!==calendarDate),!id),list.some(x=>x.p.status!=='cancel')?act('week-ics',tr('Vie viikko','Export week'),id):'')));
+  }
+
+  function metric(label,value,action='',id=''){
+    const tag=action?'button':'div';
+    return `<${tag} class="metric" ${action?`type="button" data-action="${action}" data-id="${id}"`:''}><span class="label">${esc(label)}</span><strong class="count">${esc(value)}</strong></${tag}>`;
+  }
+  function billing(){
+    const fees=records('fee').sort((a,b)=>a.date.localeCompare(b.date));
+    const unpaid=fees.filter(x=>!x.p.paid),paid=fees.filter(x=>x.p.paid).reverse();
+    const sum=items=>money(items.reduce((n,x)=>n+Math.round(100*num(x.p.amount)),0)/100);
+    return heading(tr('Maksut ja paketit','Payments and packages'),tr('Seuraa maksuja käsin. Merkintä ei veloita asiakasta.','Manual tracking only. Entries do not charge clients.'),
+      entryButton('fee','',tr('Lisää maksu','Add charge'),'')+(fees.length?act('payments-csv',tr('Lataa CSV','Download CSV')):''))+
+      `<div class="metrics">${metric(tr('Maksettu tässä kuussa','Paid this month'),sum(paid.filter(x=>x.p.paid.slice(0,7)===today().slice(0,7))))}${metric(tr('Avoinna','Outstanding'),sum(unpaid))}${metric(tr('Erääntynyt','Overdue'),sum(unpaid.filter(x=>x.date<today())))}</div>`+
+      split(panel(tr('Avoimet','Open'),rows(unpaid,true)),panel(tr('Maksetut','Paid'),rows(paid,true)));
+  }
+  function paymentCSV(){
+    const cell=s=>'"'+String(s??'').replace(/^[\s]*[=@+\\-]/,"'$&").replaceAll('"','""')+'"';
+    const data=[['Asiakas','Palvelu','EUR','Eräpäivä','Maksettu','Kerrat','Käytetty'],...records('fee').map(r=>[lookup(r.client)?.name,r.p.title,num(r.p.amount).toFixed(2).replace('.',','),r.date,r.p.paid,r.p.total,r.p.used])];
+    download('maksut-'+today()+'.csv','\uFEFF'+data.map(a=>a.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+  }
+  function openSection(client,k){
+    if(!lookup(client))return;
+    section=k;activeClient=client;active='client';render(true);
+  }
+  function alerts() {
+    return state.clients.map(c=>{
+      const id=c.id,week=offset(today(),-6);
+      const review=records('check',id)[0], feedback=records('feedback',id)[0];
+      if(review&&(!feedback||review.updated>feedback.updated))return [c,tr('Viikkoraportti odottaa palautetta','Review check-in'),'report'];
+      if(!assignmentFor(c))return [c,t('Odottaa treeniohjelmaa'),'training'];
+      if(assignmentFor(c).date<week&&!clientLogs(c).some(x=>x.date>=week))return [c,tr('Ei treenejä 7 päivään','No sessions for 7 days'),'training'];
+      if(!review||review.date<week)return [c,tr('Viikkoraportti puuttuu','No recent check-in'),'report'];
+      return null;
+    }).filter(Boolean);
+  }
+  function dashboard() {
+    const week=offset(today(),-6);
+    const sessions=state.clients.flatMap(clientLogs).filter(x=>x.date>=week&&x.date<=today()).length;
+    const upcoming=agenda(today(),offset(today(),6)).filter(x=>x.p.status==='booked');
+    const attention=alerts();
+    const welcome=tr('Valmennus','Coaching');
+    const first=!state.clients.length;
+    return `<div class="kicker">${shortDate(today())} · ${cloud?tr('Yhteinen työtila','Team workspace'):tr('Tämä selain','This browser')}</div>`+
+      heading(welcome,'',button('new-client','Lisää asiakas')+act('new-program',t('Uusi ohjelma'))+(cloud?act('sync',t('Päivitä')):''))+
+      `<div class="metrics">${metric(t('Asiakkaat'),state.clients.length,'nav','clients')}${metric(tr('Treenit · 7 pv','Workouts · 7 days'),sessions)}${metric(tr('Tapahtumat · 7 pv','Upcoming · 7 days'),upcoming.length,'nav','calendar')}</div>`+
+      (first?`<section class="start"><div><h2>${tr('Aloita ensimmäinen valmennus','Start coaching')}</h2><p>${tr('Lisää asiakkaan nimi ja tavoite. Valitse sitten treeniohjelma ja sovi ensimmäinen tapaaminen.','Enter a name and a goal, assign a program and book the first session.')}</p>${button('new-client','Lisää asiakas')+act('sample-program',tr('Avaa ohjelmapohja','Open a template'))}</div><div class="plates" aria-hidden="true"><i></i><i></i><i></i></div></section>`:'')+
+      split(panel(tr('Tulevat tapahtumat','Upcoming events'),rows(upcoming,true,4,tr('Ei varauksia seuraaville 7 päivälle.','No events in the next 7 days.')),first?act('nav',tr('Kalenteri','Calendar'),'calendar'):entryButton('event','',tr('Lisää tapahtuma','New event')))+
+        panel(t('Asiakkaat'),state.clients.length?state.clients.slice(-4).reverse().map(clientRow).join(''):empty(t('Ei vielä asiakkaita.')),textButton('clients','Katso kaikki')),
+        panel(tr('Vaatii huomiota','Needs attention'),attention.map(([c,reason,k])=>itemRow(initials(c.name),c.name,reason,'focus-'+k,c.id)).join('')||empty(tr('Ei avoimia tehtäviä.','No open tasks.')))+
+        panel(tr('Viimeisimmät raportit','Recent check-ins'),rows(records('check').slice(0,4),true)))+
+      (cloud?`<p class="aside-note">${tr('Kirjautunut','Signed in')} · ${esc(session?.user?.email||'')}</p>`:'');
+  }
+
+  function teamView(){
+    const teamList=team.map(x=>`<div class="entry"><h3>${esc(x)}</h3><small>${tr('Ylläpitäjä','Admin')}</small></div>`).join('');
+    return heading(tr('Työtila','Workspace'))+
+      (cloud?panel(tr('Ylläpitäjät','Administrators'),teamList+`<p class="aside-note">${tr('Valmennustiedot ovat yhteisiä. Keskustelut näkyvät vain asiakkaalle ja kutsun luoneelle valmentajalle.','Coaching data is shared. Only the inviting coach and their client see their chat.')}</p>`):
+      panel(tr('Paikallinen tila','Local mode'),`<p>${tr('Tiedot pysyvät tässä selaimessa.','Data stays in this browser.')} <a href="?">${t('Kirjaudu sisään')}</a></p>`))+
+      `<div class="divider"></div>`+backupView()+
+      (cloud?panel(tr('Valmennuspäiväkirjan vienti','Journal export'),
+      `<p class="aside-note">${tr('Kalenteri, ravinto, seuranta, maksut ja muistiinpanot tallentuvat erikseen. Lataa ne omana tiedostonaan. Ohjelmien varmuuskopio ei palauta päiväkirjaa tai viestejä.','Calendar, nutrition, tracking, payments and notes are stored separately. Download them here. Program backups do not restore journal entries or messages.')}</p>`,journalReady?act('journal-export',tr('Lataa päiväkirja','Download journal')):''):'');
+  }
+
+  function library() {
+    const pairs=[
+      ['Takakyykky','Back squat'],['Etukyykky','Front squat'],['Maljakyykky','Goblet squat'],['Askelkyykky','Lunge'],['Bulgarialainen kyykky','Split squat'],['Jalkaprässi','Leg press'],['Reiden ojennus','Leg extension'],['Reiden koukistus','Leg curl'],['Maastaveto','Deadlift'],['Romanialainen maastaveto','Romanian deadlift'],['Lantionnosto','Hip thrust'],['Pohjenousu','Calf raise'],
+      ['Penkkipunnerrus','Bench press'],['Käsipainopenkkipunnerrus','Dumbbell bench press'],['Vinopenkkipunnerrus','Incline bench press'],['Etunojapunnerrus','Push-up'],['Dippi','Dip'],['Pystypunnerrus','Overhead press'],['Vipunosto sivulle','Lateral raise'],['Ristikkäistalja','Cable fly'],['Ojentajapunnerrus','Triceps pushdown'],['Hauiskääntö','Biceps curl'],['Vasarakääntö','Hammer curl'],
+      ['Leuanveto','Pull-up'],['Ylätalja','Lat pulldown'],['Alatalja','Cable row'],['Kulmasoutu','Bent-over row'],['Yhden käden soutu','Single-arm row'],['Kasvoveto','Face pull'],['Selänojennus','Back extension'],['Lankku','Plank'],['Sivulankku','Side plank'],['Vatsarutistus','Crunch'],['Pallof-punnerrus','Pallof press'],['Jalkojen nosto','Leg raise'],['Farmarikävely','Farmer carry'],['Kahvakuulaheilautus','Kettlebell swing'],['Boksinousu','Step-up'],['Soutuergometri','Rowing'],['Kuntopyörä','Cycling'],['Kävely','Walking'],['Juoksu','Running']
+    ];
+    return pairs.map(p=>tr(...p));
+  }
+  function exerciseChoices(){
+    const saved=state.programs.flatMap(p=>p.workouts.flatMap(w=>w.exercises.map(e=>e.name)));
+    return `<datalist id="movements">${[...new Set([...saved,...library()])].map(name=>`<option value="${esc(name)}"></option>`).join('')}</datalist>`;
+  }
+  function extraTemplate(key){
+    const l=library();
+    const packs={
+      two:[tr('Ylä- ja alavartalo','Upper and lower body'),[[tr('Ylävartalo','Upper body'),12,25,17,24,21,20],[tr('Alavartalo','Lower body'),0,9,5,7,11,30]]],
+      three:[tr('Työntö, veto ja jalat','Push, pull and legs'),[[tr('Työntö','Push'),12,14,17,18,20],[tr('Veto','Pull'),24,26,28,21,22],[tr('Jalat','Legs'),0,9,4,7,11]]],
+      home:[tr('Kotitreeni','Home training'),[[t('Treeni A'),3,15,10,30],[t('Treeni B'),4,15,31,11]]]
+    };
+    const [title,workouts]=packs[key];
+    editProgram();
+    draft.title=title;
+    draft.workouts=workouts.map(([name,...ids])=>({id:uid(),name,exercises:ids.map(i=>newExercise(l[i],'3',[30,31].includes(i)?'30 s':'8–12'))}));
+    render(true);
+  }
+  function copyProgram(id){
+    editProgram(id);
+    draft.id=uid();
+    draft.title=(draft.title.slice(0,79)+tr(' (kopio)',' (copy)'));
+    draftOriginal=''; render(true);
+  }
+  function batchDialog(id){
+    if(!state.clients.length)return showClientForm();
+    const program=state.programs.find(p=>p.id===id);
+    dialogForm(program.title,'bulk',`<p>${tr('Anna ohjelma yhdelle tai usealle asiakkaalle. Aiemman ohjelman jakolinkki lakkaa toimimasta.','Assign to one or more clients. Links to previous programs will expire.')}</p>${state.clients.map(c=>`<label class="tick"><input name="recipient" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')}`,`data-id="${id}"`,t('Anna ohjelma'));
+  }
+  async function bulkAssign(form){
+    const ids=new Set(new FormData(form).getAll('recipient'));
+    if(!ids.size){form.querySelector('[role=status]').textContent=tr('Valitse asiakas.','Choose a client.');return;}
+    const program=state.programs.find(p=>p.id===form.dataset.id);
+    if(!program)return;
+    const clients=state.clients.map(c=>ids.has(c.id)?{...c,assignments:[...c.assignments,{id:uid(),date:today(),program}]}:c);
+    if(await save({...state,clients})){
+      form.closest('dialog').close();render();say('Treeniohjelma annettu asiakkaalle.');
+    } else form.querySelector('[role=status]').textContent=tr('Tarkista työtilan tila ja yritä uudelleen.','Check workspace and try again.');
+  }
+  function shiftExercise(id,delta){
+    const list=draft.workouts.find(w=>w.exercises.some(e=>e.id===id))?.exercises;
+    if(!list)return;
+    const i=list.findIndex(e=>e.id===id);
+    if(i+delta<0||i+delta>=list.length)return;
+    [list[i],list[i+delta]]=[list[i+delta],list[i]];
+    refreshBuilder(id,true);
+  }
+  function restClock(){
+    return `<div class="rest no-print"><b>${tr('Palautusaika','Rest timer')}</b>${group([60,90,120].map(n=>act('rest',n+' s',String(n))).join('')+act('rest',tr('Pysäytä','Stop'),'0'))}<output id="rest-output">—</output></div>`;
+  }
+  function countdown(n){
+    clearInterval(timerHandle);
+    timerEnd=Date.now()+1000*n;
+    const update=()=>{
+      const out=document.getElementById('rest-output');
+      if(!out){clearInterval(timerHandle);return;}
+      const remain=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+      out.textContent=!n?'—':remain?Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):tr('Valmis','Done');
+      if(!remain)clearInterval(timerHandle);
+    };
+    timerHandle=setInterval(update,500);update();
+  }
+  function previous(exercise,logs){
+    const item=orderedLogs(logs).flatMap(x=>x.readings).find(x=>x.name===exercise.name&&x.actual);
+    return item?`<small>${tr('Edellinen','Previous')} · ${esc(item.actual)}</small>`:'';
+  }
+  function programList(){
+    return heading(t('Treeniohjelmat'),'',button('new-program','Luo treeniohjelma'))+
+    stack(panel(tr('Aloita pohjasta','Start with a template'),group(act('sample-program',t('Koko kehon treeni'))+act('template',tr('Ylä- ja alavartalo','Upper and lower body'),'two')+act('template',tr('Työntö, veto ja jalat','Push, pull and legs'),'three')+act('template',tr('Kotitreeni','Home training'),'home')))+
+      panel(tr('Omat ohjelmat','My programs'),state.programs.slice().reverse().map(p=>`<div class="program-row">${programRow(p)}${group(act('copy-program',tr('Kopioi','Duplicate'),p.id)+act('bulk',tr('Jaa asiakkaille','Assign clients'),p.id))}</div>`).join('')||empty(t('Tallennetut treeniohjelmat näkyvät täällä.'))));
+  }
+  function portalHome(){
+    const id=portal.id;
+    const event=agenda(today(),'2200-12-31',id).find(x=>x.p.status==='booked');
+    const reply=records('feedback',id)[0];
+    const current=embedded?clientView():panel(t('Treeniohjelma'),empty(tr('Valmentajasi lisää ohjelman tänne.','Your coach will add a program here.')));
+    const older=state.logs.filter(x=>x.assignmentId!==embedded?.assignment.id);
+    return heading(portal.name,'',(portal.chat?button('open-chat','Viesti valmentajalle'):'')+act('sync',t('Päivitä')))+
+      tabs(id,state.logs,()=>stack((journalReady&&event?panel(tr('Seuraavaksi','Up next'),row(event)):'')+
+      (journalReady&&reply?panel(tr('Valmentajan palaute','Coach feedback'),row(reply)):'')+current+
+      (older.length?panel(t('Aiemmat treenit'),logsView(older)):'')));
+  }
+  function clientHome(){
+    const c=lookup(activeClient);
+    if(!c)return clientsView();
+    const badge={active:tr('Tili käytössä','Account active'),pending:tr('Kutsu odottaa','Invitation pending'),expired:tr('Kutsu vanhentunut','Invite expired')}[links[c.id]];
+    return `<div class="form-intro">${textButton('clients','Kaikki asiakkaat')}${badge?` <span class="tag">${badge}</span>`:''}</div>`+
+      heading(c.name,c.goal,act('edit-client',t('Muokkaa'),c.id)+(cloud?
+        (links[c.id]!=='active'?act('invite-client',t('Kutsu asiakkaaksi'),c.id):'')+button('open-chat','Viestit','',c.id)+act('sync',t('Päivitä')):''))+
+      tabs(c.id,clientLogs(c),clientDetails);
+  }
+  function extraActions(action,id){
+    if(action.startsWith('entry-'))return editRecord(action.slice(6),id);
+    if(action.startsWith('row-'))return changeRow(action.slice(4),id);
+    if(action.startsWith('focus-'))return openSection(id,action.slice(6));
+    const handlers={
+      tab:()=>{section=id;render();},'pick-date':()=>{calendarDate=id;render();},
+      'prev-week':()=>{calendarDate=offset(calendarDate,-7);render();},
+      'next-week':()=>{calendarDate=offset(calendarDate,7);render();},
+      today:()=>{calendarDate=today();render();},
+      'week-ics':()=>exportCalendar(agenda(monday(calendarDate),offset(monday(calendarDate),6),id||selectedClient).filter(x=>x.p.status!=='cancel')),
+      'journal-export':()=>jsonDownload('valmennus-'+today()+'.json',{version:1,entries:journal}),
+      'payments-csv':paymentCSV,'copy-program':()=>copyProgram(id),bulk:()=>batchDialog(id),
+      template:()=>extraTemplate(id),earlier:()=>shiftExercise(id,-1),later:()=>shiftExercise(id,1),
+      rest:()=>countdown(Number(id))
+    };
+    if(Object.hasOwn(handlers,action))handlers[action]();
+  }
+  document.addEventListener('change',e=>{
+    const {id,value}=e.target;
+    if(id==='chart-key')selectedMetric=value;
+    else if(id==='calendar-filter')selectedClient=value;
+    else if(id==='food-date'&&value&&e.target.validity.valid)foodDate=value;
+    else if(id==='calendar-date'&&value&&e.target.validity.valid)calendarDate=value;
+    else return;
+    render();
+  });
+
+  try {
+    state = load();
+  } catch {
+    storageProblem = true;
+    storageWritable = false;
+  }
 
   startApp();
 })();
