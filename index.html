@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="Strenghtbyelias-valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
-  <title>Valmennus | strenghtbyelias</title>
+  <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
+  <title>Valmennus | Strength by Elias</title>
   <style>
     :root {
       color-scheme: light;
@@ -178,6 +178,14 @@
       .main, .client-main { padding: 0; }
       .panel, .workout, details.log { break-inside: avoid; }
     }
+    .signin { margin-top:clamp(0px,7vh,80px); padding:clamp(22px,5vw,36px); border-radius:18px; box-shadow:0 12px 40px #0f27490b; }
+    .signin h1 { font-size:2rem }
+    .signin .muted { margin:10px 0 24px }
+    .signin .button { margin-top:6px; min-height:48px }
+    .signin input { min-height:46px }
+    #service { border-top:1px solid var(--line); padding-top:16px; }
+    .online:before { content:''; display:inline-block; width:8px; height:8px; border-radius:100%; background:#23956a; margin-right:8px }
+    .brand-mark { width:27px; height:26px; border-radius:0; transform:skewX(-19deg); background:linear-gradient(90deg,currentColor 0 24%,transparent 24% 38%,currentColor 38% 62%,transparent 62% 76%,currentColor 76%); clip-path:polygon(0 40%,38% 40%,38% 0,62% 0,62% 22%,100% 22%,100% 80%,62% 80%,62% 100%,38% 100%,38% 88%,0 88%) }
   </style>
 </head>
 <body>
@@ -200,7 +208,7 @@
   const coachKey = 'strenghtbyelias-coach-v1';
   const clientKey = 'strenghtbyelias-client-v1';
   const fileLimit = 8 * 1024 * 1024;
-  const brand = '<div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>strenghtbyelias</span></div>';
+  const brand = '<div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Strength by Elias</span></div>';
   const labels = {
     dashboard: 'Valmennus',
     clients: 'Asiakkaat',
@@ -843,13 +851,54 @@
     return cloudRequest(`/rest/v1/rpc/${name}`, data, authenticated ? await getAccessToken() : '');
   }
 
+  function tr(fi, en) { return language === 'en' ? en : fi; }
+  let forgot = false;
   function signInView() {
-    return `${heading(t('Kirjaudu Strength by Elias -sovellukseen'))}
-      ${syncing ? `<p>${t('Yhdistetään…')}</p>` : `<form class="panel form-grid" data-form="sign-in">
-        <label>${t('Sähköposti')}<input type="email" name="email" autocomplete="username" required></label>
-        <label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>
-        <div class="actions"><button class="button" type="submit">${t('Kirjaudu sisään')}</button></div>
-      </form><p class="aside-note"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a></p>`}`;
+    if (syncing) return '<p>' + t('Yhdistetään…') + '</p>';
+    const title = forgot ? tr('Palauta salasana','Reset password') : t('Kirjaudu sisään');
+    return `<section class="signin panel">
+      <h1>${title}</h1>
+      <p class="muted">${forgot ? tr('Saat sähköpostiin henkilökohtaisen linkin salasanan vaihtoon.','You will receive a personal password reset link by email.') : tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>
+      <form class="form-grid" data-form="${forgot?'recover':'sign-in'}">
+        <label>${t('Sähköposti')}<input type="email" name="email" maxlength="254" autocomplete="username" required></label>
+        ${forgot ? '' : `<label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>`}
+        <button class="button" type="submit">${forgot ? tr('Lähetä palautuslinkki','Send reset link') : title}</button>
+        ${textButton('forgot',forgot ? tr('Takaisin kirjautumiseen','Back to sign in') : tr('Unohditko salasanan?','Forgot your password?'))}
+        <p role="status" id="auth-feedback" hidden></p>
+      </form>
+      <div id="service" class="aside-note" role="status">${tr('Tarkistetaan yhteyttä…','Checking connection…')}</div>
+    </section>
+    <p class="aside-note" style="text-align:center"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a></p>`;
+  }
+
+  async function checkService() {
+    const target = document.getElementById('service');
+    if (!target || !cloud) return;
+    try {
+      const result = await fetch(cloud.origin+'/auth/v1/settings', {headers:{apikey:cloud.key},cache:'no-store',signal:AbortSignal.timeout(25000)});
+      if (!result.ok || !(await result.json()).external) throw Error();
+      target.textContent = tr('Kirjautumispalvelu on käytettävissä','Sign-in service available');
+      target.classList.add('online');
+    } catch {
+      target.innerHTML = tr('Yhteyttä ei saatu. ','Could not connect. ') + textButton('recheck',tr('Tarkista uudelleen','Check again'));
+    }
+  }
+
+  async function recoverAccount(form) {
+    const submit = form.querySelector('[type=submit]');
+    const feedback = form.querySelector('#auth-feedback');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try {
+      const url = new URL(location.pathname,location.origin);
+      url.searchParams.set('palautus','1');
+      await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent(url.href),{email:new FormData(form).get('email').trim()});
+      feedback.textContent = tr('Jos tilisi on käytössä, tarkista sähköpostisi ja roskapostikansio.','If your account is active, check your inbox and spam folder.');
+    } catch {
+      feedback.textContent = tr('Linkin lähetys ei onnistunut. Odota hetki ja yritä uudelleen.','Could not send link. Wait a moment and try again.');
+      submit.disabled = false;
+    }
+    feedback.hidden = false;
   }
 
   function setupView() {
@@ -1100,7 +1149,7 @@
   function render(focus = false) {
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
-    document.title = `${t(clientMode || portal ? 'Treeninäkymä' : 'Valmennus')} | strenghtbyelias`;
+    document.title = `${t(clientMode || portal ? 'Treeninäkymä' : 'Valmennus')} | Strength by Elias`;
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
     if (clientMode || portal) {
       app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalView() : clientView()}</main></div>`;
@@ -1117,6 +1166,7 @@
         <main class="main" id="page" tabindex="-1">${warning()}${views[active]()}</main>
       </div>`;
     }
+    if (document.getElementById('service')) void checkService();
     if (focus) document.getElementById('page').focus();
   }
 
@@ -1587,7 +1637,7 @@
       for (const selector of ['#app', '#toast', '#modal', '#shared-program']) html.querySelector(selector).replaceChildren();
       html.querySelector('#cloud-config').textContent = '{}';
       html.querySelector('#shared-program').textContent = JSON.stringify(packet).replace(/</g, '\\u003c');
-      html.querySelector('title').textContent = 'Treeniohjelma | strenghtbyelias';
+      html.querySelector('title').textContent = 'Treeniohjelma | Strength by Elias';
       download(`strenghtbyelias-${baseName}.html`, '<!doctype html>\n' + html.outerHTML, 'text/html;charset=utf-8');
     } else {
       jsonDownload(`strenghtbyelias-${baseName}.json`, packet);
@@ -1777,6 +1827,7 @@
     if (!control) return;
     const { action, id } = control.dataset;
     const actions = {
+      forgot: () => { forgot = !forgot; render(true); }, recheck: checkService,
       nav: () => openView(id),
       language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
       theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
@@ -1848,7 +1899,7 @@
     const form = event.target;
     const handlers = {
       client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
-      'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
+      recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
     const handler = handlers[form.dataset.form];
     if (!handler) return;
