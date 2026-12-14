@@ -105,6 +105,18 @@ async function test(mode,fn){
    assert.equal(history.cleaned,'https://example.org/');
    assert.doesNotMatch(app.innerHTML,/data-form="reset-password"/);
  });
+ await test('?error=access_denied&error_code=otp_expired&error_description=expired',async()=>{
+   assert.match(app.innerHTML,/Pyydä uusi linkki/);
+   assert.equal(history.cleaned,'https://example.org/');
+   assert.doesNotMatch(app.innerHTML,/data-form="reset-password"/);
+ });
+ await test('StrengthBYelias-/index.html?palautus=liita#ignored',async()=>{
+   assert.match(app.innerHTML,/recovery-help" open>/);
+   let dest;
+   cloudRequest=async path=>{dest=new URL(path,cloud.origin).searchParams.get('redirect_to');return {};};
+   await recoverAccount({querySelector:()=>({}),fields:{email:'demo@example.invalid'}});
+   assert.equal(dest,'https://example.org/StrengthBYelias-/');
+ });
  await test('?palautus=1',async()=>{
    const feedback={};let dest;
    cloudRequest=async(path)=>{dest=new URL(path,cloud.origin).searchParams.get('redirect_to');return {};};

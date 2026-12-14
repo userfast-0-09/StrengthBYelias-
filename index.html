@@ -563,13 +563,14 @@
   const search = new URLSearchParams(location.search);
   const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
-  let recovering = Boolean(cloud && (link.get('type') === 'recovery' ||
-    (link.has('error') && (search.has('palautus') || link.get('error_code')==='otp_expired'))));
-  let recoveryAccess = recovering ? link.get('access_token') : null;
+  const recoveryError = [search, link].some(params => params.get('error_code') === 'otp_expired' ||
+    (params.has('error') && (search.has('palautus') || link.get('type') === 'recovery')));
+  let recovering = Boolean(cloud && (link.get('type') === 'recovery' || recoveryError));
+  let recoveryAccess = recovering && !recoveryError ? link.get('access_token') : null;
   if (recovering) {
     const clean = new URL(location.href);
     clean.hash = '';
-    clean.searchParams.delete('palautus');
+    for (const key of ['palautus', 'error', 'error_code', 'error_description']) clean.searchParams.delete(key);
     history.replaceState(null, '', clean.href);
   }
   const clientSetup = link.has('asiakaskutsu');
@@ -995,7 +996,7 @@
     const art=`<div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div></div>`;
     return `<div class="auth-layout">${art}<section class="signin panel">
       <h1>${title}</h1>
-      <p class="muted">${forgot?tr('Syötä tilisi sähköpostiosoite ja avaa saamasi viestin linkki. Pääset suoraan valitsemaan uuden salasanan.','Enter your email and open the link in your inbox to choose a new password.'):tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>
+      <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin. Jos aiempi linkki vei localhost-osoitteeseen, kopioi uusi linkki avaamatta sitä ja liitä se alle.','Request a one-time link by email. If a previous link took you to localhost, copy the new link without opening it and paste it below.'):tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>
       <form class="form-grid ${forgot?'send-reset':''}" data-form="${forgot?'recover':'sign-in'}">
         <label>${t('Sähköposti')}<input type="email" name="email" maxlength="254" autocomplete="username" required></label>
         ${forgot ? '' : `<label>${t('Salasana')}<input type="password" name="password" autocomplete="current-password" required></label>`}
@@ -1003,7 +1004,7 @@
         <p role="status" id="auth-feedback" hidden></p>
         ${textButton('forgot',forgot ? tr('Takaisin kirjautumiseen','Back to sign in') : tr('Unohditko salasanan?','Forgot your password?'))}
       </form>
-      ${forgot?`<details class="aside-note recovery-help"><summary>${tr('Onko sinulla avaamaton linkki?','Have an unopened link?')}</summary>${recoveryForm()}</details>`:''}
+      ${forgot?`<details class="aside-note recovery-help"${search.get('palautus')==='liita'?' open':''}><summary>${tr('Liitä avaamaton palautuslinkki','Paste an unopened reset link')}</summary>${recoveryForm()}</details>`:''}
       <div id="service" class="aside-note" role="status">${tr('Tarkistetaan yhteyttä…','Checking connection…')}</div>
     </section></div>
     <p class="aside-note local-link"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a> · ${tr('Ei synkronointia','No sync')}</p>`;
@@ -1078,9 +1079,12 @@
     if (submit.disabled) return;
     submit.disabled = true;
     try {
-      const url = new URL(location.pathname,location.origin);
+      const url = new URL(location.href);
+      url.search = '';
+      url.hash = '';
+      url.pathname = url.pathname.replace(/\/index\.html$/, '/');
       await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent(url.href),{email:new FormData(form).get('email').trim()});
-      feedback.textContent = tr('Tarkista sähköpostisi ja roskapostikansio. Avaa uusimman viestin linkki ja valitse uusi salasana.','Check your inbox and spam folder. Open the link in the latest email and choose a new password.');
+      feedback.textContent = tr('Tarkista myös roskaposti. Avaa uusimman viestin linkki tai liitä se avaamattomana alla olevaan kenttään.','Check your inbox and spam folder. Open the link in the latest email or paste the unopened link below.');
     } catch {
       feedback.textContent = tr('Linkin lähetys ei onnistunut. Odota hetki ja yritä uudelleen.','Could not send link. Wait a moment and try again.');
       submit.disabled = false;
