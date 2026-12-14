@@ -32,6 +32,13 @@ async function test(mode,fn){
    assert.equal(state.clients[0].assignments.length,1);
    openView('client',client.id);
    assert(!app.innerHTML.includes('<Asiakas>'));
+   section='calendar'; calendarDate=offset(today(),1); editRecord('event',client.id);
+   assert(modal.innerHTML.includes('value="'+calendarDate+'"'));
+   section='training';
+   assert.equal(setSummary([[20,10],[22.5,8]]).volume,380);
+   assert.equal(setSummary([[20,10],[22.5,8]]).actual,'20×10 22.5×8');
+   assert.match(setFields({sets:'3'}),/data-volume/);
+   assert.match(mealCalculator(),/data-grams/);
    const fields={date:today(),title:'<test>',amount:'59',minutes:'45',time:'12:00',status:'booked',weight:'75',energy:'4',recovery:'3',text:'Good',h1:'daily',kcal:'799',steps:'1234'};
    for(const kind of Object.keys(types)){
      editRecord(kind,client.id);

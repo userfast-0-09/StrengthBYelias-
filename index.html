@@ -287,6 +287,29 @@
       .program-row .actions{margin-left:45px}
     }
     @media print { .tabs,.rest,.sort-tools,.start {display:none} }
+
+    .setline {display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin:9px 0}
+    .setline b{padding-bottom:10px}
+    .setbox{padding-bottom:8px}.setbox summary{color:var(--primary);font-size:.92rem}
+    .form-grid details .grid2 {margin-block:12px}
+    .form-grid details .button { margin-top:12px }
+    .local-link {text-align:center;margin-top:22px}
+    .auth-graphic {display:none}
+    .auth-main:has(.auth-layout){width:min(100%,1000px);padding-top:clamp(35px,10vh,125px)}
+    .auth-layout {max-width:480px;margin:auto}
+    .auth-layout .signin {margin:0}
+    @media(min-width:820px) {
+      .auth-layout {display:grid;grid-template-columns:.94fr 1.06fr;max-width:none;box-shadow:0 16px 70px #11213d12;border-radius:22px}
+      .auth-layout .signin {border-radius:0 22px 22px 0;padding:48px clamp(36px,4.2vw,60px);box-shadow:none}
+      .auth-layout .signin:before {display:none}
+      .auth-graphic {display:block;position:relative;overflow:hidden;border-radius:22px 0 0 22px;background:linear-gradient(138deg,#0f1d3b,#193674 68%,#2759cd);isolation:isolate}
+      .auth-graphic .wordmark {position:absolute;left:11%;top:10%;font-size:clamp(3.2rem,6.2vw,4.65rem);letter-spacing:-.08em;line-height:.98;font-weight:840;color:#fff}
+      .wordmark em {font-style:normal;color:#ccf875}
+      .auth-graphic .plates {width:106%;height:auto;aspect-ratio:1;right:28%;top:53%;transform:rotate(-21deg) skewY(10deg)}
+      .auth-graphic .plates i:nth-child(2){left:28%;right:-28%}
+      .auth-graphic .plates i:nth-child(3){left:56%;right:-56%}
+    }
+    @media(max-width:480px) { .metrics:has(.count) .count {white-space:normal}.grid2{gap:9px}.signin{padding:24px 20px}.actions .button{max-width:100%;overflow-wrap:anywhere} }
   </style>
 </head>
 <body>
@@ -957,7 +980,8 @@
   function signInView() {
     if (syncing) return '<p>' + t('Yhdistetään…') + '</p>';
     const title = forgot ? tr('Palauta salasana','Reset password') : t('Kirjaudu sisään');
-    return `<section class="signin panel">
+    const art=`<div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div><div class="plates"><i></i><i></i><i></i></div></div>`;
+    return `<div class="auth-layout">${art}<section class="signin panel">
       <h1>${title}</h1>
       <p class="muted">${forgot ? tr('Saat sähköpostiin henkilökohtaisen linkin salasanan vaihtoon.','You will receive a personal password reset link by email.') : tr('Valmentajat ja asiakkaat kirjautuvat omilla tunnuksillaan.','Coaches and clients sign in with their own accounts.')}</p>
       <form class="form-grid" data-form="${forgot?'recover':'sign-in'}">
@@ -968,8 +992,8 @@
         <p role="status" id="auth-feedback" hidden></p>
       </form>
       <div id="service" class="aside-note" role="status">${tr('Tarkistetaan yhteyttä…','Checking connection…')}</div>
-    </section>
-    <p class="aside-note" style="text-align:center"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a></p>`;
+    </section></div>
+    <p class="aside-note local-link"><a href="?tila=paikallinen">${t('Avaa tämän selaimen työtila')}</a> · ${tr('Ei synkronointia','No sync')}</p>`;
   }
 
   async function checkService() {
@@ -1275,6 +1299,7 @@
     }
     if (document.getElementById('service')) void checkService();
     if (focus) document.getElementById('page').focus();
+    if (timerEnd>Date.now()&&document.getElementById('rest-output'))countdown((timerEnd-Date.now())/1000);
   }
 
   function openView(view, id = '') {
@@ -1672,7 +1697,7 @@
 
   async function deleteClient(id) {
     const client = state.clients.find(item => item.id === id);
-    if (!client || !confirm(language === 'en' ? `Delete ${client.name} and their saved entries?` : `Poistetaanko asiakas ${client.name} ja hänelle tallennetut merkinnät?`)) return;
+    if (!client || !confirm(language === 'en' ? `Remove ${client.name}, including their journal, calendar and payments? This cannot be undone.` : `Poistetaanko ${client.name} sekä hänen päiväkirjansa, kalenterinsa ja maksunsa? Poistoa ei voi perua.`)) return;
     if (!await save({ ...state, clients: state.clients.filter(item => item.id !== id) })) return;
     openView('clients');
     say('Asiakas poistettu.');
@@ -1782,6 +1807,7 @@
             <div class="client-exercise">
               <div><strong>${esc(exercise.name)}</strong><p>${esc(exercise.sets)} × ${esc(exercise.reps)}${exercise.note ? ` · ${esc(exercise.note)}` : ''}</p>${previous(exercise,logs)}</div>
               <label>${t('Paino tai toteuma')}<input aria-label="${esc(t('Paino tai toteuma') + ' · ' + exercise.name)}" name="${exercise.id}" maxlength="45" placeholder="${t('esim. 20 kg')}"></label>
+              ${setFields(exercise)}
               ${exercise.video ? videoView(exercise) : ''}
             </div>`).join('')}
           <div class="three-fields">
@@ -2100,8 +2126,8 @@
     if(!journalReady) return;
     if(!portal&&!state.clients.length) return showClientForm();
     const p=record?.p||{};
-    const date=copy?foodDate:(record?.date||(kind==='meal'?foodDate:kind==='event'&&active==='calendar'?calendarDate:today()));
-    const id=portal?.id||client||record?.client||selectedClient||state.clients[0].id;
+    const date=copy?foodDate:(record?.date||(kind==='meal'?foodDate:kind==='event'&&(active==='calendar'||(active==='client'&&section==='calendar'))?calendarDate:today()));
+    const id=portal?.id||client||record?.client||(active==='calendar'&&lookup(selectedClient)?.id)||state.clients[0].id;
     const locked=!!(record||portal||client);
     let html=locked?`<p class="muted">${esc(portal?.name||lookup(id)?.name||'')}</p>`:choice('client',t('Asiakkaat'),clientOpts(),id,'required');
     const numField=(k,title,attrs=numberAttrs,def='')=>field(k,title,p[k]??def,attrs);
@@ -2133,7 +2159,7 @@
         `<h3>${tr('Seurattavat tavat','Habits to track')}</h3>`+
         [1,2,3,4,5].map(i=>line('h'+i,tr('Tapa ','Habit ')+i)).join('');
     } else if(kind==='meal'){
-      html+=line('title',tr('Ateria tai ruoka','Meal or food'),true)+macroFields()+note(tr('Sisältö ja annoskoko','Ingredients and serving'));
+      html+=line('title',tr('Ateria tai ruoka','Meal or food'),true)+mealCalculator()+macroFields()+note(tr('Sisältö ja annoskoko','Ingredients and serving'));
     } else if(kind==='measure'){
       html+=pair(measures().map(([k,l,u])=>numField(k,l+' ('+u+')')).join(''))+note(tr('Huomiot','Notes'));
     } else if(kind==='day'){
@@ -2261,7 +2287,7 @@
       if(!portal) buttons+=entryButton('feedback',r.client,tr('Anna palaute','Send feedback'));
     }
     if(k==='intake')details=[p.goals,p.experience,p.availability].map(lineText).join('');
-    if(!portal||r.mine)buttons+=option('change',t('Muokkaa'))+button('row-remove','Poista','danger compact',id);
+    if(!portal||(r.mine&&['day','meal','check','intake','measure'].includes(k)))buttons+=option('change',t('Muokkaa'))+button('row-remove','Poista','danger compact',id);
     return `<article class="entry">
       <div class="entry-head"><div>${owner?button('view-client',esc(owner.name),'linklike',owner.id):''}<small>${formatDate(date)}</small>
         <h3>${esc(title)}</h3></div>${status?`<span class="tag ${bad?'late':''}">${esc(status)}</span>`:''}</div>
@@ -2386,7 +2412,7 @@
   }
   function openSection(client,k){
     if(!lookup(client))return;
-    section=k;activeClient=client;active='client';render(true);
+    calendarDate=today();foodDate=today();section=k;activeClient=client;active='client';render(true);
   }
   function alerts() {
     return state.clients.map(c=>{
@@ -2538,7 +2564,7 @@
       'journal-export':()=>jsonDownload('valmennus-'+today()+'.json',{version:1,entries:journal}),
       'payments-csv':paymentCSV,'copy-program':()=>copyProgram(id),bulk:()=>batchDialog(id),
       template:()=>extraTemplate(id),earlier:()=>shiftExercise(id,-1),later:()=>shiftExercise(id,1),
-      rest:()=>countdown(Number(id))
+      compute:computeMeal,rest:()=>countdown(Number(id))
     };
     if(Object.hasOwn(handlers,action))handlers[action]();
   }
@@ -2557,6 +2583,59 @@
   } catch {
     storageProblem = true;
     storageWritable = false;
+  }
+
+
+  function setFields(exercise){
+    const count=Math.max(1,Math.min(6,parseInt(exercise.sets,10)||3));
+    return `<details class="exercise-video setbox"><summary>${tr('Kirjaa sarjoittain','Log each set')}</summary>
+      <p class="aside-note">${tr('Täytä toteutuneet sarjat. Ne korvaavat liikkeen toteumakentän.','Enter completed sets to replace the exercise result above.')}</p>
+      ${Array.from({length:count},(_,i)=>`<div class="setline"><b>${i+1}.</b>
+        <label>${tr('Paino (kg)','Weight (kg)')}<input type="number" inputmode="decimal" min="0" max="2000" step="0.01" data-set="weight"></label>
+        <label>${t('Toistot')}<input type="number" inputmode="numeric" min="1" max="999" data-set="reps"></label></div>`).join('')}
+        <p class="aside-note" data-volume></p></details>`;
+  }
+  function setSummary(pairs){
+    const actual=pairs.map(([w,r])=>`${Number(w)}×${Number(r)}`).join(' ');
+    const volume=pairs.reduce((n,[w,r])=>n+Number(w)*Number(r),0);
+    return {actual,volume};
+  }
+  document.addEventListener('input',event=>{
+    if(!event.target.dataset.set)return;
+    const box=event.target.closest('.setbox');
+    const actualField=box.closest('.client-exercise').querySelector('input[name]');
+    const sets=[...box.querySelectorAll('.setline')].map(line=>[...line.querySelectorAll('input')].map(x=>x.value));
+    const used=sets.filter(([w,r])=>w||r);
+    const {actual,volume}=setSummary(used.filter(([w,r])=>w&&r));
+    const message=used.some(([w,r])=>!w||!r)?tr('Syötä paino ja toistot. Kehonpainoliikkeessä voit käyttää nollaa.','Enter weight and reps. Use zero for bodyweight.'):actual.length>45?tr('Tulos on liian pitkä. Kirjaa viimeiset sarjat treenin huomioihin.','Result too long. Put additional sets in the workout notes.'):'';
+    actualField.readOnly=!!used.length;
+    actualField.value=actual;
+    box.querySelector('[data-volume]').textContent=message||(volume?tr('Kokonaiskuorma ','Total volume ')+fmt(volume)+' kg':'');
+    const first=box.querySelector('input');
+    first.setCustomValidity(message);
+    first.oninvalid=()=>{box.open=true};
+  });
+
+  function mealCalculator(){
+    return `<details class="workout"><summary>${tr('Laske annos pakkauksen tiedoista','Calculate a serving from the label')}</summary>
+      <p class="aside-note">${tr('Syötä ravintoarvot 100 grammaa kohti ja annoksen paino.','Enter values per 100 g and the weight of the serving.')}</p>
+      <div class="grid2">${macros().map(([k,l])=>`<label>${l}<input data-macro="${k}" ${numberAttrs}></label>`).join('')}</div>
+      <label>${tr('Annoksen paino (g)','Serving size (g)')}<input type="number" min="1" max="9999" data-grams></label>
+      ${act('compute',tr('Täytä annoksen arvot','Use serving values'))}</details>`;
+  }
+  function computeMeal(){
+    const form=modal.querySelector('form');
+    const grams=form.querySelector('[data-grams]');
+    const values=[...form.querySelectorAll('[data-macro]')];
+    const feedback=form.querySelector('[role=status]');
+    if(!grams.value||!grams.checkValidity()||!values.some(x=>x.value)||values.some(x=>!x.checkValidity())){
+      feedback.textContent=tr('Tarkista annoskoko ja ravintoarvot.','Check serving size and nutrition values.');return;
+    }
+    for(const input of values){
+      form.elements.namedItem(input.dataset.macro).value=input.value?String(Math.round(Number(input.value)*Number(grams.value)/10)/10):'';
+    }
+    feedback.textContent='';
+    grams.closest('details').open=false;
   }
 
   startApp();
