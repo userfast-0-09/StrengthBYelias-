@@ -40,6 +40,7 @@ begin
   if public.pt_client_invite_email(ih) is distinct from addr then raise exception 'invite lookup';end if;
   reset role;
   insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data) values(member,addr,now(),jsonb_build_object('pt_client_invitation',ih));
+  set constraints all immediate;
   set local role service_role;
   if public.pt_client_invite_email(ih) is not null then raise exception 'invite reusable';end if;
   reset role;

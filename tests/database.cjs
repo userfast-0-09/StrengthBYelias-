@@ -17,7 +17,7 @@ async function run(){
  for(const f of ['supabase.sql','supabase/admin-invitations.sql','supabase/client-portal.sql','supabase/coaching.sql','supabase/migrations/20261229130936_coach_aliases.sql'])await db.exec(read(f));
  await db.exec(`with people as (insert into auth.users(email,email_confirmed_at) values ('a@example.invalid',now()),('b@example.invalid',now()) returning id) insert into pt_data.admins select id from people;
  insert into auth.sessions select user_id,user_id from pt_data.admins;`);
- const migration=fs.readdirSync('supabase/migrations').find(f=>f.endsWith('_secure_coaching.sql'));
+ for(const migration of fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')&&!f.endsWith('_coach_aliases.sql')).sort())
  await db.exec('begin;'+read('supabase/migrations/'+migration)+'commit;');
  await db.exec(`do $$
  declare coach uuid:=(select user_id from pt_data.admins limit 1);
@@ -26,6 +26,7 @@ async function run(){
    if public.pt_session_state()<>'enroll' then raise exception 'missing TOTP enrollment';end if;
    begin
      insert into auth.users(email,email_confirmed_at) values ('bad@example.invalid',now());
+     set constraints all immediate;
      raise exception 'signup accepted';
    exception when insufficient_privilege then null;end;
    insert into auth.mfa_factors select user_id,'verified','totp' from pt_data.admins;

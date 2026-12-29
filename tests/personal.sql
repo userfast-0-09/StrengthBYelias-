@@ -6,9 +6,11 @@ declare
   coach uuid:=(select user_id from pt_data.admins limit 1);
   card text:=gen_random_uuid()::text; token text; snap jsonb; doc jsonb;
 begin
+  insert into auth.users(id,email) values(a,'runner01@members.strenghtbyelias.invalid');
+  update auth.users set email_confirmed_at=now(),raw_app_meta_data=jsonb_build_object('sbe_account','personal','sbe_initial_digest',repeat('a',64)) where id=a;
   insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data) values
-    (a,'runner01@members.strenghtbyelias.invalid',now(),jsonb_build_object('sbe_account','personal','sbe_initial_digest',repeat('a',64))),
     (b,'runner02@members.strenghtbyelias.invalid',now(),jsonb_build_object('sbe_account','personal','sbe_initial_digest',repeat('d',64)));
+  set constraints all immediate;
   insert into auth.sessions(id,user_id) values(a,a),(b,b);
   if has_function_privilege('authenticated','public.pt_rotate_key(uuid,text,text)','execute')
       or has_function_privilege('authenticated','public.pt_recover_member(text)','execute')
