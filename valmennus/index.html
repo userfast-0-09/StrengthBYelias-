@@ -7,7 +7,7 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ner/celARbL56RzlDi/Le+0uLm2lmdlI6+3M47D+BRg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kpSoIOTpPLTVoTBwBunq9zx6BfIaa+CYXtZun6rlT1I='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
   <title>Valmennus | Strength by Elias</title>
   <style>
@@ -307,11 +307,6 @@
       .wordmark em {font-style:normal;color:#ccf875}
     }
     @media(max-width:480px) { .metrics:has(.count) .count {white-space:normal}.grid2{gap:9px}.signin{padding:24px 20px}.actions .button{max-width:100%;overflow-wrap:anywhere} }
-    .recovery {padding-block:15px 20px;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-    .recovery p {font-size:.95rem}
-    .recovery-help {padding-top:12px;border-top:1px solid var(--line);margin-block:14px}
-    .recovery-help summary{color:var(--primary);font-weight:600}
-    .recovery-help form {margin:0;padding:14px 0 0;border:none}
     #auth-feedback {font-weight:580;overflow-wrap:anywhere}
     .signin .send-reset {margin-top:20px}
     .signin .send-reset .button {margin-top:0}
@@ -629,7 +624,8 @@
   const recoveryError = [search, link].some(params => params.get('error_code') === 'otp_expired' ||
     (params.has('error') && (search.has('palautus') || link.get('type') === 'recovery')));
   let recovering = Boolean(cloud && (link.get('type') === 'recovery' || recoveryError));
-  let recoveryAccess = recovering && !recoveryError ? link.get('access_token') : null;
+  let recoveryAccess = recovering && !recoveryError && link.getAll('access_token').length === 1
+    ? link.get('access_token') : null;
   if (recovering) {
     const clean = new URL(location.href);
     clean.hash = '';
@@ -637,7 +633,12 @@
     history.replaceState(null, '', clean.href);
   }
   const clientSetup = link.has('asiakaskutsu');
-  let setupToken = link.get(clientSetup ? 'asiakaskutsu' : 'setup') || '';
+  let setupToken = recovering ? '' : link.get(clientSetup ? 'asiakaskutsu' : 'setup') || '';
+  if (setupToken) {
+    const clean = new URL(location.href);
+    clean.hash = '';
+    history.replaceState(null, '', clean.href);
+  }
   const remoteShare = link.get('avain') || '';
   const encoded = link.get('ohjelma');
   let session = null;
@@ -1017,11 +1018,11 @@
     } catch { /* Authentication still works for the open page. */ }
   }
 
-  async function cloudRequest(path, payload, accessToken = '', method = 'POST') {
+  async function cloudRequest(path, payload, accessToken = '', method = 'POST', signal) {
     if (!cloud) throw new Error('cloud_missing');
     const headers = { apikey: cloud.key, 'Content-Type': 'application/json' };
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const response = await fetch(cloud.origin + path, { method, headers, body: JSON.stringify(payload), cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
+    const response = await fetch(cloud.origin + path, { method, headers, body: JSON.stringify(payload), cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       const error = new Error(body.error_code || body.code || 'cloud_error');
@@ -1055,7 +1056,7 @@
   }
 
   function tr(fi, en) { return language === 'en' ? en : fi; }
-  let forgot=search.has('palautus')&&!recovering, recoveryEmail='';
+  let forgot=search.has('palautus')&&!recovering, recoveryEmail='', recoveryUnavailable=false;
   function passwordField(caption,name,existing=false){
     return `<label>${caption}<span class="password-wrap">
       <input type="password" name="${name}" ${existing?'':'minlength="12" maxlength="72"'} autocomplete="${existing?'current':'new'}-password" required>
@@ -1071,12 +1072,14 @@
       <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin.','Request a one-time link by email.'):tr('Valmentajana voit käyttää käyttäjänimeäsi. Asiakkaana kirjaudu kutsun sähköpostiosoitteella.','Coaches can use their username. Clients sign in with their invitation email.')}</p>
       <form method="post" class="form-grid ${forgot?'send-reset':''}" data-form="${forgot?'recover':'sign-in'}">
         <label>${forgot?t('Sähköposti'):tr('Käyttäjänimi tai sähköposti','Username or email')}<input type="${forgot?'email':'text'}" name="email" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="254" autocomplete="username" required></label>
-        ${forgot ? '' : passwordField(t('Salasana'),'password',true)}
+        ${forgot ? '' : passwordField(tr('Strength by Elias -salasana','Strength by Elias password'),'password',true)}
         <button class="button" type="submit">${forgot ? tr('Lähetä palautuslinkki','Send reset link') : title}</button>
         <p role="status" id="auth-feedback" hidden></p>
         ${textButton('forgot',forgot ? tr('Takaisin kirjautumiseen','Back to sign in') : tr('Unohditko salasanan?','Forgot your password?'))}
       </form>
-      ${forgot?`<details class="aside-note recovery-help"${search.get('palautus')==='liita'?' open':''}><summary>${tr('Liitä avaamaton palautuslinkki','Paste an unopened reset link')}</summary>${recoveryForm()}</details>`:''}
+      <p class="aside-note">${forgot
+        ? tr('Avaa linkki itse sähköpostistasi. Älä anna palautuslinkkiä muille.','Open the link from your own email. Never share it with anyone.')
+        : tr('Käytä vain tätä valmennusta varten luotua salasanaa. Kirjautumisen hoitaa Supabase.','Use a unique password for this coaching service. Supabase handles sign-in.')}</p>
       <div id="service" class="aside-note" role="status">${tr('Tarkistetaan yhteyttä…','Checking connection…')}</div>
     </section></div>
     <p class="aside-note local-link"><a href="../">${tr('Takaisin etusivulle','Back to home')}</a></p>
@@ -1097,53 +1100,23 @@
     }
   }
 
-
-  function recoveryForm(){
-    return `<form method="post" class="form-grid recovery" data-form="verify-recovery" autocomplete="off">
-      <p>${tr('Kopioi sähköpostin uusin palautuslinkki avaamatta sitä. Paina puhelimella linkkiä pitkään ja valitse Kopioi linkki.','Copy the newest reset link without opening it. On a phone, press and hold, then choose Copy link.')}</p>
-      <label>${tr('Palautuslinkki','Reset link')}<input type="password" name="resetLink" required maxlength="4096" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${tr('Liitä linkki tähän','Paste reset link here')}"></label>
-      <button class="button" type="submit">${tr('Jatka salasanan vaihtoon','Continue to password reset')}</button>
-      <p role="status" class="danger-text" hidden></p>
-    </form>`;
-  }
-
-  function recoveryProof(value) {
-    // Accept only this project's original email verification URL. Never follow a pasted redirect.
-    const u=new URL(value.trim().replaceAll('&amp;','&'));
-    const token=u.searchParams.get('token');
-    if(u.origin!==cloud.origin || u.pathname!=='/auth/v1/verify' || u.username || u.password ||
-       u.searchParams.get('type')!=='recovery' || !token || !/^[0-9a-zA-Z_-]{32,256}$/.test(token) ||
-       u.searchParams.getAll('type').length!==1 || u.searchParams.getAll('token').length!==1) throw Error('invalid_link');
-    return { token_hash:token, type:'recovery' };
-  }
-
-  async function verifyRecovery(form){
-    if (saving || syncing || !cloud || !forgot || authorized || portal) return;
-    const field=form.elements.namedItem('resetLink');
-    const status=form.querySelector('[role=status]');
-    const submit=form.querySelector('button[type=submit]');
-    let proof;
-    try{ proof=recoveryProof(field.value); }
-    catch {
-      field.value='';status.hidden=false;
-      status.textContent=tr('Kopioi alkuperäinen linkki sähköpostin painikkeesta. Selaimen osoiterivin osoite ei käy.','Copy the original link from the email button. The browser address bar URL cannot be used.');
-      return;
-    }
-    field.value=''; saving=true; submit.disabled=true;
-    status.textContent=tr('Tarkistetaan linkkiä…','Checking link…');status.hidden=false;
-    try{
-      const data=await cloudRequest('/auth/v1/verify',proof);
-      if(!data?.access_token||!data?.user?.email) throw Error('no_session');
-      recoveryAccess=data.access_token;
-      recoveryEmail=data.user.email;
-      recovering=true;forgot=false;
-      clearCloudSession();
+  // Ask the project's Auth server to validate the email session before showing any new-password fields.
+  async function checkRecovery() {
+    if (!recovering || !recoveryAccess || recoveryEmail || syncing) return;
+    syncing = true;
+    recoveryUnavailable = false;
+    render();
+    try {
+      const account = await cloudRequest('/auth/v1/user', undefined, recoveryAccess, 'GET', globalThis.AbortSignal?.timeout?.(25000));
+      if (!account?.id || !account.email) recoveryAccess = null;
+      else recoveryEmail = account.email;
+    } catch (error) {
+      if ([400,401,403,404,422].includes(error.status)) recoveryAccess = null;
+      else recoveryUnavailable = true;
+    } finally {
+      syncing = false;
       render(true);
-    } catch(e) {
-      status.textContent=[400,401,403,422].includes(e.status)?
-        tr('Linkki on käytetty tai vanhentunut. Pyydä uusi ja kopioi se avaamatta sitä.','Link used or expired. Request a new one and copy it without opening it.'):
-        tr('Tarkistus ei onnistunut. Tarkista yhteys ja yritä uudelleen.','Verification failed. Check your connection and try again.');
-    } finally {saving=false;submit.disabled=false;}
+    }
   }
 
   async function recoverAccount(form) {
@@ -1157,7 +1130,7 @@
       url.hash = '';
       url.pathname = url.pathname.replace(/\/index\.html$/, '/');
       await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent(url.href),{email:new FormData(form).get('email').trim()});
-      feedback.textContent = tr('Tarkista myös roskaposti. Avaa uusimman viestin linkki tai liitä se avaamattomana alla olevaan kenttään.','Check your inbox and spam folder. Open the link in the latest email or paste the unopened link below.');
+      feedback.textContent = tr('Avaa uusimman viestin linkki. Tarkista myös roskaposti. Jos linkki ei vie valmennukseen, ota yhteys valmentajaasi.','Open the link in the most recent email. Check spam too. If the link does not open your coaching page, contact your coach.');
     } catch {
       feedback.textContent = tr('Linkin lähetys ei onnistunut. Odota hetki ja yritä uudelleen.','Could not send link. Wait a moment and try again.');
       submit.disabled = false;
@@ -1172,9 +1145,18 @@
       return `${heading(t(title), t('Salasanan vaihtolinkki on vanhentunut.'))}
         <a class="button" href="?palautus=1">${tr('Pyydä uusi linkki','Request a new link')}</a>`;
     }
+    if (recovering && !recoveryEmail) {
+      if (recoveryUnavailable) return heading(t(title),tr('Yhteys kirjautumispalveluun epäonnistui.','Could not reach the sign-in service.')) +
+        textButton('retry-recovery',tr('Yritä uudelleen','Try again'));
+      return heading(t(title),tr('Tarkistetaan palautuslinkkiä…','Checking your reset link…'));
+    }
+    if (!recovering && !/^[a-f0-9]{64}$/.test(setupToken)) {
+      return heading(t(title),t('Käyttöönottolinkki on vanhentunut tai jo käytetty.')) +
+        `<a href="./">${tr('Takaisin kirjautumiseen','Back to sign in')}</a>`;
+    }
     return `${heading(t(title),recoveryEmail)}
       <form class="panel form-grid" method="post" data-form="${recovering ? 'reset-password' : 'setup-admin'}">
-        <p class="muted">${tr('Käytä vähintään 12 merkkiä.','Use at least 12 characters.')}</p>
+        <p class="muted">${tr('Valitse Strength by Elias -tilillesi oma, vähintään 12 merkin salasana.','Choose a unique password of at least 12 characters for your Strength by Elias account.')}</p>
         ${passwordField(t('Valitse salasana'),'password')}
         ${passwordField(t('Vahvista salasana'),'repeat')}
         <div class="actions"><button class="button" type="submit">${t(title)}</button></div>
@@ -1212,7 +1194,7 @@
   }
 
   async function resetPassword(form) {
-    if (saving || !recoveryAccess) return;
+    if (saving || syncing || !recoveryAccess || !recoveryEmail) return;
     const data = new FormData(form);
     const password = data.get('password');
     if (password !== data.get('repeat')) return say('Salasanat eivät täsmää.');
@@ -1447,6 +1429,10 @@
     if (cloud && !clientMode) {
       state = emptyState();
       try { session = setupToken || recovering || forgot ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+    }
+    if (recovering && recoveryAccess && !clientMode) {
+      void checkRecovery();
+      return;
     }
     syncing = Boolean(cloud && (remoteShare || session));
     render();
@@ -2135,7 +2121,7 @@
         control.setAttribute('aria-pressed',String(show));
         control.textContent=show?tr('Piilota','Hide'):tr('Näytä','Show');
       },
-      forgot: () => { if(saving||syncing)return; forgot = !forgot; history.replaceState(null,'',location.pathname+(forgot?'?palautus=1':'')); render(true); }, recheck: checkService,
+      forgot: () => { if(saving||syncing)return; forgot = !forgot; history.replaceState(null,'',location.pathname+(forgot?'?palautus=1':'')); render(true); }, recheck: checkService, 'retry-recovery':checkRecovery,
       nav: () => openView(id),
       language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
       theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
@@ -2208,7 +2194,7 @@
     const form = event.target;
     const handlers = {
       'change-password':changePassword,journal:saveRecord, bulk:bulkAssign, client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
-      'verify-recovery':verifyRecovery, recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
+      recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
     const handler = handlers[form.dataset.form];
     if (!handler) return;

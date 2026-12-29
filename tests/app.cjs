@@ -5,16 +5,16 @@ const src=html.split('<script id="app-logic">')[1].split('</script>')[0];
 const intro=src.slice(0,src.lastIndexOf('})();'));
 const memory=new Map();
 const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
-function context(mode){
+function context(mode,fetch){
   const element=()=>({textContent:'',innerHTML:'',addEventListener(){},focus(){},showModal(){},close(){},querySelector(){return element()},replaceChildren(){}});
   const nodes=Object.fromEntries(['app','toast','modal','page','shared-program','cloud-config','import-file'].map(s=>[s,element()]));
   nodes['cloud-config'].textContent='{"url":"https://example.supabase.co","publishableKey":"sb_publishable_test"}';
   const document={documentElement:{dataset:{}},addEventListener(){},getElementById:k=>nodes[k],querySelector:()=>nodes.select??=element()};
-  return {history:{replaceState(a,b,url){this.cleaned=url}},crypto:globalThis.crypto,URLSearchParams,URL,TextEncoder,TextDecoder,console,assert,document,localStorage:storage,sessionStorage:storage,location:new URL('https://example.org/'+mode),confirm:()=>true,clearTimeout,setTimeout:()=>0,clearInterval,btoa,atob,FormData:class{constructor(f){return new Map(Object.entries(f.fields))}}};
+  return {fetch,afterFetch:()=>new Promise(resolve=>setImmediate(resolve)),history:{replaceState(a,b,url){this.cleaned=url}},crypto:globalThis.crypto,URLSearchParams,URL,TextEncoder,TextDecoder,console,assert,document,localStorage:storage,sessionStorage:storage,location:new URL('https://example.org/'+mode),confirm:()=>true,clearTimeout,setTimeout:()=>0,clearInterval,btoa,atob,FormData:class{constructor(f){return new Map(Object.entries(f.fields))}}};
 }
-async function test(mode,fn){
+async function test(mode,fn,fetch){
  const code=intro+'return ('+fn.toString()+')();})();';
- return vm.runInNewContext(code,context(mode));
+ return vm.runInNewContext(code,context(mode,fetch));
 }
 (async()=>{
  await test('?tila=paikallinen',async()=>{
@@ -75,6 +75,8 @@ async function test(mode,fn){
  });
  await test('?tila=paikallinen',async()=>{assert.equal(state.entries.length,11);assert.equal(state.clients.length,1);assert.equal(storageProblem,false);});
  await test('valmennus/',async()=>{
+   assert.match(app.innerHTML,/Strength by Elias -salasana/);
+   assert.match(app.innerHTML,/autocomplete="current-password"/);
    const feedback={},submit={},user={id:uid(),email:'ava@example.invalid'};
    const form={fields:{email:'  AvA ',password:'test-fixture'},querySelector:s=>s==='#auth-feedback'?feedback:submit};
    const calls=[];
@@ -125,7 +127,10 @@ async function test(mode,fn){
    await readSignedInState();openView('backup');assert.match(app.innerHTML,/a@example.invalid/);
  });
  await test('#access_token=fixture-only&refresh_token=ignored&type=recovery',async()=>{
+   assert.doesNotMatch(app.innerHTML,/name="password"/);
+   await afterFetch();
    assert.match(app.innerHTML,/data-form="reset-password"/);
+   assert.match(app.innerHTML,/customer@example.invalid/);
    assert.doesNotMatch(app.innerHTML,/fixture-only|data-form="sign-in"|data-form="verify-recovery"/);
    assert.equal(history.cleaned,'https://example.org/');
    assert(!session);
@@ -136,6 +141,35 @@ async function test(mode,fn){
    assert.equal(actions[0][0],'/auth/v1/user');assert.equal(actions[0][1],'PUT');
    assert.equal(actions[0][2],'fixture-only');assert(!recoveryAccess);
    assert.match(app.innerHTML,/data-form="sign-in"/);
+ },async(url,options)=>{
+   assert.equal(url,'https://example.supabase.co/auth/v1/user');
+   assert.equal(options.method,'GET');assert.equal(options.body,undefined);
+   assert.equal(options.headers.Authorization,'Bearer fixture-only');
+   assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');
+   return {ok:true,text:async()=>JSON.stringify({id:'stub',email:'customer@example.invalid'})};
+ });
+ await test('#type=recovery&access_token=invalid',async()=>{
+   await afterFetch();
+   assert.match(app.innerHTML,/Pyydä uusi linkki/);
+   assert.doesNotMatch(app.innerHTML,/name="password"/);
+   assert(!recoveryAccess);
+ },async()=>({ok:false,status:401,json:async()=>({})}));
+ await test('#type=recovery&access_token=recover',async()=>{
+   await afterFetch();
+   assert.match(app.innerHTML,/retry-recovery/);
+   assert.doesNotMatch(app.innerHTML,/name="password"/);
+   cloudRequest=async()=>({id:'stub',email:'<example>@example.invalid'});
+   await checkRecovery();
+   assert.match(app.innerHTML,/data-form="reset-password"/);
+   assert.doesNotMatch(app.innerHTML,/<example>/);
+ },async()=>{throw new Error('offline')});
+ await test('#setup=malformed',async()=>{
+   assert.doesNotMatch(app.innerHTML,/name="password"/);
+   assert.equal(history.cleaned,'https://example.org/');
+ });
+ await test('#asiakaskutsu='+'a'.repeat(64),async()=>{
+   assert.match(app.innerHTML,/data-form="setup-admin"/);
+   assert.equal(history.cleaned,'https://example.org/');
  });
  await test('#error=access_denied&error_code=otp_expired',async()=>{
    assert.match(app.innerHTML,/Pyydä uusi linkki/);
@@ -148,7 +182,8 @@ async function test(mode,fn){
    assert.doesNotMatch(app.innerHTML,/data-form="reset-password"/);
  });
  await test('StrengthBYelias-/index.html?palautus=liita#ignored',async()=>{
-   assert.match(app.innerHTML,/recovery-help" open>/);
+   assert.match(app.innerHTML,/data-form="recover"/);
+   assert.doesNotMatch(app.innerHTML,/resetLink|type="password"/);
    let dest;
    cloudRequest=async path=>{dest=new URL(path,cloud.origin).searchParams.get('redirect_to');return {};};
    await recoverAccount({querySelector:()=>({}),fields:{email:'demo@example.invalid'}});
@@ -160,24 +195,8 @@ async function test(mode,fn){
    await recoverAccount({querySelector:selector=>selector==='#auth-feedback'?feedback:{},fields:{email:'demo@example.invalid'}});
    assert.equal(dest,'https://example.org/');
    assert.match(feedback.textContent,/Avaa uusimman/);
-   assert(app.innerHTML.indexOf('data-form="recover"')<app.innerHTML.indexOf('data-form="verify-recovery"'));
-   assert.match(app.innerHTML,/Jatka salasanan vaihtoon/);
-   const url='https://example.supabase.co/auth/v1/verify?token='+'a'.repeat(56)+'&type=recovery&redirect_to=http%3A%2F%2Flocalhost%3A3000';
-   for(const bad of [url.replace('example.','wrong.'),url.replace('recovery','signup'),url.replace('verify','other'),url+'&type=recovery','http://localhost:3000/','invalid'])assert.throws(()=>recoveryProof(bad));
-   let called=false;
-   cloudRequest=async(path,payload)=>{
-     called=true;
-     assert.equal(path,'/auth/v1/verify');
-     assert.equal(payload.type,'recovery');
-     assert.equal(payload.token_hash,'a'.repeat(56));
-     assert.equal(Object.keys(payload).length,2);
-     return {access_token:'test-session',user:{email:'demo@example.invalid'}};
-   };
-   const box={value:url};
-   await verifyRecovery({querySelector:()=>({}),elements:{namedItem:()=>box}});
-   assert(called);assert(recovering);assert(!session);assert.equal(box.value,'');
-   assert.match(app.innerHTML,/Vaihda salasana/);
-   assert.doesNotMatch(app.innerHTML,/test-session/);
+   assert.match(app.innerHTML,/data-form="recover"/);
+   assert.doesNotMatch(app.innerHTML,/resetLink|type="password"|verify-recovery/);
  });
  await test('?tila=asiakas',async()=>{assert.match(app.innerHTML,/Treeninäkymä/);assert.doesNotMatch(app.innerHTML,/Vain PT|Asiakkaat/);});
  console.log('Passed: templates, assignment, journal CRUD and persistence, calendar, billing, reports, nutrition, progress, FI/EN, portal, sign out and admin roles');

@@ -23,7 +23,7 @@
 
 Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
 
-Jos edellinen linkki vei osoitteeseen `localhost`, pyydä [palautussivulta uusi linkki](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/?palautus=liita). Kopioi se avaamatta suoraan sähköpostista ja liitä se kohtaan **Liitä avaamaton palautuslinkki**. Paina **Jatka salasanan vaihtoon**. Älä jaa linkkiä muille.
+Älä jaa palautuslinkkiä tai kopioi sitä lomakkeeseen. Valmennus tarkistaa sähköpostin linkistä saadun istunnon Supabase Authissa ennen salasanan kysymistä. Jos linkki vie osoitteeseen `localhost`, tarkista ensin seuraavat asetukset ja pyydä sitten uusi viesti.
 
 Julkaisun osoite on `https://userfast-0-09.github.io/StrengthBYelias-/valmennus/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
 
@@ -43,6 +43,8 @@ GitHub Pages julkaisee staattiset tiedostot suoraan main-haarasta. Etusivu on os
 GitHub Pages ei käsittele salasanoja tai maksutietoja. Tunnistautumispyynnöt lähtevät selaimesta suoraan Supabaseen HTTPS-yhteydellä. Selain estää lomakkeiden suorat lähetykset ja rajoittaa sovelluksen verkkopyynnöt oman Supabase-projektin osoitteeseen. Salasanat tai palvelinavaimet eivät kuulu versiohallintaan. Supabasen palvelinfunktiot julkaistaan erikseen. Jos palvelusta tulee kaupallinen, tarkista [GitHub Pagesin käyttörajoitukset](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) ja valitse käyttöön sopiva julkaisupalvelu.
 
 Kun muokkaat valmennuksen sovellusskriptiä, päivitä sen sallittu tarkistussumma komennolla `node tests/pages.cjs --update`. Tarkista julkaisu ennen vientiä komennoilla `node tests/app.cjs` ja `node tests/pages.cjs`.
+
+Tarkista julkaisun jälkeen etusivu ja sivukartta komennolla `python3 tests/sitemap.py`. Testi vertaa julkaistuja tiedostoja paikalliseen versioon. Päivitä `sitemap.xml`-tiedoston `lastmod` etusivun merkittävien sisältömuutosten yhteydessä. Lähetä Google Search Consolen URL-etuliiteresurssissa vain `sitemap.xml`. Projektin alikansiossa oleva robots.txt ei hallitse koko GitHub-verkkotunnusta. Tarkista erikseen Googlen käsittely sivustokarttaraportista.
 
 Jos otat myöhemmin käyttöön oman verkkotunnuksen, tarkista DNS ja HTTPS ja vaihda osoite etusivun metatiedoissa, sivukartassa, robots-tiedostossa, osoitetestissä, Supabasen palautusosoitteissa ja kummankin Edge Functionin sallitussa alkuperässä. Testaa kirjautuminen ja kutsulinkit uudelleen ennen osoitteen jakamista. Vahvista omistajuus Google Search Consolessa ja lähetä uuden osoitteen sivukartta.
 
