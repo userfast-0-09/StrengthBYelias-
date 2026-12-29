@@ -2,6 +2,7 @@
 const byId = id => document.getElementById(id);
 const buttons = document.querySelectorAll('.sets button');
 function updateCount() {
+  if (!byId('done')) return;
   const count = [...buttons].filter(b=>b.getAttribute('aria-pressed')==='true').length;
   byId('done').value=count;
   byId('result').textContent=count+' / 3 '+(document.documentElement.lang==='fi'?'sarjaa tehty':'sets complete');
@@ -24,8 +25,8 @@ function language(lang){
     n.dataset.fi ??= n.textContent;
     n.textContent = en ? n.dataset.en : n.dataset.fi;
   });
-  document.querySelector('.choices').ariaLabel=en?'Coaching':'Valmennus';
-  byId('done').ariaLabel=en?'Sets':'Sarjat';
+  if (choices.length) document.querySelector('.choices').ariaLabel=en?'Coaching':'Valmennus';
+  if (byId('done')) byId('done').ariaLabel=en?'Sets':'Sarjat';
   byId('lang').textContent=en?'FI':'EN';
   byId('lang').ariaLabel=en?'Suomi':'English';
   updateCount();

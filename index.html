@@ -22,7 +22,7 @@
   <script>
     // The old application sent invitations, shared plans and recovery links to /.
     const q = new URLSearchParams(location.search), f = new URLSearchParams(location.hash.slice(1));
-    const appLink = ['palautus','tila','error_code','error'].some(k=>q.has(k)) ||
+    const appLink = ['luo','palautus','tila','error_code','error'].some(k=>q.has(k)) ||
         ['access_token','setup','asiakaskutsu','ohjelma','avain','error_code','type'].some(k=>f.has(k));
     if (appLink) location.replace('./valmennus/'+location.search+location.hash);
   </script>
@@ -54,7 +54,8 @@
         <p class="eyebrow" data-en="Personal training">Henkilökohtainen valmennus</p>
         <h1>Strength <br><span>by Elias</span></h1>
         <p class="lead" data-en="Your coach builds a plan for the gym or home. Log your sets on your phone and see how your lifts improve each week.">Saat oman treeniohjelman salille tai kotiin. Kirjaa sarjat puhelimella ja seuraa, miten painot ja toistot kehittyvät viikosta toiseen.</p>
-        <div class="ctas"><a class="cta" href="valmennus/" data-en="Open my coaching">Avaa oma valmennus</a><a class="more" href="#valmennus" data-en="Try the diary">Kokeile päiväkirjaa</a></div>
+        <div class="ctas"><a class="cta" href="valmennus/?luo=1" data-en="Create account">Luo käyttäjä</a><a class="more" href="#valmennus" data-en="Try without an account">Kokeile ilman tiliä</a></div>
+        <p class="trial" data-en="Free test account. Use sample data only. Coaching is agreed separately.">Maksuton testitili. Käytä esimerkkitietoja. Valmennus sovitaan erikseen.</p>
       </div>
     </section>
     <section class="features wrap" id="valmennus">
@@ -100,14 +101,14 @@
       <h2 data-en="Getting started">Näin pääset alkuun</h2>
       <div>
         <details><summary data-en="What is Strength by Elias?">Mikä on Strength by Elias?</summary><p data-en="Strength by Elias brings your personal training plan, workout log and feedback from your coach together. Try the sample workout above without signing in.">Strength by Elias on valmennuspalvelu, jossa saat valmentajaltasi treeniohjelman ja palautetta harjoittelusta. Voit kokeilla treenipäiväkirjaa yllä ilman tunnuksia.</p></details>
-        <details open><summary data-en="How do I join?">Miten pääsen mukaan?</summary><p data-en="Your coach creates a client profile and sends a personal invitation. Open the link within 48 hours and choose a password.">Valmentajasi tekee sinulle asiakaskortin ja lähettää henkilökohtaisen kutsun. Avaa kutsulinkki 48 tunnin kuluessa ja valitse salasana.</p></details>
-        <details><summary data-en="Where is my program?">Mistä löydän ohjelmani?</summary><p data-en="Sign in with the email used for your invitation. Once your coach assigns your program it appears under Training. You can message your coach there.">Kirjaudu kutsuun liitetyllä sähköpostilla. Valmentajan jakama ohjelma löytyy Treenit-välilehdeltä. Voit myös lähettää valmentajalle viestin omalta tililtäsi.</p></details>
-        <details><summary data-en="I forgot my password">Unohdin salasanani</summary><p data-en="Request a reset link with your account email. If you have trouble, contact your coach directly.">Pyydä palautuslinkki tilisi sähköpostiin. Jos linkkiä ei kuulu, ota yhteys omaan valmentajaasi.</p><a href="valmennus/?palautus=1" data-en="Reset password">Palauta salasana</a></details>
-        <details><summary data-en="Who can see my entries?">Kenelle merkintäni näkyvät?</summary><p data-en="Both coaches can see your coaching entries. Only you and your assigned coach see your chat in the app. A separate workout link shows the current program and its logs to anyone with that link. Keep it private.">Valmennusmerkinnät näkyvät sinulle ja molemmille valmentajille. Keskustelun näette sovelluksessa vain sinä ja oma valmentajasi. Erillinen ohjelmalinkki näyttää kyseisen ohjelman ja sen treenimerkinnät kaikille linkin saaneille. Pidä se omana tietonasi.</p></details>
+        <details open><summary data-en="How do I get started?">Miten aloitan?</summary><p data-en="Choose Create account. Pick a username and password, save your recovery key and start a private workout diary. No invitation or payment is needed.">Valitse Luo käyttäjä. Keksi käyttäjänimi ja salasana, tallenna palautusavain ja aloita oma treenipäiväkirja. Et tarvitse kutsua tai maksutietoja.</p><a href="valmennus/?luo=1" data-en="Create account">Luo käyttäjä</a></details>
+        <details><summary data-en="How do I get a coaching program?">Miten saan valmennusohjelman?</summary><p data-en="Coaching is agreed separately by personal offer. Creating an account does not order coaching. Open your personal invitation within 48 hours or connect it in your diary. You will find an assigned program under Training.">Valmennuksesta sovitaan henkilökohtaisella tarjouksella. Tilin luominen ei ole tilaus. Avaa oma kutsusi 48 tunnin kuluessa tai liitä se päiväkirjasta. Jaettu ohjelma näkyy Treenit-välilehdellä.</p><a href="ehdot/" data-en="Coaching terms">Valmennusehdot</a></details>
+        <details><summary data-en="I forgot my password">Unohdin salasanani</summary><p data-en="For a username account use the recovery key you saved when signing up. For an email account request a reset link.">Jos loit tilin käyttäjänimellä, tarvitset tallentamasi palautusavaimen. Sähköpostilla kirjautuvat voivat pyytää palautuslinkin.</p><a href="valmennus/?palautus=1" data-en="Reset password">Palauta salasana</a></details>
+        <details><summary data-en="Who can see my entries?">Kenelle merkintäni näkyvät?</summary><p data-en="Your private diary stays separate. Shared coaching records are visible to both coaches. Only you and the coach who invited you can access your conversation in the app. A workout link by itself cannot open private records.">Oma päiväkirjasi säilyy erillään. Yhteiset valmennustiedot näkyvät molemmille valmentajille. Keskustelun näette sovelluksessa vain sinä ja sinut kutsunut valmentaja. Pelkkä ohjelmalinkki ei avaa merkintöjä.</p><a href="tietosuoja/" data-en="Privacy">Tietosuoja</a></details>
       </div>
     </section>
   </main>
-  <footer class="wrap"><strong>Strength by Elias</strong><a href="valmennus/" data-en="Sign in">Kirjaudu sisään</a></footer>
+  <footer class="wrap"><strong>Strength by Elias</strong><a href="tietosuoja/" data-en="Privacy">Tietosuoja</a><a href="ehdot/" data-en="Coaching terms">Valmennusehdot</a><a href="valmennus/" data-en="Sign in">Kirjaudu sisään</a></footer>
   <script src="home.js"></script>
 </body>
 </html>

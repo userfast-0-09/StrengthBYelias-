@@ -1,4 +1,4 @@
--- Exercise both roles and temporary accounts inside one rolled-back transaction.
+-- Offline only. Exercise both roles and temporary accounts inside one rolled-back transaction.
 begin;
 do $$
 declare
@@ -29,9 +29,12 @@ begin
   if public.pt_workspace_write((snap->>'revision')::bigint,j) is null then raise exception 'workspace collision';end if;
   if public.pt_workspace_write((snap->>'revision')::bigint,j) is not null then raise exception 'stale edit';end if;
   inv:=public.pt_invite_client(card,addr);
-  old_link:=public.pt_issue_link(asn);
-  perform public.pt_journal_write(jsonb_build_array(jsonb_build_object('client',card,'id',gen_random_uuid(),'kind','plan','date',current_date,'v',0,'p',jsonb_build_object('breakfast','test meal','lunch','lunch','snack','snack','dinner','dinner','supper','supper'))));
+  if has_function_privilege('authenticated','public.pt_issue_link(text)','execute')
+     or has_function_privilege('anon','public.pt_client_read(text)','execute')
+     or has_function_privilege('authenticated','pt_data.pt_client_log(text,text,text,date,text,jsonb)','execute')
+     then raise exception 'public link access'; end if;
   reset role;
+  if not exists(select from pt_data.client_accounts where client_id=card and invite_expires_at=now()+interval '48 hours') then raise exception 'expiry'; end if;
   ih:=encode(sha256(convert_to(inv,'UTF8')),'hex');
   set local role service_role;
   if public.pt_client_invite_email(ih) is distinct from addr then raise exception 'invite lookup';end if;
@@ -40,6 +43,13 @@ begin
   set local role service_role;
   if public.pt_client_invite_email(ih) is not null then raise exception 'invite reusable';end if;
   reset role;
+  insert into auth.sessions(id,user_id) values(member,member);
+  perform set_config('request.jwt.claim.sub',member::text,true);
+  set local role authenticated;
+  perform public.pt_set_permission('nutrition',true);
+  begin perform public.pt_erase_client(card,0); raise exception 'client deletion';exception when insufficient_privilege then null;end;
+  perform set_config('request.jwt.claim.sub',coach::text,true);
+  perform public.pt_journal_write(jsonb_build_array(jsonb_build_object('client',card,'id',gen_random_uuid(),'kind','plan','date',current_date,'v',0,'p',jsonb_build_object('breakfast','test meal','lunch','lunch','snack','snack','dinner','dinner','supper','supper'))));
   perform set_config('request.jwt.claim.sub',member::text,true);
   set local role authenticated;
   begin
@@ -64,17 +74,20 @@ begin
   if jsonb_array_length(public.pt_chat_read(null,null,null))<>2 then raise exception 'reply missing';end if;
   perform set_config('request.jwt.claim.sub',coach::text,true);
   snap:=public.pt_workspace_read();
-  if public.pt_workspace_write((snap->>'revision')::bigint,jsonb_set(j,'{clients}',(j->'clients')-(-1))) is null then raise exception 'remove';end if;
+  begin
+    perform public.pt_workspace_write((snap->>'revision')::bigint,jsonb_set(j,'{clients}',(j->'clients')-(-1)));
+    raise exception 'implicit removal';
+  exception when sqlstate 'PT409' then null;end;
+  perform public.pt_erase_client(card,(snap->>'revision')::bigint);
   perform set_config('request.jwt.claim.sub',member::text,true);
   begin
     perform public.pt_portal_read(); raise exception 'removed member access';
   exception when insufficient_privilege then null;end;
   reset role;
-  set local role anon;
-  begin
-    perform public.pt_client_read(old_link);raise exception 'inactive link still active';
-  exception when invalid_parameter_value then null;end;
-  reset role;
+  if exists(select from auth.users where id=member) or exists(select from pt_data.messages where client_id=card)
+    or exists(select from pt_data.client_accounts where client_id=card) or exists(select from pt_data.workout_logs where assignment=asn)
+    or exists(select from pt_data.journal where client_id=card) or exists(select from pt_data.permissions where client_id=card)
+    or (select count(*) from pt_data.admins)<>2 then raise exception 'failed clean delete';end if;
 end;
 $$;
 select 'coach-client checks passed' as ok;

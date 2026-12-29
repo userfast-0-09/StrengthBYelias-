@@ -2,12 +2,20 @@
 
 [Etusivu](https://userfast-0-09.github.io/StrengthBYelias-/) · [Avaa valmennussovellus](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/)
 
+**Testivaihe. Käytä vain esimerkkitietoja.** Julkaisualustan vaihto ei siirrä tilejä tai treenitietoja. Rekisterinpitäjän ja palveluntarjoajan yhteystiedot sekä käsittelyn ehdot on täydennettävä ennen asiakaskäyttöä.
+
+## Luo käyttäjä
+
+Etusivun painike ja kirjautumisen vieressä oleva **Luo käyttäjä** avaavat saman lomakkeen. Käyttäjänimi ja vähintään 12 merkin yksilöllinen salasana riittävät. Tallenna palautusavain. Jos salasana unohtuu, valitse **Unohditko salasanan? → Palauta käyttäjänimellä luotu tili**. Vahvistetulle sähköpostitilille voi pyytää linkin. Älä jaa linkkejä tai avaimia kenellekään.
+
+Henkilökohtaisen tilin luominen ei tilaa valmennusta. Kutsun voi liittää myöhemmin omasta päiväkirjasta. Erilliset treenit voi ladata tai poistaa. Yhteisten tietojen käyttäminen edellyttää omaa kutsua. Testitilille ei anneta valmentajan oikeuksia.
+
 ## Valmentajan ensimmäinen asiakas
 
-1. Kirjaudu valmentajan käyttäjänimellä tai omalla sähköpostiosoitteellasi ja salasanallasi. Vaihda salasana kohdasta **Oma tili**. Ylläpitäjät näkyvät kirjautumisen jälkeen kohdassa **Työtila**. Älä julkaise tunnuksia tai kutsulinkkejä lähdekoodissa.
-2. Valitse **Lisää asiakas**, täytä nimi tai nimimerkki ja tavoite. Käytä asiakaskortin **Kutsu asiakkaaksi** -toimintoa ja toimita kertakäyttöinen linkki henkilölle yksityisesti. Pelkkä ohjelmalinkki avaa ainoastaan treenit ja niiden merkinnät.
-3. Voit aloittaa suoraan asiakaskortista kohdasta **Käytä esimerkkipohjaa**. Tallenna muokattu ohjelma ja vahvista **Anna ohjelma**. Usealle asiakkaalle voit jakaa ohjelman kohdasta **Ohjelmat**. Käytä valmista pohjaa tai hae liike kirjoittamalla sen nimi. Tallenna ohjelma ja valitse **Jaa asiakkaille**. Voit valita useita asiakkaita. Uusi ohjelma korvaa aiemman aktiivisen version ja sen jakolinkin.
-4. Valitse asiakaskortista **Ravinto** ja **Aseta tavoitteet**. Syötä sovitut päivätavoitteet, ateriat aamupalasta iltapalaan sekä enintään viisi seurattavaa tapaa. Asiakas kirjaa itse ateriat, makrot, veden, askeleet ja tavat. **Raportit** sisältää alkukartoituksen, viikkoraportit ja palautteen. **Kehitys** näyttää mittausten sekä liikkeiden historian.
+1. Kirjaudu valmentajan käyttäjänimellä tai omalla sähköpostiosoitteellasi ja salasanallasi. Ota käyttöön tunnistussovellus ja vaihda aloitussalasana kirjautumisen yhteydessä. Ylläpitäjät näkyvät kirjautumisen jälkeen kohdassa **Työtila**. Älä julkaise tunnuksia tai kutsulinkkejä lähdekoodissa.
+2. Valitse **Lisää asiakas**, täytä nimi tai nimimerkki ja tavoite. Käytä asiakaskortin **Kutsu asiakkaaksi** -toimintoa ja toimita kertakäyttöinen linkki henkilölle yksityisesti. Kutsu on voimassa 48 tuntia. Pelkällä ohjelmalinkillä ei enää pääse treenitietoihin.
+3. Voit aloittaa suoraan asiakaskortista kohdasta **Käytä esimerkkipohjaa**. Tallenna muokattu ohjelma ja vahvista **Anna ohjelma**. Usealle asiakkaalle voit jakaa ohjelman kohdasta **Ohjelmat**. Käytä valmista pohjaa tai hae liike kirjoittamalla sen nimi. Tallenna ohjelma ja valitse **Jaa asiakkaille**. Voit valita useita asiakkaita. Uusi ohjelma korvaa aiemman aktiivisen version.
+4. Valitse asiakaskortista **Ravinto** ja **Aseta tavoitteet**. Asiakkaan täytyy ensin sallia ravintoseuranta. Syötä sovitut päivätavoitteet, ateriat aamupalasta iltapalaan sekä enintään viisi seurattavaa tapaa. Asiakas kirjaa itse ateriat, makrot, veden, askeleet ja tavat. **Raportit** sisältää alkukartoituksen, viikkoraportit ja palautteen. **Kehitys** näyttää mittausten sekä liikkeiden historian.
 5. Lisää tapaaminen kohtaan **Kalenteri**. Ajat ovat Suomen aikaa. Viikoittainen sarja luo erilliset tapahtumat. Vie tapahtuma tai valittu viikko .ics-tiedostona. Kalenterivienti on kertaluonteinen.
 6. **Vain PT** sisältää molempien ylläpitäjien nähtävissä olevat muistiinpanot ja maksut. **Maksut** näyttää maksettujen ja avointen summat sekä käyntipakettien saldot. Merkitse maksut ja käynnit käsin. Voit viedä maksut CSV-tiedostona.
 
@@ -16,16 +24,6 @@
 - Valitse **Päivitä** nähdäksesi työtilan viimeisimmät muutokset. Keskustelut päivittyvät automaattisesti ja näkyvät vain asiakkaalle sekä kutsun luoneelle PT:lle.
 - Yhteisen työtilan varmuuskopio sisältää asiakkaat, ohjelmat ja treenimerkinnät. Lataa päiväkirja erikseen. Päiväkirjan vienti on arkistokopio, eikä ohjelmien palautus palauta poistuneiden asiakkaiden päiväkirjoja. Säilytä ladatut asiakastiedot suojatussa paikassa.
 - Paikallisen tilan tiedot ovat erillään yhteisestä työtilasta. Käytä sitä kokeiluun. Siirto selaimesta yhteiseen työtilaan koskee vain asiakkaita, ohjelmia ja treenimerkintöjä.
-- Uudessa asennuksessa noudata [Supabase-ohjetta](SUPABASE.md) ja suorita sen jälkeen [valmennuspäiväkirjan tietokanta-asennus](supabase/coaching.sql). Aseta Auth-palvelun sallittuihin palautusosoitteisiin oman julkaisun osoite ja polku. Salasanan palautus edellyttää toimivaa sähköpostilähetystä.
-- Avaa paikallinen kokeilu osoitteessa `/valmennus/?tila=paikallinen` staattisella palvelimella. Testaa sovellus projektin juuresta komennolla `node tests/app.cjs`. Tiedosto `tests/access.sql` testaa lokin käyttöoikeuksia testiprojektissa, jossa on ylläpitäjä. Kahden ylläpitäjän testiympäristössä `tests/coaching-flow.sql` testaa asiakkaan kutsun, viestit, ohjelman ja käyttöoikeudet. Molemmat testit peruuttavat tietokantamuutokset lopuksi.
-
-## Salasanan palautus
-
-Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
-
-Älä jaa palautuslinkkiä tai kopioi sitä lomakkeeseen. Valmennus tarkistaa sähköpostin linkistä saadun istunnon Supabase Authissa ennen salasanan kysymistä. Jos linkki vie osoitteeseen `localhost`, tarkista ensin seuraavat asetukset ja pyydä sitten uusi viesti.
-
-Julkaisun osoite on `https://userfast-0-09.github.io/StrengthBYelias-/valmennus/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
 
 ## Valokuvat
 
@@ -34,18 +32,11 @@ Kuvat on tallennettu sovelluksen omiin tiedostoihin. Molemmat on kuvannut Eduard
 - [Kuntosali ja levytanko](https://unsplash.com/photos/a-gym-with-a-barbell-and-weight-plates-AzX5iNFYBMY)
 - [Levytangon lähikuva](https://unsplash.com/photos/a-close-up-of-a-barbell-on-a-gym-floor-gP9rAnGJBRo)
 
-## Julkaisu
+## Julkaisu ja testaus
 
-Etusivu ja sen esimerkkitreeni eivät lataa asiakastietoja. Vain etusivu kuuluu sivukarttaan. Käyttöoikeudet tarkistetaan Supabasessa. Valmentajat käyttävät yhteistä työtilaa. Asiakaskortin poistaminen katkaisee pääsyn valmennukseen. Erikseen tallennetut tilit, viestit ja viedyt varmuuskopiot pitää huomioida tietojen poistopyynnöissä.
-
-GitHub Pages julkaisee staattiset tiedostot suoraan main-haarasta. Etusivu on osoitteessa `https://userfast-0-09.github.io/StrengthBYelias-/`. Aiemmin juureen osoittaneet kutsut ja ohjelmalinkit ohjataan saman sivuston valmennuspolkuun. Pidä projektipolku ja kirjainkoko muuttumattomina.
-
-GitHub Pages ei käsittele salasanoja tai maksutietoja. Tunnistautumispyynnöt lähtevät selaimesta suoraan Supabaseen HTTPS-yhteydellä. Selain estää lomakkeiden suorat lähetykset ja rajoittaa sovelluksen verkkopyynnöt oman Supabase-projektin osoitteeseen. Salasanat tai palvelinavaimet eivät kuulu versiohallintaan. Supabasen palvelinfunktiot julkaistaan erikseen. Jos palvelusta tulee kaupallinen, tarkista [GitHub Pagesin käyttörajoitukset](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) ja valitse käyttöön sopiva julkaisupalvelu.
-
-Kun muokkaat valmennuksen sovellusskriptiä, päivitä sen sallittu tarkistussumma komennolla `node tests/pages.cjs --update`. Tarkista julkaisu ennen vientiä komennoilla `node tests/app.cjs` ja `node tests/pages.cjs`.
-
-Tarkista julkaisun jälkeen etusivu ja sivukartta komennolla `python3 tests/sitemap.py`. Testi vertaa julkaistuja tiedostoja paikalliseen versioon. Päivitä `sitemap.xml`-tiedoston `lastmod` etusivun merkittävien sisältömuutosten yhteydessä. Lähetä Google Search Consolen URL-etuliiteresurssissa vain `sitemap.xml`. Projektin alikansiossa oleva robots.txt ei hallitse koko GitHub-verkkotunnusta. Tarkista erikseen Googlen käsittely sivustokarttaraportista.
-
-Jos otat myöhemmin käyttöön oman verkkotunnuksen, tarkista DNS ja HTTPS ja vaihda osoite etusivun metatiedoissa, sivukartassa, robots-tiedostossa, osoitetestissä, Supabasen palautusosoitteissa ja kummankin Edge Functionin sallitussa alkuperässä. Testaa kirjautuminen ja kutsulinkit uudelleen ennen osoitteen jakamista. Vahvista omistajuus Google Search Consolessa ja lähetä uuden osoitteen sivukartta.
-
-Täydennä ennen asiakaskäyttöä rekisterinpitäjän tiedot, käsittely- ja säilytyskäytännöt sekä tietosuojaseloste. Testaa sähköpostin toimitus valmennustiimin ulkopuolisella testitilillä. Käytä ulkoisille vastaanottajille omaa SMTP-palvelua.
+- [Tietokanta ja tunnistautuminen](SUPABASE.md). Valmennus on osoitteessa `/valmennus/`. Tietosuoja ja valmennuksen ehdot ovat poluissa `/tietosuoja/` ja `/ehdot/`. Ainoastaan etusivu kuuluu sivukarttaan.
+- GitHubin `main` on lähdekoodi. Tuo tämä repositorio Netlifyyn. `netlify.toml` käyttää Node 22:ta ja julkaisee vain erikseen valitut sivut ja kuvat kansiosta `dist`. Asetus `URL` tuottaa etusivun, robots.txt:n ja molempien sivukarttojen osoitteet. Esikatselujulkaisut eivät lataa valmennussovellusta.
+- Vahvista Netlify-osoite, vaihda Supabasen alkuperä ja paluuosoitteet [ohjeen](SUPABASE.md) mukaan ja tarkista kirjautuminen sekä kutsut. Korvaa vanha Pages-julkaisu kevyellä siirtymäsivulla vasta, kun uusi julkaisu toimii. Älä välitä kirjautumistunnisteita toiseen alkuperään. Lähetä uudet kutsut yksityisesti, jos vanhat ehtivät vanhentua.
+- Testaa `node tests/pages.cjs && node tests/app.cjs && node scripts/build.cjs`. Muutettuasi sovelluksen sisäistä JavaScriptiä tarkista se ja hyväksy uusi CSP-tiiviste komennolla `node tests/pages.cjs --update`.
+- Kehitystestejä varten asenna erilliseen hakemistoon `@electric-sql/pglite@0.6.4` ja `playwright` sekä Chromium. Aseta `NODE_PATH` osoittamaan testiriippuvuuksiin ja tarvittaessa `CHROMIUM_PATH` selaimeen. Aja `node tests/database.cjs` ja `node tests/ui.cjs`. Ne käyttävät testidataa. Älä aja SQL-testejä tuotannossa.
+- Ennen asiakaskäyttöä vahvista tietosuojan ja ehtojen sisältö, erityisesti tiedot vastuutahosta, käsittelyperusteet, käyttöoikeudet, säilytys, palveluntarjoajien sopimukset, siirrot, varmuuskopiot, poistot ja asiakkaiden yhteyskanava. Tarkista tarjouksen ja sopimuksen menettely. Sivulla ei ole tilausta tai kassaa.

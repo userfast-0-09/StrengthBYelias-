@@ -1,6 +1,7 @@
+import {siteOrigin} from '../_shared/site.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
-const appOrigin = 'https://userfast-0-09.github.io';
+const appOrigin = siteOrigin();
 const headers = {
   'Access-Control-Allow-Origin': appOrigin,
   'Access-Control-Allow-Headers': 'apikey, content-type',

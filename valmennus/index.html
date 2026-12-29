@@ -7,7 +7,7 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kpSoIOTpPLTVoTBwBunq9zx6BfIaa+CYXtZun6rlT1I='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9L12e1mwJ4wC1nTXUIUCL4XKL38uVxp3yjOnc8/pi/E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
   <title>Valmennus | Strength by Elias</title>
   <style>
@@ -380,6 +380,17 @@
       .start{background-image:linear-gradient(90deg,#071716f2,#071715b5),url('../assets/barbell.jpg')}
     }
     @media(max-width:415px){.brand{font-size:.98rem}.brand-mark{width:20px}.preferences button{padding-inline:4px}.grid2:has(input[type=date]){grid-template-columns:minmax(0,1fr)}}
+    .account-switch{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--subtle);margin:0 0 22px}
+    .account-switch button{flex:1;min-height:46px;color:var(--muted);font:inherit;font-weight:690;border:0;border-radius:10px;background:transparent;cursor:pointer}
+    .account-switch button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+    .secure-step{max-width:510px;margin:auto}.secure-step form,.diary-title,.grant{margin:18px 0}
+    .secure-step code,.grant{overflow-wrap:anywhere}.factor{display:block;max-width:100%;height:auto;margin:auto}
+    .key{display:block;padding:18px;color:var(--text);background:var(--selected);margin:16px 0;user-select:all;line-height:1.55}
+    .grant{border-top:1px solid var(--line);padding-top:12px}.grant p{margin:6px 0}
+    .legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.legal-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--primary)}
+    .beta{font-size:.875rem;line-height:1.5;margin:12px 0;color:var(--muted)}
+    .auth-layout>*{min-width:0}.account-switch button:focus-visible{outline:3px solid var(--focus)}
+    @media(max-width:405px){.account-switch button{font-size:.88rem}.auth-layout .signin{padding:18px}}
   </style>
 </head>
 <body>
@@ -639,8 +650,8 @@
     clean.hash = '';
     history.replaceState(null, '', clean.href);
   }
-  const remoteShare = link.get('avain') || '';
-  const encoded = link.get('ohjelma');
+  const expiredShare=link.has('avain')||link.has('ohjelma');
+  if(expiredShare)history.replaceState(null,'',location.pathname);
   let session = null;
   let authorized = false;
   let portal = null;
@@ -653,11 +664,10 @@
   let badShare = false;
   try {
     if (sharedProgram.textContent.trim()) embedded = parsePacket(JSON.parse(sharedProgram.textContent));
-    else if (encoded) embedded = decodePacket(encoded);
   } catch {
     badShare = true;
   }
-  const clientMode = Boolean(sharedProgram.textContent.trim() || encoded || remoteShare) || search.get('tila') === 'asiakas';
+  const clientMode = Boolean(sharedProgram.textContent.trim()) || (!expiredShare && search.get('tila') === 'asiakas');
   const storageKey = clientMode ? clientKey : coachKey;
   const emptyState = () => clientMode ? { version: 1, packet: null, logs: [] } : { version: 1, clients: [], programs: [] };
   let storageProblem = false;
@@ -767,55 +777,6 @@
     player.src = url;
     control.parentElement.append(player);
     control.textContent = t('Sulje esimerkkivideo');
-  }
-
-  function encodePacket(packet) {
-    const bytes = new TextEncoder().encode(JSON.stringify(packet));
-    let binary = '';
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-
-  function decodePacket(value) {
-    requireValue(/^[A-Za-z0-9_-]{1,16000}$/.test(value));
-    const bytes = Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), character => character.charCodeAt(0));
-    return parsePacket(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
-  }
-
-  function linkFor(value, key = 'ohjelma') {
-    const url = new URL(location.href);
-    if (!['https:', 'http:'].includes(url.protocol)) return '';
-    url.search = '?tila=asiakas';
-    url.hash = `${key}=${value}`;
-    return url.href;
-  }
-
-  async function shareProgram(id) {
-    const client = state.clients.find(item => item.id === id);
-    const assignment = client && assignmentFor(client);
-    if (!assignment) return;
-    const packet = { type: 'strenghtbyelias-program', version: 1, assignment };
-    let url;
-    try {
-      if (cloud) {
-        const token = await rpc('pt_issue_link', { p_assignment: assignment.id }, true);
-        url = linkFor(token, 'avain');
-      } else {
-        const encoded = encodePacket(packet);
-        if (encoded.length > 16000) return say('Ohjelma on liian pitkä jaettavaksi linkkinä. Lataa ohjelmatiedosto.');
-        url = linkFor(encoded);
-      }
-    } catch {
-      return say('Asiakaslinkkiä ei voitu luoda.');
-    }
-    if (!url) return say('Asiakaslinkin voi luoda verkossa avatusta sovelluksesta.');
-    modal.innerHTML = `<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${t('Asiakaslinkki')}</h2>
-      <div class="form-grid">
-        <p>${t('Lähetä linkki asiakkaalle. Jokainen linkin saanut voi avata ohjelman.')}</p>
-        <label>${t('Asiakaslinkki')}<input id="share-url" type="url" readOnly value="${esc(url)}"></label>
-        <div class="actions">${button('copy-link', 'Kopioi linkki')} <a class="button secondary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t('Avaa treeninäkymä')}</a>${button('close-modal', 'Sulje', 'secondary')}</div>
-      </div></dialog>`;
-    modal.querySelector('dialog').showModal();
   }
 
   async function copyLink() {
@@ -971,6 +932,7 @@
 
   function warning() {
     if (cloud && (authorized||portal) && !journalReady) return `<p class="notice">${tr('Valmennuspäiväkirjaa ei saatu ladattua.','Could not load journal.')} ${act('sync',t('Päivitä'))}</p>`;
+    if(!storageProblem&&cloud)return beta();
     return storageProblem
       ? `<p class="notice" role="alert">${t('Selaimen tallennusta ei voitu avata. Kokeile tiedoston avaamista toisessa selaimessa tai tuo varmuuskopio toiselle laitteelle.')}</p>`
       : '';
@@ -1063,18 +1025,309 @@
       <button type="button" aria-pressed="false" data-action="reveal">${tr('Näytä','Show')}</button></span></label>`;
   }
 
+  let registering=search.get('luo')==='1'&&!forgot&&!recovering&&!setupToken;
+  let privateMode=false, myTraining=[], permissions={}, signupResult=null;
+  let accountRecovery=false, pendingInvite='', recoveryFactor='';
+  const privateUser=()=>session?.user?.email?.endsWith('@members.strenghtbyelias.invalid');
+  const publicName=()=>privateUser()?session.user.email.split('@')[0]:session?.user?.email;
+  const beta=()=>`<p class="aside-note beta">${tr('Testikäyttö. Käytä nimimerkkiä ja esimerkkitietoja. Älä tallenna oikeita asiakas- tai terveystietoja.','Test use. Use an alias and sample data only. Do not enter real client or health information.')}</p>`;
+  function accountSwitch(){
+    if(forgot||pendingInvite)return '';
+    return `<nav class="account-switch" aria-label="${tr('Käyttäjätili','Account')}">
+      <button type="button" data-action="login" aria-pressed="${!registering}">${tr('Kirjaudu','Sign in')}</button>
+      <button type="button" data-action="register" aria-pressed="${registering}">${tr('Luo käyttäjä','Create account')}</button></nav>`;
+  }
+  function selectAccountScreen(action){
+    if(syncing||saving)return;
+    registering=action==='register';accountRecovery=action==='key-recovery';forgot=action==='forgot'||accountRecovery;
+    signupResult=null;
+    history.replaceState(null,'',location.pathname+(registering?'?luo=1':forgot?'?palautus=1':''));
+    render(true);
+  }
+  function registerView(){
+    const title=accountRecovery?tr('Palauta käyttäjätili','Recover account'):tr('Luo käyttäjä','Create account');
+    if(signupResult)return `<section class="signin panel secure-step">
+       <h1>${tr('Tallenna palautusavain','Save your recovery key')}</h1>
+       <p>${tr('Avaimella voi vaihtaa salasanasi. Tallenna se salasananhallintaan. Näytämme avaimen vain nyt. Älä lähetä sitä kenellekään.','This key can reset your password. Save it now in a password manager. It is shown only once. Never share it.')}</p>
+       <code class="key">${esc(signupResult.key)}</code><div class="actions">
+       ${button('copy-key',tr('Kopioi avain','Copy key'),'secondary')}
+       ${button('continue-account',session?tr('Jatka päiväkirjaan','Open diary'):tr('Kirjaudu','Sign in'))}</div></section>`;
+    return `<div class="auth-layout"><div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div></div>
+      <section class="signin panel">${accountSwitch()}<h1>${title}</h1>
+      <p class="muted">${accountRecovery?tr('Käytä rekisteröityessäsi saamaasi kertakäyttöistä avainta.','Use the one-time key from sign-up.'):tr('Aloita oma treenipäiväkirja ilmaiseksi. Voit liittää valmennuskutsun myöhemmin.','Start your free private workout diary. Connect a coaching invitation later.')}</p>
+      <form class="form-grid" method="post" data-form="register">
+        ${accountRecovery?`<label>${tr('Palautusavain','Recovery key')}<input type="password" name="previous" required autocomplete="off"></label>`:
+        `<label>${tr('Käyttäjänimi','Username')}<input name="username" required minlength="4" maxlength="31" autocomplete="username" spellcheck="false" autocapitalize="none" placeholder="treenaaja27"></label>
+          <small>${tr('4–31 merkkiä. Aloita kirjaimella. Sallitut merkit ovat a–z, 0–9, _ ja -.','4–31 characters. Start with a letter. Use a–z, 0–9, _ or -.')}</small>`}
+        ${passwordField(tr('Salasana (vähintään 12 merkkiä)','Password (12 characters minimum)'),'password')}
+        ${passwordField(t('Vahvista salasana'),'repeat')}
+        ${accountRecovery?'':beta()+legalLinks()}
+        <p role="status" class="danger-text"></p>
+        <button type="submit" class="button">${accountRecovery?t('Vaihda salasana'):title}</button>
+        ${textButton('login',tr('Takaisin kirjautumiseen','Back to sign in'))}
+      </form></section></div>`;
+  }
+  async function createAccount(form){
+    if(saving||syncing)return;
+    const values=new FormData(form), password=values.get('password');
+    const username=String(values.get('username')||'').trim().toLowerCase();
+    const previous=accountRecovery?String(values.get('previous')).trim().toLowerCase():undefined;
+    const msg=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]');
+    if(!accountRecovery&&!/^[a-z][a-z0-9_-]{3,30}$/.test(username)){
+      msg.textContent=tr('Tarkista käyttäjänimen merkit ja pituus.','Check the username and its length.');return;
+    }
+    if(accountRecovery&&!/^[a-f0-9]{48}$/.test(previous)){
+      msg.textContent=tr('Tarkista palautusavain.','Check the recovery key.');return;
+    }
+    if(password!==values.get('repeat')){msg.textContent=t('Salasanat eivät täsmää.');return;}
+    if(password.length<12||new TextEncoder().encode(password).length>72){
+      msg.textContent=t('Käytä vähintään 12 merkkiä. Liian pitkä salasana pitää lyhentää.');return;
+    }
+    const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+    saving=true;submit.disabled=true;
+    try{
+      await cloudRequest('/functions/v1/pt-register',{username,password,previous,recovery:key});
+      if(!accountRecovery){
+        try{
+          const auth=await cloudRequest('/functions/v1/pt-coach-login',{handle:username,password});
+          if(auth?.user?.id&&auth.access_token&&auth.refresh_token)saveSession(auth);
+        }catch{/* Account exists. The recovery key must still be shown. */}
+      }
+      signupResult={key};form.reset();render(true);
+    }catch(error){
+      msg.textContent=error.status===429?tr('Liikaa yrityksiä. Kokeile myöhemmin.','Too many attempts. Try later.'):
+        error.status===409?tr('Käyttäjänimi on varattu. Valitse toinen.','Username unavailable. Choose another.'):
+        accountRecovery?tr('Palautus epäonnistui. Tarkista avain ja salasana.','Check your recovery key and password.'):
+        tr('Tilin luominen ei onnistunut. Tarkista yhteys ja kokeile uudelleen.','Could not create an account. Check your connection and retry.');
+    }finally{saving=false;submit.disabled=false;}
+  }
+  async function continueAccount(){
+    if(syncing||saving)return;
+    registering=forgot=accountRecovery=false;signupResult=null;
+    history.replaceState(null,'',location.pathname);
+    if(session)await syncFromCloud();else render(true);
+  }
+  async function diaryRequest(entry=null){
+    const actor=session.user.id;
+    const result=await rpc('pt_diary',{entry},true);
+    if(actor!==session?.user?.id)throw Error('signed_out');
+    myTraining=result;
+  }
+  async function updateDiary(form,remove){
+    if(!session||saving||syncing)return;
+    const data=form?new FormData(form):null;
+    const entry=remove?{id:remove,delete:'yes'}:{id:uid(),day:data.get('day'),exercise:data.get('exercise').trim(),result:data.get('result').trim()};
+    if(remove&&!confirm(tr('Poistetaanko tämä treeni?','Delete this workout?')))return;
+    saving=true;
+    try{await diaryRequest(entry);render();say(remove?tr('Merkintä poistettu.','Entry deleted.'):t('Treeni kirjattu.'));}
+    catch{say(tr('Muutos epäonnistui. Tarkista yhteys ja merkintä.','Could not save. Check the connection and entry.'));}
+    finally{saving=false;}
+  }
+  function diaryView(){
+    const rows=myTraining.map(x=>`<article class="entry"><div class="entry-head"><b>${esc(x.exercise)}</b>
+      <time>${formatDate(x.day)}</time></div><p>${esc(x.result)}</p>${act('delete-own',tr('Poista','Delete'),esc(x.id))}</article>`).join('');
+    return `${heading(tr('Oma päiväkirja','Private diary'),tr('Vain sinä näet nämä treenit.','Only you can see these workouts.'),
+      privateMode?act('link-invite',tr('Liitä valmennuskutsu','Link invitation')):'')}
+      ${beta()}<section class="panel"><form data-form="diary" method="post" class="form-grid">
+        ${field('day',t('Päivä'),today(),'type="date" required min="1900-01-01" max="'+today()+'"')}
+        ${field('exercise',tr('Liike tai treeni','Exercise or workout'),'','required maxlength="90" placeholder="'+tr('Penkkipunnerrus','Bench press')+'"')}
+        ${field('result',tr('Sarjat, toistot ja paino','Sets, reps and weight'),'','required maxlength="100" placeholder="3 × 8 · 40 kg"')}
+        <button type="submit" class="button">${t('Kirjaa treeni')}</button>
+      </form></section><h2 class="diary-title">${tr('Treenihistoria','Workout history')}</h2>
+      ${rows||empty(tr('Ensimmäinen treenisi näkyy tässä.','Your first workout will appear here.'))}
+      ${myTraining.length?act('my-export',tr('Lataa omat treenit','Download my workouts')):''}${legalLinks()}`;
+  }
+  function inviteDialog(){
+    if(!privateMode)return;
+    dialogForm(tr('Liitä valmennuskutsu','Link invitation'),'join',
+      `<p>${tr('Käytä vain omalta valmentajaltasi saatua kutsua. Yksityinen päiväkirjasi säilyy erillään.','Only use your own coaching invitation. Your private diary stays separate.')}</p>
+      ${pendingInvite?'':field('invite',tr('Henkilökohtainen kutsulinkki','Personal invitation link'),'','autocomplete="off" required')}`,
+      'method="post"',tr('Yhdistä','Connect'));
+  }
+  async function joinInvitation(form){
+    if(!privateMode||saving)return;
+    const feedback=form.querySelector('[role=status]');
+    saving=true;
+    try{
+      let token=pendingInvite;
+      if(!token){
+        const url=new URL(new FormData(form).get('invite').trim());
+        if(url.origin!==location.origin)throw Error('origin');
+        token=new URLSearchParams(url.hash.slice(1)).get('asiakaskutsu');
+      }
+      if(!/^[a-f0-9]{64}$/.test(token))throw Error('invitation');
+      await rpc('pt_join_coaching',{p_token:token},true);
+      pendingInvite='';modal.replaceChildren();privateMode=false;await checkSession();render(true);
+    }catch{feedback.textContent=tr('Tarkista henkilökohtainen kutsu. Se on voimassa 48 tuntia.','Check your personal invitation. It is valid for 48 hours.');}
+    finally{saving=false;}
+  }
+  function closeAccountDialog(){
+    if(!privateMode)return;
+    dialogForm(tr('Poista oma tili','Delete my account'),'close-account',
+      `<p>${tr('Tili ja oma treenihistoria poistetaan pysyvästi. Vahvista salasanalla.','Your account and private training history will be permanently deleted. Confirm with your password.')}</p>`+
+      passwordField(tr('Nykyinen salasana','Current password'),'current',true),'method="post"',tr('Poista pysyvästi','Permanently delete'));
+  }
+  async function deleteOwnAccount(form){
+    if(!privateMode||saving)return;
+    saving=true;
+    try{
+      const proof=await cloudRequest('/auth/v1/token?grant_type=password',{email:session.user.email,password:new FormData(form).get('current')});
+      if(!proof?.access_token||proof.user?.id!==session.user.id)throw Error('proof');
+      await cloudRequest('/rest/v1/rpc/pt_close_personal',{},proof.access_token);
+      clearCloudSession();render(true);say(tr('Tilisi on poistettu.','Account deleted.'));
+    }catch{form.querySelector('[role=status]').textContent=tr('Tarkista salasana ja kokeile uudelleen.','Check the password and try again.');}
+    finally{saving=false;}
+  }
+
+
+  // No coach data is returned until the database verifies the session and AAL2.
+  // Never send a TOTP secret to a QR service or put it in browser storage.
+  let gate=null;
+  async function checkSession(){
+    const stage=await rpc('pt_session_state',{},true);
+    if(stage==='personal'){
+      gate=null;privateMode=true;await diaryRequest();return;
+    }
+    if(stage==='coach'||stage==='client'){
+      privateMode=false;
+      gate=null;
+      await readSignedInState(stage);
+      if(stage==='client')await diaryRequest();
+      return;
+    }
+    if(!['enroll','verify','renew'].includes(stage))throw Error('invalid_session');
+    gate={stage};
+  }
+  function securityStep(){
+    const enroll=gate.stage==='enroll';
+    const renew=gate.stage==='renew';
+    const title=renew?tr('Vaihda aloitussalasana','Replace your initial password'):
+      enroll?tr('Suojaa valmentajatili','Protect your coach account'):tr('Vahvista kirjautuminen','Verify sign-in');
+    let body;
+    if(renew){
+      body=`<p>${tr('Valitse uusi, yksilöllinen salasana. Kirjaudu sen jälkeen uudelleen.','Choose a new, unique password, then sign in again.')}</p>
+        ${passwordField(tr('Nykyinen salasana','Current password'),'current',true)}
+        ${passwordField(tr('Uusi salasana (vähintään 12 merkkiä)','New password (at least 12 characters)'),'password')}
+        ${passwordField(t('Vahvista salasana'),'repeat')}`;
+    }else{
+      body=enroll&&!gate.id?`<p>${tr('Tarvitset puhelimeesi tunnistussovelluksen, kuten Google Authenticatorin. Liitä vain oma laitteesi.','Use an authenticator app such as Google Authenticator on your own device.')}</p>`:
+        `${enroll?`<p>${tr('Skannaa koodi tunnistussovelluksella tai lisää avain käsin. Pidä avain salassa.','Scan in your authenticator app or enter the key manually. Keep it private.')}</p>
+          ${gate.image?`<img class="factor" alt="QR" src="${esc(gate.image)}" width="216" height="216">`:''}
+          <details><summary>${tr('Näytä asetusavain','Show setup key')}</summary><code>${esc(gate.secret)}</code></details>`:''}
+          <label>${tr('Tunnistussovelluksen 6 numeroa','6 digits from your authenticator')}
+          <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>`;
+    }
+    return `<section class="signin panel secure-step"><h1>${title}</h1>
+      <form class="form-grid" method="post" data-form="${renew?'change-password':'mfa'}">${body}
+        <p role="status" class="danger-text"></p>
+        <button class="button" type="submit">${renew?t('Vaihda salasana'):enroll&&!gate.id?tr('Liitä oma puhelin','Connect my phone'):tr('Vahvista','Verify')}</button>
+        ${textButton('sign-out',t('Kirjaudu ulos'))}
+      </form></section>`;
+  }
+  async function verifiedCode(token,id,code){
+    const path='/auth/v1/factors/'+encodeURIComponent(id);
+    const challenge=await cloudRequest(path+'/challenge',{},token);
+    if(!challenge?.id)throw Error('challenge');
+    const result=await cloudRequest(path+'/verify',{challenge_id:challenge.id,code},token);
+    if(!result?.access_token||!result.refresh_token)throw Error('verification');
+    return result;
+  }
+  async function mfa(form){
+    if(!gate||!session||syncing||saving)return;
+    const target=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]');
+    const code=new FormData(form).get('code');
+    const step=gate;
+    syncing=true;submit.disabled=true;
+    try{
+      const access=await getAccessToken();
+      if(step.stage==='enroll'&&!step.id){
+        const account=await cloudRequest('/auth/v1/user',undefined,access,'GET');
+        for(const factor of account.factors||[]){
+          if(factor.status==='unverified'&&factor.factor_type==='totp'&&factor.friendly_name==='Strength by Elias')
+            await cloudRequest('/auth/v1/factors/'+encodeURIComponent(factor.id),undefined,access,'DELETE');
+        }
+        const data=await cloudRequest('/auth/v1/factors',{factor_type:'totp',friendly_name:'Strength by Elias',issuer:'Strength by Elias'},access);
+        if(!data.id||!data.totp?.secret)throw Error('enrollment');
+        const svg=data.totp.qr_code||'';
+        gate={stage:'enroll',id:data.id,secret:data.totp.secret,
+          image:svg.includes('<svg')?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):''};
+      }else{
+        if(!/^[0-9]{6}$/.test(code))throw Error('code');
+        const id=step.id||(await cloudRequest('/auth/v1/user',undefined,access,'GET')).factors?.find(f=>f.status==='verified'&&f.factor_type==='totp')?.id;
+        if(!id)throw Error('factor');
+        const auth=await verifiedCode(access,id,code);
+        if(auth.user?.id!==session.user.id)throw Error('account');
+        saveSession(auth);
+        gate=null;
+        await checkSession();
+      }
+      render(true);
+    }catch(error){
+      if(!gate||error.status===401){
+        clearCloudSession();render();say(tr('Kirjaudu uudelleen.','Please sign in again.'));
+      }else{
+        target.textContent=error.status===429?tr('Liikaa yrityksiä. Odota hetki.','Too many attempts. Try later.'):
+          step.stage==='enroll'&&!step.id?tr('Liittäminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.','Could not pair. Check your connection and retry.'):
+          tr('Tarkista koodi ja puhelimen kellonaika. Kokeile uutta koodia.','Check your phone clock and use the latest code.');
+      }
+    }finally{syncing=false;submit.disabled=false;}
+  }
+  const permissionsInfo=()=>({
+    measure:tr('Paino ja kehonmitat kehityksen seuraamiseen','Weight and body measurements for progress tracking'),
+    check:tr('Uni, vireys, stressi ja palautuminen harjoituskuorman säätämiseen','Sleep, energy, stress and recovery for training load management'),
+    nutrition:tr('Ateriat, ravintotavoitteet, vesi ja arjen tavat ravinto-ohjaukseen','Meals, dietary targets, hydration and habits for nutrition coaching')
+  });
+  const purposeOf=kind=>['meal','plan','day'].includes(kind)?'nutrition':['check','measure'].includes(kind)?kind:null;
+  function canTrack(id,kind){
+    const purpose=purposeOf(kind);
+    return !cloud || !purpose || permissions[id]?.includes(purpose);
+  }
+  function showPermissions(){
+    if(!portal||!journalReady)return;
+    const opts=Object.entries(permissionsInfo()).map(([key,title])=>{
+      const enabled=permissions[portal.id]?.includes(key);
+      return `<section class="grant"><strong>${esc(title)}</strong>
+        <p>${enabled?tr('Suostumus annettu','Consent granted'):tr('Ei käytössä','Disabled')}</p>
+        <button class="button secondary" type="button" data-action="consent" data-id="${key}">${enabled?tr('Peru ja poista tiedot','Withdraw and delete records'):tr('Annan nimenomaisen suostumukseni','I explicitly consent')}</button></section>`;
+    }).join('');
+    modal.innerHTML=`<dialog aria-labelledby="modal-heading"><h2 id="modal-heading">${tr('Vapaaehtoinen seuranta','Optional tracking')}</h2>
+      <p>${tr('Valitse erikseen, mitä myös terveydentilaasi kuvaavia tietoja molemmat valmentajat saavat käsitellä. Voit treenata ilman näitä valintoja ja perua ne milloin tahansa.','Choose which information, including health data, both coaches may process. Training is available without these choices. You can withdraw at any time.')}</p>
+      ${legalLinks()}${opts}<p role="status"></p>${button('close-modal','Sulje','secondary')}</dialog>`;
+    modal.querySelector('dialog').showModal();
+  }
+  async function setPermission(key){
+    if(!portal||!journalReady||saving||syncing||!Object.hasOwn(permissionsInfo(),key))return;
+    const enabled=!permissions[portal.id]?.includes(key);
+    if(!enabled&&!confirm(tr('Tämän ryhmän aiemmat kirjaukset poistetaan pysyvästi. Jatketaanko?','Permanently erase the previous records in this category?')))return;
+    saving=true;
+    try{
+      await rpc('pt_set_permission',{p_purpose:key,p_enabled:enabled},true);
+      modal.replaceChildren();await updateJournal();render();
+      if(journalReady)showPermissions();
+    }catch{const msg=modal.querySelector('[role=status]');if(msg)msg.textContent=tr('Muutos epäonnistui. Päivitä tiedot.','Change failed. Refresh your data.');}
+    finally{saving=false;}
+  }
+  function legalLinks(){
+    return `<nav class="legal-links"><a href="../tietosuoja/" target="_blank" rel="noopener noreferrer">${tr('Tietosuoja','Privacy')}</a>
+      <a href="../ehdot/" target="_blank" rel="noopener noreferrer">${tr('Valmennusehdot','Coaching terms')}</a></nav>`;
+  }
+
   function signInView() {
+    if(gate)return securityStep();
+    if(registering||accountRecovery||signupResult)return registerView();
     if (syncing) return '<p>' + t('Yhdistetään…') + '</p>';
     const title = forgot ? tr('Palauta salasana','Reset password') : t('Kirjaudu sisään');
     const art=`<div class="auth-graphic" aria-hidden="true"><div class="wordmark">Strength<br><em>by Elias</em></div></div>`;
     return `<div class="auth-layout">${art}<section class="signin panel">
-      <h1>${title}</h1>
-      <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin.','Request a one-time link by email.'):tr('Valmentajana voit käyttää käyttäjänimeäsi. Asiakkaana kirjaudu kutsun sähköpostiosoitteella.','Coaches can use their username. Clients sign in with their invitation email.')}</p>
+      ${accountSwitch()}<h1>${title}</h1>
+      ${expiredShare?`<p class="notice">${tr('Ohjelmalinkit on suljettu. Kirjaudu omalle tilillesi.','Shared links are closed. Sign in to your account.')}</p>`:''}
+      <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin.','Request a one-time link by email.'):tr('Käytä omaa käyttäjänimeäsi tai kutsuun liitettyä sähköpostia.','Use your username or the email from your invitation.')}</p>
       <form method="post" class="form-grid ${forgot?'send-reset':''}" data-form="${forgot?'recover':'sign-in'}">
         <label>${forgot?t('Sähköposti'):tr('Käyttäjänimi tai sähköposti','Username or email')}<input type="${forgot?'email':'text'}" name="email" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="254" autocomplete="username" required></label>
         ${forgot ? '' : passwordField(tr('Strength by Elias -salasana','Strength by Elias password'),'password',true)}
         <button class="button" type="submit">${forgot ? tr('Lähetä palautuslinkki','Send reset link') : title}</button>
         <p role="status" id="auth-feedback" hidden></p>
+        ${forgot?textButton('key-recovery',tr('Palauta käyttäjänimellä luotu tili','Recover a username account')):''}
         ${textButton('forgot',forgot ? tr('Takaisin kirjautumiseen','Back to sign in') : tr('Unohditko salasanan?','Forgot your password?'))}
       </form>
       <p class="aside-note">${forgot
@@ -1082,7 +1335,7 @@
         : tr('Käytä vain tätä valmennusta varten luotua salasanaa. Kirjautumisen hoitaa Supabase.','Use a unique password for this coaching service. Supabase handles sign-in.')}</p>
       <div id="service" class="aside-note" role="status">${tr('Tarkistetaan yhteyttä…','Checking connection…')}</div>
     </section></div>
-    <p class="aside-note local-link"><a href="../">${tr('Takaisin etusivulle','Back to home')}</a></p>
+    ${legalLinks()}<p class="aside-note local-link"><a href="../">${tr('Takaisin etusivulle','Back to home')}</a></p>
     ${forgot?'':'<p class="aside-note local-link"><a href="?tila=paikallinen">'+tr('Kokeile valmentajan näkymää vain tässä selaimessa','Try the coach view in this browser only')+'</a></p>'}`;
   }
 
@@ -1109,7 +1362,10 @@
     try {
       const account = await cloudRequest('/auth/v1/user', undefined, recoveryAccess, 'GET', globalThis.AbortSignal?.timeout?.(25000));
       if (!account?.id || !account.email) recoveryAccess = null;
-      else recoveryEmail = account.email;
+      else {
+        recoveryEmail=account.email;
+        recoveryFactor=account.factors?.find(f=>f.status==='verified'&&f.factor_type==='totp')?.id||'';
+      }
     } catch (error) {
       if ([400,401,403,404,422].includes(error.status)) recoveryAccess = null;
       else recoveryUnavailable = true;
@@ -1157,6 +1413,8 @@
     return `${heading(t(title),recoveryEmail)}
       <form class="panel form-grid" method="post" data-form="${recovering ? 'reset-password' : 'setup-admin'}">
         <p class="muted">${tr('Valitse Strength by Elias -tilillesi oma, vähintään 12 merkin salasana.','Choose a unique password of at least 12 characters for your Strength by Elias account.')}</p>
+        ${!recovering&&clientSetup?textButton('existing-user',tr('Minulla on jo käyttäjänimi','I already have a username')):''}
+        ${recoveryFactor?field('code',tr('Tunnistussovelluksen koodi','Authenticator code'),'','required inputmode="numeric" pattern="[0-9]{6}"'):''}
         ${passwordField(t('Valitse salasana'),'password')}
         ${passwordField(t('Vahvista salasana'),'repeat')}
         <div class="actions"><button class="button" type="submit">${t(title)}</button></div>
@@ -1204,8 +1462,12 @@
     const submit = form.querySelector('button[type="submit"]');
     saving = true;
     submit.disabled = true;
-    const access = recoveryAccess;
+    let access = recoveryAccess;
     try {
+      if(recoveryFactor){
+        const verified=await verifiedCode(access,recoveryFactor,data.get('code'));
+        recoveryAccess=access=verified.access_token;recoveryFactor='';
+      }
       await cloudRequest('/auth/v1/user', { password }, access, 'PUT');
       recoveryAccess = null;
       recovering = false;
@@ -1245,7 +1507,7 @@
         await cloudRequest('/functions/v1/pt-coach-login',{handle:identifier.toLowerCase(),password});
       if(!auth?.access_token||!auth.refresh_token||!auth.user?.id)throw Error('session');
       saveSession(auth);
-      await readSignedInState();
+      await checkSession();
     } catch (error) {
       const accepted=!!session;
       clearCloudSession();
@@ -1256,15 +1518,21 @@
       feedback.hidden=false;
     } finally {
       syncing = false;
-      if (authorized || portal) render(true);
+      if (authorized || portal || privateMode || gate){
+        render(true);
+        if(privateMode&&pendingInvite)inviteDialog();
+      }
       else {submit.disabled = false;submit.textContent=before;}
     }
   }
 
   function accountView(){
-    if(!session||(!portal&&!authorized))return;
+    if(!session||(!portal&&!authorized&&!privateMode))return;
     dialogForm(tr('Oma tili','My account'),'change-password',
-      `<p class="muted">${esc(session.user.email)}</p><h3>${t('Vaihda salasana')}</h3>`+
+      `<p class="muted">${esc(publicName())}</p>${legalLinks()}
+      ${privateMode?button('close-personal',tr('Poista oma tili','Delete my account'),'danger compact'):''}
+      ${portal?button('permissions',tr('Seurannan suostumukset','Tracking permissions'),'secondary compact'):''}
+      <h3>${t('Vaihda salasana')}</h3>`+
       passwordField(tr('Nykyinen salasana','Current password'),'current',true)+
       passwordField(tr('Uusi salasana (vähintään 12 merkkiä)','New password (at least 12 characters)'),'password')+
       passwordField(t('Vahvista salasana'),'repeat'), 'method="post"',t('Vaihda salasana'));
@@ -1283,7 +1551,8 @@
     try{
       proof=await cloudRequest('/auth/v1/token?grant_type=password',{email:session.user.email,password:current});
       if(!proof?.access_token || proof.user?.id!==session.user.id) throw Error('wrong_user');
-      await cloudRequest('/auth/v1/user',{password,current_password:current},proof.access_token,'PUT');
+      await cloudRequest('/auth/v1/user',{password,current_password:current},await getAccessToken(),'PUT');
+      await cloudRequest('/auth/v1/logout?scope=global',{},session.access_token).catch(()=>{});
       form.reset();clearCloudSession();render(true);
       say('Salasana vaihdettu. Kirjaudu uudella salasanalla.');
     }catch{
@@ -1303,6 +1572,7 @@
   }
 
   function clearCloudSession() {
+    gate=null;permissions={};privateMode=false;myTraining=[];signupResult=null;pendingInvite='';
     authorized = false;
     section='training'; journal=[]; team=[]; links={}; journalReady=false; selectedClient='';
     clearInterval(timerHandle); timerEnd=0;
@@ -1335,14 +1605,14 @@
     await updateJournal();
   }
 
-  async function readSignedInState() {
-    if (!portal) {
+  async function readSignedInState(stage) {
+    if (stage==='coach'||(!stage&&!portal)) {
       try {
         await readCloudState();
         authorized = true;
         return;
       } catch (error) {
-        if (error.status !== 403) throw error;
+        if (stage==='coach'||error.status !== 403) throw error;
       }
     }
     const snapshot = await rpc('pt_portal_read', {}, true);
@@ -1381,22 +1651,14 @@
     } finally { saving = false; }
   }
 
-  async function readRemoteProgram() {
-    if (!/^[a-f0-9]{48}$/.test(remoteShare)) throw new Error('invalid_link');
-    const snapshot = await rpc('pt_client_read', { p_token: remoteShare });
-    embedded = parsePacket(snapshot.packet);
-    state.logs = arrayOf(snapshot.logs, 5000, parseLog);
-  }
-
   async function recordRemote(entry, workout, data) {
     if (saving) return false;
     saving = true;
     try {
-      const identity = portal ? { p_assignment: entry.assignmentId } : { p_token: remoteShare };
-      const saved = await rpc(portal ? 'pt_portal_log' : 'pt_client_log', {
-        ...identity, p_id: entry.id, p_workout: workout.id, p_date: entry.date,
+      const saved = await rpc('pt_portal_log', {
+        p_assignment: entry.assignmentId, p_id: entry.id, p_workout: workout.id, p_date: entry.date,
         p_note: entry.note, p_actual: workout.exercises.map(exercise => data.get(exercise.id).trim()),
-      }, Boolean(portal));
+      }, true);
       const log = parseLog(saved);
       state.logs = [...state.logs.filter(item => item.id !== log.id), log];
       return true;
@@ -1408,16 +1670,12 @@
   }
 
   async function syncFromCloud() {
-    if (!cloud || syncing || saving || (!remoteShare && !session)) return;
+    if (!cloud || syncing || saving || !session) return;
     syncing = true;
     try {
-      if (remoteShare) await readRemoteProgram();
-      else await readSignedInState();
+      await checkSession();
     } catch (error) {
-      if (remoteShare) {
-        embedded = null;
-        state.logs = [];
-      } else if ([401, 403, 404].includes(error.status)||(!authorized&&!portal)) clearCloudSession();
+      if ([401,403,404].includes(error.status)||(!authorized&&!portal&&!privateMode))clearCloudSession();
       say('Tietoja ei voitu ladata. Tarkista verkkoyhteys.');
     } finally {
       syncing = false;
@@ -1428,13 +1686,13 @@
   function startApp() {
     if (cloud && !clientMode) {
       state = emptyState();
-      try { session = setupToken || recovering || forgot ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
+      try { session = setupToken || recovering || forgot || registering ? null : JSON.parse(sessionStorage.getItem(sessionKey()) || 'null'); } catch { session = null; }
     }
     if (recovering && recoveryAccess && !clientMode) {
       void checkRecovery();
       return;
     }
-    syncing = Boolean(cloud && (remoteShare || session));
+    syncing = Boolean(cloud && session);
     render();
     if (syncing) {
       syncing = false;
@@ -1446,7 +1704,7 @@
     return `<div class="preferences" aria-label="${t('Kieli ja teema')}">
       <button type="button" data-action="language" aria-label="${language === 'fi' ? 'Switch to English' : 'Vaihda suomeksi'}">${language === 'fi' ? 'EN' : 'FI'}</button>
       <button type="button" data-action="theme">${t(theme === 'dark' ? 'Vaalea tila' : 'Tumma tila')}</button>
-      ${cloud && session && !clientMode && (authorized||portal) ? `<button type="button" data-action="account">${tr('Oma tili','My account')}</button><button type="button" data-action="sign-out">${t('Kirjaudu ulos')}</button>` : ''}
+      ${cloud && session && !clientMode && (authorized||portal||privateMode) ? `<button type="button" data-action="account">${tr('Oma tili','My account')}</button><button type="button" data-action="sign-out">${t('Kirjaudu ulos')}</button>` : ''}
     </div>`;
   }
 
@@ -1456,7 +1714,9 @@
     document.documentElement.dataset.theme = theme;
     document.title = `${t(clientMode || portal ? 'Treeninäkymä' : 'Valmennus')} | Strength by Elias`;
     const clientHeader = `<header class="client-bar"><div class="bar-inner">${brand}${preferences()}</div></header>`;
-    if (clientMode || portal) {
+    if(privateMode&&!signupResult){
+      app.innerHTML=`<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${diaryView()}</main></div>`;
+    } else if (clientMode || portal) {
       app.innerHTML = `<div class="client-shell">${clientHeader}<main id="page" class="client-main" tabindex="-1">${warning()}${portal ? portalHome() : clientView()}</main></div>`;
     } else if (cloud && (!authorized || setupToken || recovering)) {
       app.innerHTML = `<div class="shell">${clientHeader}<main id="page" class="main auth-main" tabindex="-1">${setupToken || recovering ? setupView() : signInView()}</main></div>`;
@@ -1545,7 +1805,7 @@
             <h3>${esc(assignment.program.title)}</h3>
             <p class="muted">${t('Annettu')} ${formatDate(assignment.date)}</p>
             ${preview(assignment.program)}
-            <div class="actions">${button('share-program', 'Jaa asiakaslinkki', '', client.id)}
+            <div class="actions">${cloud?`<p class="aside-note">${tr('Ohjelma näkyy asiakkaalle kirjautumisen jälkeen. Ladatut tiedostot eivät ole salasanasuojattuja.','The program is available after sign-in. Downloaded files are not password protected.')}</p>`:''}
               ${button('export-html', 'Lataa treenisivu', 'secondary compact', client.id)}
               ${button('export-program', 'Lataa ohjelma (JSON)', 'secondary compact', client.id)}</div>`
             : `<p class="empty">${t('Asiakkaalla ei ole vielä ohjelmaa.')}</p>`}
@@ -1870,7 +2130,7 @@
     const client = state.clients.find(item => item.id === form.dataset.id);
     const program = state.programs.find(item => item.id === new FormData(form).get('program'));
     if (!client || !program) return say('Valitse ensin tallennettu ohjelma.');
-    if (assignmentFor(client) && !confirm(tr('Korvataanko aktiivinen ohjelma? Vanha jakolinkki lakkaa toimimasta.','Replace the active program? Its previous link will expire.')))return;
+    if (assignmentFor(client) && !confirm(tr('Korvataanko aktiivinen ohjelma? Edellinen ohjelma jää historiaan.','Replace the active program? The previous plan stays in history.')))return;
     const assignment = { id: uid(), date: today(), program };
     const clients = state.clients.map(item => item.id === client.id
       ? { ...item, assignments: [...item.assignments, assignment] } : item);
@@ -1881,8 +2141,18 @@
 
   async function deleteClient(id) {
     const client = state.clients.find(item => item.id === id);
-    if (!client || !confirm(language === 'en' ? `Remove ${client.name}, including their journal, calendar and payments? This cannot be undone.` : `Poistetaanko ${client.name} sekä hänen päiväkirjansa, kalenterinsa ja maksunsa? Poistoa ei voi perua.`)) return;
-    if (!await save({ ...state, clients: state.clients.filter(item => item.id !== id) })) return;
+    if (!client||saving||syncing)return;
+    const notice=cloud?tr('Poistetaan valmennustili, siihen liittyvät viestit, maksumerkinnät ja kaikki valmennuskirjaukset. Erillinen oma käyttäjätili säilyy. Huolehdi kirjanpidosta ja viedyistä tiedostoista erikseen.','Erase the coaching account, messages, fee entries and coaching records. Independent accounts stay intact. Handle bookkeeping and exports separately.'):tr('Poista paikallinen asiakas ja päiväkirja.','Remove the local client and journal.');
+    if(!confirm(client.name+' — '+notice+' '+tr('Tätä ei voi perua.','This cannot be undone.')))return;
+    if(cloud){
+      if(!authorized||!confirm(tr('Vahvista lopullinen poisto','Confirm permanent removal')+' · '+client.name))return;
+      saving=true;
+      try{
+        await rpc('pt_erase_client',{p_client:id,p_revision:revision},true);
+        closeChat();modal.replaceChildren();await readCloudState();
+      }catch{say(tr('Päivitä tiedot ja tarkista poiston tila.','Refresh and check whether removal succeeded.'));return;}
+      finally{saving=false;}
+    }else if(!await save({...state,clients:state.clients.filter(c=>c.id!==id)}))return;
     openView('clients');
     say('Asiakas poistettu.');
   }
@@ -1969,17 +2239,15 @@
       <details class="log"><summary>${formatDate(log.date)} · ${esc(log.title)}</summary>
         <ul>${log.readings.map(reading => `<li>${esc(reading.name)} · ${esc(reading.target)}${reading.actual ? ` · ${esc(reading.actual)}` : ''}</li>`).join('')}</ul>
         ${log.note ? `<p class="aside-note">${esc(log.note)}</p>` : ''}
-        ${clientMode && !remoteShare ? `<div class="form-intro">${button('delete-log', 'Poista merkintä', 'danger compact', log.id)}</div>` : ''}
+        ${clientMode ? `<div class="form-intro">${button('delete-log', 'Poista merkintä', 'danger compact', log.id)}</div>` : ''}
       </details>`).join('')}</div>`;
   }
 
   function clientView() {
     const packet = embedded || state.packet;
     if (!packet) {
-      const description = remoteShare ? t(syncing ? 'Ladataan ohjelmaa…' : 'Linkki on vanhentunut tai ohjelmaa ei voitu avata.') :
-        badShare ? t('Linkki on puutteellinen tai ohjelmaa ei voitu avata.') : t('Avaa valmentajaltasi saamasi linkki tai ohjelmatiedosto.');
-      return `${heading(t('Treeninäkymä'), description)}
-        ${remoteShare && !cloud ? '' : `<div class="panel">${remoteShare ? button('sync', 'Yritä uudelleen') : button('import-plan', 'Avaa ohjelma (JSON)')}</div>`}`;
+      return heading(t('Treeninäkymä'),t('Avaa valmentajaltasi saamasi linkki tai ohjelmatiedosto.'))+
+        `<div class="panel">${button('import-plan', 'Avaa ohjelma (JSON)')}</div>`;
     }
     const { id, program } = packet.assignment;
     const logs = state.logs.filter(log => log.assignmentId === id);
@@ -2008,9 +2276,9 @@
     return `${title}${restClock()}
       <div class="card-flow">${plan}</div>
       <section class="panel client-history">
-        <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !remoteShare && !portal ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
+        <div class="section-heading"><h2>${t('Kirjatut treenit')}</h2>${logs.length && !portal ? button('export-report', 'Lataa valmentajalle', 'secondary compact') : ''}</div>
         ${logs.length ? logsView(logs) : `<p class="empty">${t('Ei vielä treenimerkintöjä.')}</p>`}
-        <p class="aside-note no-print">${t(remoteShare || portal ? 'Merkinnät näkyvät myös valmentajallesi.' : 'Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.')}</p>
+        <p class="aside-note no-print">${t(portal ? 'Merkinnät näkyvät myös valmentajallesi.' : 'Merkinnät tallentuvat tähän selaimeen. Voit lähettää ne valmentajallesi tiedostona.')}</p>
       </section>`;
   }
 
@@ -2030,7 +2298,7 @@
     if(!entry.readings.some(r=>r.actual)&&!entry.note){
       say(tr('Merkitse vähintään yksi liike tai kirjoita huomio treenistä.','Log an exercise or add a workout note.'));return;
     }
-    if (remoteShare || portal) {
+    if (portal) {
       if (!await recordRemote(entry, workout, data)) return;
     } else if (!await save({ ...state, logs: [...state.logs, entry] })) return;
     render(true);
@@ -2097,7 +2365,7 @@
         requireValue(incoming.type === 'strenghtbyelias-coach-backup' && incoming.version === 1);
         const restored = parseState(incoming.data);
         if (!confirm(t(cloud ? 'Korvataanko yhteisen työtilan asiakas- ja ohjelmatiedot?' : 'Korvataanko tämän selaimen valmennustiedot varmuuskopiolla?'))) return;
-        if(cloud && state.clients.some(c=>!restored.clients.some(y=>y.id===c.id))&&!confirm(tr('Puuttuvien asiakkaiden päiväkirjat ja maksut poistuvat pysyvästi. Jatketaanko?','Missing clients and their journal records and payments will be deleted permanently. Continue?')))return;
+        if(cloud && state.clients.some(c=>!restored.clients.some(y=>y.id===c.id)))return say(tr('Palautus ei saa poistaa asiakastilejä. Tarkista tiedosto.','Restoring cannot remove accounts. Check the file.'));
         if (!await save(restored)) return;
         render(true);
         say('Varmuuskopio palautettu.');
@@ -2115,17 +2383,24 @@
     const { action, id } = control.dataset;
     const actions = {
       account: accountView,
+      register:()=>selectAccountScreen('register'),login:()=>selectAccountScreen('login'),
+      'key-recovery':()=>selectAccountScreen('key-recovery'),
+      'existing-user':()=>{pendingInvite=setupToken;setupToken='';selectAccountScreen('login');},
+      'continue-account':continueAccount,
+      'copy-key':async()=>{try{await navigator.clipboard.writeText(signupResult.key);control.textContent=tr('Kopioitu','Copied');}catch{say(tr('Kopioi avain käsin.','Copy the key manually.'));}},
+      'delete-own':()=>updateDiary(null,id),'my-export':()=>jsonDownload('treenit.json',myTraining),
+      'link-invite':inviteDialog,'close-personal':closeAccountDialog,
+      permissions:showPermissions,consent:()=>setPermission(id),
       reveal: ()=>{
         const input=control.parentElement.querySelector('input'), show=input.type==='password';
         input.type=show?'text':'password';
         control.setAttribute('aria-pressed',String(show));
         control.textContent=show?tr('Piilota','Hide'):tr('Näytä','Show');
       },
-      forgot: () => { if(saving||syncing)return; forgot = !forgot; history.replaceState(null,'',location.pathname+(forgot?'?palautus=1':'')); render(true); }, recheck: checkService, 'retry-recovery':checkRecovery,
+      forgot: () => selectAccountScreen(forgot?'login':'forgot'), recheck: checkService, 'retry-recovery':checkRecovery,
       nav: () => openView(id),
       language: () => changePreference('language', language === 'fi' ? 'en' : 'fi'),
       theme: () => changePreference('theme', theme === 'dark' ? 'light' : 'dark'),
-      'share-program': () => shareProgram(id),
       'invite-client': () => inviteClient(id),
       'open-chat': () => openChat(id),
       'chat-older': () => loadChat(chat, true),
@@ -2193,6 +2468,7 @@
   document.addEventListener('submit', event => {
     const form = event.target;
     const handlers = {
+      mfa,register:createAccount,diary:updateDiary,join:joinInvitation,'close-account':deleteOwnAccount,
       'change-password':changePassword,journal:saveRecord, bulk:bulkAssign, client: saveClient, program: saveProgram, assign: assignProgram, record: addLog,
       recover: recoverAccount, 'sign-in': signIn, 'setup-admin': setupAdmin, 'reset-password': resetPassword, 'invite-client': createClientInvitation, chat: sendChat,
     };
@@ -2270,7 +2546,7 @@
       after=page.items.length===500?page.items.at(-1).id:null;
     } while (after);
     if (portal) portal.id=idOf(first.client);
-    journal=rows; team=first.team||[]; links=first.links||{}; journalReady=true;
+    permissions=first.permissions||{};journal=rows; team=first.team||[]; links=first.links||{}; journalReady=true;
   }
   async function updateJournal() {
     journalReady=false;
@@ -2320,6 +2596,10 @@
 
   function editRecord(kind,client='',record=null,copy=false) {
     if(!journalReady) return;
+    if(!canTrack(portal?.id||client||record?.client,kind)){
+      if(portal)return showPermissions();
+      return say(tr('Asiakkaan pitää sallia tämä seuranta omalla tilillään.','The client must allow this tracking in their account.'));
+    }
     if(!portal&&!state.clients.length) return showClientForm();
     const p=record?.p||(kind==='plan'?planFor(client):{});
     const date=copy?foodDate:(record?.date||(kind==='meal'?foodDate:kind==='event'&&(active==='calendar'||(active==='client'&&section==='calendar'))?calendarDate:today()));
@@ -2567,6 +2847,7 @@
   function tabs(id,logs,training) {
     const sections={
       training:[tr('Treenit','Training'),training],
+      ...(portal?{diary:[tr('Oma päiväkirja','Private diary'),diaryView]}:{}),
       calendar:[tr('Kalenteri','Calendar'),()=>calendar(id)],
       report:[tr('Raportit','Reports'),()=>reports(id)],
       nutrition:[tr('Ravinto','Nutrition'),()=>diet(id)],
@@ -2692,7 +2973,7 @@
   function batchDialog(id){
     if(!state.clients.length)return showClientForm();
     const program=state.programs.find(p=>p.id===id);
-    dialogForm(program.title,'bulk',`<p>${tr('Anna ohjelma yhdelle tai usealle asiakkaalle. Aiemman ohjelman jakolinkki lakkaa toimimasta.','Assign to one or more clients. Links to previous programs will expire.')}</p>${state.clients.map(c=>`<label class="tick"><input name="recipient" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')}`,`data-id="${id}"`,t('Anna ohjelma'));
+    dialogForm(program.title,'bulk',`<p>${tr('Anna ohjelma yhdelle tai usealle asiakkaalle. Tämä vaihtaa aktiivisen ohjelman.','Assign to one or more clients. This replaces the active plan.')}</p>${state.clients.map(c=>`<label class="tick"><input name="recipient" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')}`,`data-id="${id}"`,t('Anna ohjelma'));
   }
   async function bulkAssign(form){
     const ids=new Set(new FormData(form).getAll('recipient'));
@@ -2747,7 +3028,7 @@
     const reply=records('feedback',id)[0];
     const current=embedded?clientView():panel(t('Treeniohjelma'),empty(tr('Valmentajasi lisää ohjelman tänne.','Your coach will add a program here.')));
     const older=state.logs.filter(x=>x.assignmentId!==embedded?.assignment.id);
-    return heading(portal.name,'',(portal.chat?button('open-chat','Viesti valmentajalle'):'')+act('sync',t('Päivitä')))+
+    return heading(portal.name,'',act('permissions',tr('Seurannan suostumukset','Tracking consent'))+(portal.chat?button('open-chat','Viesti valmentajalle'):'')+act('sync',t('Päivitä')))+
       tabs(id,state.logs,()=>stack(overview+(journalReady&&event?panel(tr('Seuraavaksi','Up next'),row(event)):'')+
       (journalReady&&reply?panel(tr('Valmentajan palaute','Coach feedback'),row(reply)):'')+current+
       (older.length?panel(t('Aiemmat treenit'),logsView(older)):'')));
@@ -2794,7 +3075,7 @@
   });
 
   try {
-    if (!remoteShare && !(cloud && !clientMode)) state = load();
+    if (!(cloud && !clientMode)) state = load();
   } catch {
     storageProblem = true;
     storageWritable = false;

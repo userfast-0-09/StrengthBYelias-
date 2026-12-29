@@ -70,3 +70,13 @@ footer{padding-block:36px}
 }
 @media(max-width:365px){.brand{font-size:.97rem}.brand img{width:24px}.tools{gap:10px}.login{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+.trial{max-width:39ch;color:#d0d9dc;font-size:.88rem;line-height:1.55;margin-top:16px}
+footer{flex-wrap:wrap}
+footer a,.top button{min-height:44px}
+.terms{max-width:730px;margin:48px auto 72px;overflow-wrap:anywhere}
+.terms h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.1;margin:20px 0 32px}
+.terms h2{margin:34px 0 10px;font-size:1.32rem;letter-spacing:-.025em}
+.terms p{line-height:1.7;color:#d4dfe2;margin-bottom:12px}
+.terms .eyebrow,.terms a{color:var(--accent)}
+.terms .trial{max-width:none;font-size:1rem;background:#182328;border-left:3px solid var(--accent);padding:17px}
+@media(max-width:660px){footer strong{flex-basis:100%}.trial{margin:10px auto 0;text-align:center}.terms .trial{text-align:left}footer{gap:4px 16px;justify-content:flex-start}}

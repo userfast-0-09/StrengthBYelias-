@@ -1,5 +1,6 @@
+import {siteOrigin} from '../_shared/site.ts';
 // Passwords go straight to Auth over HTTPS. No credential logging or password store here.
-const origin = 'https://userfast-0-09.github.io';
+const origin = siteOrigin();
 const headers = {
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Headers': 'apikey, content-type',
@@ -45,20 +46,23 @@ Deno.serve(async (request: Request) => {
     const aliases = await fetch(url+'/rest/v1/pt_coach_aliases?select=coach_id&handle=eq.'+encodeURIComponent(handle),{headers:adminHeaders});
     if (!aliases.ok) return unavailable();
     const [alias] = await aliases.json();
-    if (!alias) return invalid();
-    const account = await fetch(url+'/auth/v1/admin/users/'+alias.coach_id,{headers:adminHeaders});
-    if (!account.ok) return unavailable();
-    const user = await account.json();
-    if (!user.email || !user.email_confirmed_at || user.id !== alias.coach_id) return invalid();
+    let email=handle+'@members.strenghtbyelias.invalid';
+    if (alias) {
+      const account = await fetch(url+'/auth/v1/admin/users/'+alias.coach_id,{headers:adminHeaders});
+      if (!account.ok) return unavailable();
+      const user = await account.json();
+      if (!user.email || !user.email_confirmed_at || user.id !== alias.coach_id) return invalid();
+      email=user.email;
+    }
     const auth = await fetch(url+'/auth/v1/token?grant_type=password', {
       method:'POST', headers:{apikey:apiKey,'Content-Type':'application/json'},
-      body:JSON.stringify({email:user.email,password:body.password})
+      body:JSON.stringify({email,password:body.password})
     });
     if (auth.status === 429) return limited();
     if (auth.status >= 500) return unavailable();
     if (!auth.ok) return invalid();
     const data = await auth.json();
-    if (data.user?.id !== alias.coach_id || !data.access_token || !data.refresh_token) return invalid();
+    if (!data.user?.id || (alias ? data.user.id !== alias.coach_id : data.user.app_metadata?.sbe_account !== 'personal') || !data.access_token || !data.refresh_token) return invalid();
     return respond(200, {
       access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at,
       user:{id:data.user.id,email:data.user.email},handle

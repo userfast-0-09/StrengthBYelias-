@@ -85,7 +85,7 @@ async function test(mode,fn,fetch){
      if(path.includes('logout')||path==='/auth/v1/user')return null;
      return {user,access_token:'access',refresh_token:'refresh',expires_at:Math.floor(Date.now()/1000)+3600};
    };
-   rpc=async name=>name==='pt_workspace_read'?{data:{version:1,clients:[],programs:[]},revision:0,logs:[]}:{team:[user.email],items:[]};
+   rpc=async name=>name==='pt_session_state'?'coach':name==='pt_workspace_read'?{data:{version:1,clients:[],programs:[]},revision:0,logs:[]}:{team:[user.email],items:[]};
    await signIn(form);
    assert.equal(calls[0].path,'/functions/v1/pt-coach-login');
    assert.equal(calls[0].body.handle,'ava');
@@ -97,10 +97,10 @@ async function test(mode,fn,fetch){
    change.fields.repeat=change.fields.password;
    await changePassword(change);
    assert.equal(calls[1].body.email,user.email);assert.equal(calls[2].method,'PUT');
-   assert.equal(calls[3].path,'/auth/v1/logout?scope=local');
+   assert.equal(calls[3].path,'/auth/v1/logout?scope=global');assert.equal(calls[4].path,'/auth/v1/logout?scope=local');
    assert(!session&&!authorized);assert.equal(sessionStorage.getItem(sessionKey()),null);
    form.fields.email=user.email;
-   await signIn(form);assert.equal(calls[4].path,'/auth/v1/token?grant_type=password');
+   await signIn(form);assert.equal(calls[5].path,'/auth/v1/token?grant_type=password');
    await signOut();assert(!session);
    cloudRequest=async()=>{throw Object.assign(Error(),{status:429})};
    await signIn(form);assert(!feedback.hidden);assert.match(feedback.textContent,/Liikaa/);assert(!submit.disabled);

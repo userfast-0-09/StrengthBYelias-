@@ -38,10 +38,17 @@ assert.deepEqual(urls,[root]);
 const modified=xml.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)[1];
 assert.equal(new Date(modified).toISOString().slice(0,10),modified);
 assert.deepEqual(read('sitemap.txt').trim().split('\n'),urls);
-for(const func of ['pt-admin-setup','pt-coach-login']){
+assert(home.includes('href="valmennus/?luo=1"'));
+assert(app.includes('data-action="register"')&&app.includes('data-form="register"'));
+for (const section of ['ehdot','tietosuoja']) {
+  assert(home.includes('href="'+section+'/"') && app.includes('href="../'+section+'/"'));
+  assert(read(section+'/index.html').includes('noindex,follow'));
+}
+for(const func of ['pt-admin-setup','pt-coach-login','pt-register']){
  const code=read('supabase/functions/'+func+'/index.ts');
- assert(code.includes("'"+new URL(root).origin+"'"));
- assert(code.includes("request.headers.get('Origin') !=="));
+ assert(read('supabase/functions/_shared/site.ts').includes("'"+new URL(root).origin+"'"));
+ assert(code.includes('siteOrigin()'));
+ assert(code.includes("request.headers.get('Origin')"));
 }
 const route=home.match(/<script>([\s\S]*?)<\/script>/)[1];
 function destination(suffix){
@@ -52,5 +59,5 @@ function destination(suffix){
  return target;
 }
 for(const suffix of ['','?utm_source=example','#valmennus','#aloitus'])assert.equal(destination(suffix),null);
-for(const suffix of ['?tila=paikallinen','?tila=asiakas#ohjelma=example','?tila=asiakas#avain=example','#asiakaskutsu=example','#setup=example','?palautus=1','#type=recovery&access_token=example','?error_code=otp_expired'])assert.equal(destination(suffix),root+'valmennus/'+suffix);
+for(const suffix of ['?luo=1','?tila=paikallinen','?tila=asiakas#ohjelma=example','?tila=asiakas#avain=example','#asiakaskutsu=example','#setup=example','?palautus=1','#type=recovery&access_token=example','?error_code=otp_expired'])assert.equal(destination(suffix),root+'valmennus/'+suffix);
 console.log('Pages OK: same-site routing, search, login origin and CSP.');
