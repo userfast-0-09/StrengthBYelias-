@@ -6,11 +6,14 @@
   <meta name="theme-color" content="#101616">
   <meta name="referrer" content="no-referrer">
   <meta name="google-site-verification" content="RE8CKP7pToyVLVItRjvHSTirg44XTSgm1nvxiwRcPOo" />
-  <title>Strength by Elias | Henkilökohtainen valmennus ja treenipäiväkirja</title>
-  <meta name="description" content="Seuraa omaa treeniohjelmaasi, kirjaa sarjat ja toistot ja pidä yhteyttä valmentajaasi. Tutustu Strength by Elias -valmennukseen ja kokeile treenipäiväkirjaa.">
+  <title>Strength by Elias | PT-valmennus ja treenipäiväkirja</title>
+  <meta name="description" content="Strength by Elias on henkilökohtaista valmennusta kuntosalille ja kotiin. Tutustu treeniohjelmaan, kokeile treenipäiväkirjaa tai kirjaudu omaan valmennukseesi.">
   <link rel="canonical" href="https://userfast-0-09.github.io/StrengthBYelias-/">
+  <link rel="sitemap" type="application/xml" href="https://userfast-0-09.github.io/StrengthBYelias-/sitemap.xml">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Strength by Elias | Henkilökohtainen valmennus">
+  <meta property="og:site_name" content="Strength by Elias">
+  <meta property="og:locale" content="fi_FI">
+  <meta property="og:title" content="Strength by Elias | PT-valmennus ja treenipäiväkirja">
   <meta property="og:description" content="Treeniohjelma, ravinto ja valmentajan palaute yhdessä paikassa.">
   <meta property="og:image" content="https://userfast-0-09.github.io/StrengthBYelias-/assets/barbell.jpg">
   <meta property="og:url" content="https://userfast-0-09.github.io/StrengthBYelias-/">
@@ -23,7 +26,20 @@
         ['access_token','setup','asiakaskutsu','ohjelma','avain','error_code','type'].some(k=>f.has(k));
     if (appLink) location.replace('./valmennus/'+location.search+location.hash);
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Strength by Elias","url":"https://userfast-0-09.github.io/StrengthBYelias-/","inLanguage":["fi","en"]}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Strength by Elias | PT-valmennus ja treenipäiväkirja",
+    "url": "https://userfast-0-09.github.io/StrengthBYelias-/",
+    "inLanguage": ["fi", "en"],
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Strength by Elias",
+      "url": "https://userfast-0-09.github.io/StrengthBYelias-/"
+    }
+  }
+  </script>
 </head>
 <body>
   <header class="top wrap">
@@ -36,8 +52,8 @@
       <picture><source media="(max-width:660px)" srcset="assets/gym.jpg"><img width="1200" height="800" fetchpriority="high" src="assets/barbell.jpg" alt=""></picture>
       <div class="wrap">
         <p class="eyebrow" data-en="Personal training">Henkilökohtainen valmennus</p>
-        <h1><span data-en="Your training.">Oma ohjelma.</span><br><span data-en="Your way.">Oma tahti.</span></h1>
-        <p class="lead" data-en="See your plan, log your lifts and get feedback from your coach. All in one place, right on your phone.">Katso päivän treeni, kirjaa sarjat ja saat palautetta valmentajaltasi. Kaikki samassa paikassa puhelimellasi.</p>
+        <h1>Strength <br><span>by Elias</span></h1>
+        <p class="lead" data-en="Your coach builds a plan for the gym or home. Log your sets on your phone and see how your lifts improve each week.">Saat oman treeniohjelman salille tai kotiin. Kirjaa sarjat puhelimella ja seuraa, miten painot ja toistot kehittyvät viikosta toiseen.</p>
         <div class="ctas"><a class="cta" href="valmennus/" data-en="Open my coaching">Avaa oma valmennus</a><a class="more" href="#valmennus" data-en="Try the diary">Kokeile päiväkirjaa</a></div>
       </div>
     </section>
@@ -83,6 +99,7 @@
     <section class="faq wrap" id="aloitus">
       <h2 data-en="Getting started">Näin pääset alkuun</h2>
       <div>
+        <details><summary data-en="What is Strength by Elias?">Mikä on Strength by Elias?</summary><p data-en="Strength by Elias brings your personal training plan, workout log and feedback from your coach together. Try the sample workout above without signing in.">Strength by Elias on valmennuspalvelu, jossa saat valmentajaltasi treeniohjelman ja palautetta harjoittelusta. Voit kokeilla treenipäiväkirjaa yllä ilman tunnuksia.</p></details>
         <details open><summary data-en="How do I join?">Miten pääsen mukaan?</summary><p data-en="Your coach creates a client profile and sends a personal invitation. Open the link within 48 hours and choose a password.">Valmentajasi tekee sinulle asiakaskortin ja lähettää henkilökohtaisen kutsun. Avaa kutsulinkki 48 tunnin kuluessa ja valitse salasana.</p></details>
         <details><summary data-en="Where is my program?">Mistä löydän ohjelmani?</summary><p data-en="Sign in with the email used for your invitation. Once your coach assigns your program it appears under Training. You can message your coach there.">Kirjaudu kutsuun liitetyllä sähköpostilla. Valmentajan jakama ohjelma löytyy Treenit-välilehdeltä. Voit myös lähettää valmentajalle viestin omalta tililtäsi.</p></details>
         <details><summary data-en="I forgot my password">Unohdin salasanani</summary><p data-en="Request a reset link with your account email. If you have trouble, contact your coach directly.">Pyydä palautuslinkki tilisi sähköpostiin. Jos linkkiä ei kuulu, ota yhteys omaan valmentajaasi.</p><a href="valmennus/?palautus=1" data-en="Reset password">Palauta salasana</a></details>
