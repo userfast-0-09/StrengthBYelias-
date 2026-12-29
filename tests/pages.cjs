@@ -23,6 +23,7 @@ assert(!home.includes('noindex'));
 assert(read('robots.txt').includes('Sitemap: '+root+'sitemap.xml'));
 const urls=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert.deepEqual(urls,[root]);
+assert.deepEqual(read('sitemap.txt').trim().split('\n'),urls);
 for(const func of ['pt-admin-setup','pt-coach-login']){
  const code=read('supabase/functions/'+func+'/index.ts');
  assert(code.includes("'"+new URL(root).origin+"'"));
