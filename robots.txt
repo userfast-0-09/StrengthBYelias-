@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/sitemap.xml

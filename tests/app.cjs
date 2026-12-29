@@ -1,6 +1,6 @@
 // Run from repository root with Node 22 or newer. No service credentials are required.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('valmennus/index.html','utf8');
 const src=html.split('<script id="app-logic">')[1].split('</script>')[0];
 const intro=src.slice(0,src.lastIndexOf('})();'));
 const memory=new Map();
@@ -9,7 +9,7 @@ function context(mode){
   const element=()=>({textContent:'',innerHTML:'',addEventListener(){},focus(){},showModal(){},close(){},querySelector(){return element()},replaceChildren(){}});
   const nodes=Object.fromEntries(['app','toast','modal','page','shared-program','cloud-config','import-file'].map(s=>[s,element()]));
   nodes['cloud-config'].textContent='{"url":"https://example.supabase.co","publishableKey":"sb_publishable_test"}';
-  const document={documentElement:{dataset:{}},addEventListener(){},getElementById:k=>nodes[k]};
+  const document={documentElement:{dataset:{}},addEventListener(){},getElementById:k=>nodes[k],querySelector:()=>nodes.select??=element()};
   return {history:{replaceState(a,b,url){this.cleaned=url}},crypto:globalThis.crypto,URLSearchParams,URL,TextEncoder,TextDecoder,console,assert,document,localStorage:storage,sessionStorage:storage,location:new URL('https://example.org/'+mode),confirm:()=>true,clearTimeout,setTimeout:()=>0,clearInterval,btoa,atob,FormData:class{constructor(f){return new Map(Object.entries(f.fields))}}};
 }
 async function test(mode,fn){
@@ -28,6 +28,14 @@ async function test(mode,fn){
      await saveProgram();
    }
    assert.equal(state.programs.length,3);
+   pendingAssignment=client.id;
+   editProgram('',true);
+   await saveProgram();
+   assert.equal(active,'client');assert.equal(activeClient,client.id);
+   assert.equal(document.querySelector('select').value,state.programs.at(-1).id);
+   assert.equal(pendingAssignment,'');
+   assert.equal(lookup(client.id).assignments.length,0);
+   assert.match(plannedMeals({breakfast:'<oats>',supper:'Leipä'}),/Aamupala.*&lt;oats&gt;.*Iltapala.*Leipä/);
    await assignProgram({dataset:{id:client.id},fields:{program:state.programs[0].id}});
    assert.equal(state.clients[0].assignments.length,1);
    openView('client',client.id);
@@ -66,6 +74,35 @@ async function test(mode,fn){
    assert.equal(state.entries.length,11);
  });
  await test('?tila=paikallinen',async()=>{assert.equal(state.entries.length,11);assert.equal(state.clients.length,1);assert.equal(storageProblem,false);});
+ await test('valmennus/',async()=>{
+   const feedback={},submit={},user={id:uid(),email:'ava@example.invalid'};
+   const form={fields:{email:'  AvA ',password:'test-fixture'},querySelector:s=>s==='#auth-feedback'?feedback:submit};
+   const calls=[];
+   cloudRequest=async (path,body,access,method)=>{
+     calls.push({path,body,access,method});
+     if(path.includes('logout')||path==='/auth/v1/user')return null;
+     return {user,access_token:'access',refresh_token:'refresh',expires_at:Math.floor(Date.now()/1000)+3600};
+   };
+   rpc=async name=>name==='pt_workspace_read'?{data:{version:1,clients:[],programs:[]},revision:0,logs:[]}:{team:[user.email],items:[]};
+   await signIn(form);
+   assert.equal(calls[0].path,'/functions/v1/pt-coach-login');
+   assert.equal(calls[0].body.handle,'ava');
+   assert(authorized&&journalReady);assert.match(app.innerHTML,/Oma tili/);
+   assert(!sessionStorage.getItem(sessionKey()).includes(form.fields.password));
+   accountView();assert.match(modal.innerHTML,/Nykyinen salasana/);
+   const change={fields:{current:form.fields.password,password:'new-fixture-value',repeat:'wrong'},querySelector:()=>({}),reset(){}};
+   await changePassword(change);assert.equal(calls.length,1);
+   change.fields.repeat=change.fields.password;
+   await changePassword(change);
+   assert.equal(calls[1].body.email,user.email);assert.equal(calls[2].method,'PUT');
+   assert.equal(calls[3].path,'/auth/v1/logout?scope=local');
+   assert(!session&&!authorized);assert.equal(sessionStorage.getItem(sessionKey()),null);
+   form.fields.email=user.email;
+   await signIn(form);assert.equal(calls[4].path,'/auth/v1/token?grant_type=password');
+   await signOut();assert(!session);
+   cloudRequest=async()=>{throw Object.assign(Error(),{status:429})};
+   await signIn(form);assert(!feedback.hidden);assert.match(feedback.textContent,/Liikaa/);assert(!submit.disabled);
+ });
  await test('',async()=>{
    assert.match(app.innerHTML,/Kirjaudu sisään/);
    const id=uid();

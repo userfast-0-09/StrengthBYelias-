@@ -1,13 +1,13 @@
 # Strength by Elias
 
-[Avaa valmennussovellus](https://userfast-0-09.github.io/StrengthBYelias-/)
+[Etusivu](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/) · [Avaa valmennussovellus](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/)
 
 ## Valmentajan ensimmäinen asiakas
 
-1. Kirjaudu omalla sähköpostiosoitteellasi ja salasanallasi. Ylläpitäjät näkyvät kirjautumisen jälkeen kohdassa **Työtila**. Älä julkaise tunnuksia tai kutsulinkkejä lähdekoodissa.
+1. Kirjaudu valmentajan käyttäjänimellä tai omalla sähköpostiosoitteellasi ja salasanallasi. Vaihda salasana kohdasta **Oma tili**. Ylläpitäjät näkyvät kirjautumisen jälkeen kohdassa **Työtila**. Älä julkaise tunnuksia tai kutsulinkkejä lähdekoodissa.
 2. Valitse **Lisää asiakas**, täytä nimi tai nimimerkki ja tavoite. Käytä asiakaskortin **Kutsu asiakkaaksi** -toimintoa ja toimita kertakäyttöinen linkki henkilölle yksityisesti. Pelkkä ohjelmalinkki avaa ainoastaan treenit ja niiden merkinnät.
-3. Valitse **Ohjelmat**. Käytä valmista pohjaa tai hae liike kirjoittamalla sen nimi. Tallenna ohjelma ja valitse **Jaa asiakkaille**. Voit valita useita asiakkaita. Uusi ohjelma korvaa aiemman aktiivisen version ja sen jakolinkin.
-4. Valitse asiakaskortista **Ravinto** ja **Aseta tavoitteet**. Syötä sovitut päivätavoitteet, ateriaohje sekä enintään viisi seurattavaa tapaa. Asiakas kirjaa itse ateriat, makrot, veden, askeleet ja tavat. **Raportit** sisältää alkukartoituksen, viikkoraportit ja palautteen. **Kehitys** näyttää mittausten sekä liikkeiden historian.
+3. Voit aloittaa suoraan asiakaskortista kohdasta **Käytä esimerkkipohjaa**. Tallenna muokattu ohjelma ja vahvista **Anna ohjelma**. Usealle asiakkaalle voit jakaa ohjelman kohdasta **Ohjelmat**. Käytä valmista pohjaa tai hae liike kirjoittamalla sen nimi. Tallenna ohjelma ja valitse **Jaa asiakkaille**. Voit valita useita asiakkaita. Uusi ohjelma korvaa aiemman aktiivisen version ja sen jakolinkin.
+4. Valitse asiakaskortista **Ravinto** ja **Aseta tavoitteet**. Syötä sovitut päivätavoitteet, ateriat aamupalasta iltapalaan sekä enintään viisi seurattavaa tapaa. Asiakas kirjaa itse ateriat, makrot, veden, askeleet ja tavat. **Raportit** sisältää alkukartoituksen, viikkoraportit ja palautteen. **Kehitys** näyttää mittausten sekä liikkeiden historian.
 5. Lisää tapaaminen kohtaan **Kalenteri**. Ajat ovat Suomen aikaa. Viikoittainen sarja luo erilliset tapahtumat. Vie tapahtuma tai valittu viikko .ics-tiedostona. Kalenterivienti on kertaluonteinen.
 6. **Vain PT** sisältää molempien ylläpitäjien nähtävissä olevat muistiinpanot ja maksut. **Maksut** näyttää maksettujen ja avointen summat sekä käyntipakettien saldot. Merkitse maksut ja käynnit käsin. Voit viedä maksut CSV-tiedostona.
 
@@ -17,15 +17,15 @@
 - Yhteisen työtilan varmuuskopio sisältää asiakkaat, ohjelmat ja treenimerkinnät. Lataa päiväkirja erikseen. Päiväkirjan vienti on arkistokopio, eikä ohjelmien palautus palauta poistuneiden asiakkaiden päiväkirjoja. Säilytä ladatut asiakastiedot suojatussa paikassa.
 - Paikallisen tilan tiedot ovat erillään yhteisestä työtilasta. Käytä sitä kokeiluun. Siirto selaimesta yhteiseen työtilaan koskee vain asiakkaita, ohjelmia ja treenimerkintöjä.
 - Uudessa asennuksessa noudata [Supabase-ohjetta](SUPABASE.md) ja suorita sen jälkeen [valmennuspäiväkirjan tietokanta-asennus](supabase/coaching.sql). Aseta Auth-palvelun sallittuihin palautusosoitteisiin oman julkaisun osoite ja polku. Salasanan palautus edellyttää toimivaa sähköpostilähetystä.
-- Sovellus toimii suoraan tiedostosta `index.html`. Testaa sovellus projektin juuresta komennolla `node tests/app.cjs`. Tiedosto `tests/access.sql` testaa lokin käyttöoikeuksia testiprojektissa, jossa on ylläpitäjä. Testi peruu muutokset lopuksi.
+- Avaa paikallinen kokeilu osoitteessa `/valmennus/?tila=paikallinen` staattisella palvelimella. Testaa sovellus projektin juuresta komennolla `node tests/app.cjs`. Tiedosto `tests/access.sql` testaa lokin käyttöoikeuksia testiprojektissa, jossa on ylläpitäjä. Kahden ylläpitäjän testiympäristössä `tests/coaching-flow.sql` testaa asiakkaan kutsun, viestit, ohjelman ja käyttöoikeudet. Molemmat testit peruuttavat tietokantamuutokset lopuksi.
 
 ## Salasanan palautus
 
-Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
+Avaa [palautussivu](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
 
-Jos edellinen linkki vei osoitteeseen `localhost`, pyydä [palautussivulta uusi linkki](https://userfast-0-09.github.io/StrengthBYelias-/?palautus=liita). Kopioi se avaamatta suoraan sähköpostista ja liitä se kohtaan **Liitä avaamaton palautuslinkki**. Paina **Jatka salasanan vaihtoon**. Älä jaa linkkiä muille.
+Jos edellinen linkki vei osoitteeseen `localhost`, pyydä [palautussivulta uusi linkki](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/?palautus=liita). Kopioi se avaamatta suoraan sähköpostista ja liitä se kohtaan **Liitä avaamaton palautuslinkki**. Paina **Jatka salasanan vaihtoon**. Älä jaa linkkiä muille.
 
-Julkaisun osoite on `https://userfast-0-09.github.io/StrengthBYelias-/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
+Julkaisun osoite on `https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
 
 ## Valokuvat
 
@@ -33,3 +33,13 @@ Kuvat on tallennettu sovelluksen omiin tiedostoihin. Molemmat on kuvannut Eduard
 
 - [Kuntosali ja levytanko](https://unsplash.com/photos/a-gym-with-a-barbell-and-weight-plates-AzX5iNFYBMY)
 - [Levytangon lähikuva](https://unsplash.com/photos/a-close-up-of-a-barbell-on-a-gym-floor-gP9rAnGJBRo)
+
+## Julkaisu
+
+Etusivu ja sen esimerkkitreeni eivät lataa asiakastietoja. Vain etusivu kuuluu sivukarttaan. Käyttöoikeudet tarkistetaan Supabasessa. Valmentajat käyttävät yhteistä työtilaa. Asiakaskortin poistaminen katkaisee pääsyn valmennukseen. Erikseen tallennetut tilit, viestit ja viedyt varmuuskopiot pitää huomioida tietojen poistopyynnöissä.
+
+Julkaise juureen `index.html`, `home.css`, `home.js`, `robots.txt`, `sitemap.xml` sekä hakemistot `assets` ja `valmennus`. GitHub Pages toimii vanhojen linkkien edelleenohjauksena. Paikalliset tiedot säilyvät alkuperäisessä selaimessa ja osoitteessa. Ota niistä varmuuskopio ennen siirtymistä. GitHub-päivitys ei yksin päivitä erillistä tuotantopalvelua tai Supabase-funktioita.
+
+Kun oma domain on rekisteröity, yhdistä se julkaisupalvelussa, tarkista DNS ja HTTPS ja vaihda vanha julkinen osoite etusivun metatiedoissa, molempien sivujen ohjauksissa, sivukartassa, robots-tiedostossa, Supabasen palautusosoitteissa ja kummankin Edge Functionin sallitussa alkuperässä. Ohjaa myös vanha osoite uudelle sivulle. Testaa kirjautuminen ja kutsulinkit uudelleen ennen osoitteen jakamista. Vahvista omistajuus Google Search Consolessa ja lähetä uuden osoitteen sivukartta.
+
+Täydennä ennen asiakaskäyttöä rekisterinpitäjän tiedot, käsittely- ja säilytyskäytännöt sekä tietosuojaseloste. Testaa sähköpostin toimitus valmennustiimin ulkopuolisella testitilillä. Käytä ulkoisille vastaanottajille omaa SMTP-palvelua.
