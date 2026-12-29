@@ -1,6 +1,6 @@
 # Strength by Elias
 
-[Etusivu](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/) · [Avaa valmennussovellus](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/)
+[Etusivu](https://userfast-0-09.github.io/StrengthBYelias-/) · [Avaa valmennussovellus](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/)
 
 ## Valmentajan ensimmäinen asiakas
 
@@ -21,11 +21,11 @@
 
 ## Salasanan palautus
 
-Avaa [palautussivu](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
+Avaa [palautussivu](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/?palautus=1), anna tilin sähköpostiosoite ja paina **Lähetä palautuslinkki**. Avaa uusimman viestin linkki, kirjoita uusi salasana kahdesti ja paina **Vaihda salasana**. Kirjaudu uudella salasanalla. Käytettyä tai vanhentunutta linkkiä varten pitää pyytää uusi viesti.
 
-Jos edellinen linkki vei osoitteeseen `localhost`, pyydä [palautussivulta uusi linkki](https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/?palautus=liita). Kopioi se avaamatta suoraan sähköpostista ja liitä se kohtaan **Liitä avaamaton palautuslinkki**. Paina **Jatka salasanan vaihtoon**. Älä jaa linkkiä muille.
+Jos edellinen linkki vei osoitteeseen `localhost`, pyydä [palautussivulta uusi linkki](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/?palautus=liita). Kopioi se avaamatta suoraan sähköpostista ja liitä se kohtaan **Liitä avaamaton palautuslinkki**. Paina **Jatka salasanan vaihtoon**. Älä jaa linkkiä muille.
 
-Julkaisun osoite on `https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
+Julkaisun osoite on `https://userfast-0-09.github.io/StrengthBYelias-/valmennus/`. Supabase Authin **URL Configuration** -kohdassa aseta **Site URL** tähän osoitteeseen ja salli sama tarkka polku kohdassa **Redirect URLs**. Säilytä myös viimeinen kauttaviiva. Älä salli kaikkia samalla verkkotunnuksella olevia projekteja yleismerkillä.
 
 ## Valokuvat
 
@@ -38,8 +38,12 @@ Kuvat on tallennettu sovelluksen omiin tiedostoihin. Molemmat on kuvannut Eduard
 
 Etusivu ja sen esimerkkitreeni eivät lataa asiakastietoja. Vain etusivu kuuluu sivukarttaan. Käyttöoikeudet tarkistetaan Supabasessa. Valmentajat käyttävät yhteistä työtilaa. Asiakaskortin poistaminen katkaisee pääsyn valmennukseen. Erikseen tallennetut tilit, viestit ja viedyt varmuuskopiot pitää huomioida tietojen poistopyynnöissä.
 
-Julkaise juureen `index.html`, `home.css`, `home.js`, `robots.txt`, `sitemap.xml` sekä hakemistot `assets` ja `valmennus`. GitHub Pages toimii vanhojen linkkien edelleenohjauksena. Paikalliset tiedot säilyvät alkuperäisessä selaimessa ja osoitteessa. Ota niistä varmuuskopio ennen siirtymistä. GitHub-päivitys ei yksin päivitä erillistä tuotantopalvelua tai Supabase-funktioita.
+GitHub Pages julkaisee staattiset tiedostot suoraan main-haarasta. Etusivu on osoitteessa `https://userfast-0-09.github.io/StrengthBYelias-/`. Aiemmin juureen osoittaneet kutsut ja ohjelmalinkit ohjataan saman sivuston valmennuspolkuun. Pidä projektipolku ja kirjainkoko muuttumattomina.
 
-Kun oma domain on rekisteröity, yhdistä se julkaisupalvelussa, tarkista DNS ja HTTPS ja vaihda vanha julkinen osoite etusivun metatiedoissa, molempien sivujen ohjauksissa, sivukartassa, robots-tiedostossa, Supabasen palautusosoitteissa ja kummankin Edge Functionin sallitussa alkuperässä. Ohjaa myös vanha osoite uudelle sivulle. Testaa kirjautuminen ja kutsulinkit uudelleen ennen osoitteen jakamista. Vahvista omistajuus Google Search Consolessa ja lähetä uuden osoitteen sivukartta.
+GitHub Pages ei käsittele salasanoja tai maksutietoja. Tunnistautumispyynnöt lähtevät selaimesta suoraan Supabaseen HTTPS-yhteydellä. Selain estää lomakkeiden suorat lähetykset ja rajoittaa sovelluksen verkkopyynnöt oman Supabase-projektin osoitteeseen. Salasanat tai palvelinavaimet eivät kuulu versiohallintaan. Supabasen palvelinfunktiot julkaistaan erikseen. Jos palvelusta tulee kaupallinen, tarkista [GitHub Pagesin käyttörajoitukset](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) ja valitse käyttöön sopiva julkaisupalvelu.
+
+Kun muokkaat valmennuksen sovellusskriptiä, päivitä sen sallittu tarkistussumma komennolla `node tests/pages.cjs --update`. Tarkista julkaisu ennen vientiä komennoilla `node tests/app.cjs` ja `node tests/pages.cjs`.
+
+Jos otat myöhemmin käyttöön oman verkkotunnuksen, tarkista DNS ja HTTPS ja vaihda osoite etusivun metatiedoissa, sivukartassa, robots-tiedostossa, osoitetestissä, Supabasen palautusosoitteissa ja kummankin Edge Functionin sallitussa alkuperässä. Testaa kirjautuminen ja kutsulinkit uudelleen ennen osoitteen jakamista. Vahvista omistajuus Google Search Consolessa ja lähetä uuden osoitteen sivukartta.
 
 Täydennä ennen asiakaskäyttöä rekisterinpitäjän tiedot, käsittely- ja säilytyskäytännöt sekä tietosuojaseloste. Testaa sähköpostin toimitus valmennustiimin ulkopuolisella testitilillä. Käytä ulkoisille vastaanottajille omaa SMTP-palvelua.

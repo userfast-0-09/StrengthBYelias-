@@ -7,14 +7,8 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ner/celARbL56RzlDi/Le+0uLm2lmdlI6+3M47D+BRg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
-  <script>
-    const mode = new URLSearchParams(location.search).get('tila');
-    const offline = mode==='paikallinen' || (mode==='asiakas' && !new URLSearchParams(location.hash.slice(1)).has('avain'));
-    if (location.hostname==='userfast-0-09.github.io' && !offline) {
-      location.replace('https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site/valmennus/'+location.search+location.hash);
-    }
-  </script>
   <title>Valmennus | Strength by Elias</title>
   <style>
     :root {
@@ -1027,7 +1021,7 @@
     if (!cloud) throw new Error('cloud_missing');
     const headers = { apikey: cloud.key, 'Content-Type': 'application/json' };
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const response = await fetch(cloud.origin + path, { method, headers, body: JSON.stringify(payload) });
+    const response = await fetch(cloud.origin + path, { method, headers, body: JSON.stringify(payload), cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       const error = new Error(body.error_code || body.code || 'cloud_error');

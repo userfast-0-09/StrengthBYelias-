@@ -1,5 +1,5 @@
 // Passwords go straight to Auth over HTTPS. No credential logging or password store here.
-const origin = 'https://strengthbyelias.k-ytt-j-n-lu-2371.chatgpt.site';
+const origin = 'https://userfast-0-09.github.io';
 const headers = {
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Headers': 'apikey, content-type',
