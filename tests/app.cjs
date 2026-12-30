@@ -105,6 +105,38 @@ async function test(mode,fn,fetch){
    cloudRequest=async()=>{throw Object.assign(Error(),{status:429})};
    await signIn(form);assert(!feedback.hidden);assert.match(feedback.textContent,/Liikaa/);assert(!submit.disabled);
  });
+ await test('valmennus/',async()=>{
+   const user={id:uid()}, feedback={}, input={select(){this.selected=true}};
+   const form={fields:{code:'001234'},querySelector:selector=>selector==='[name=code]'?input:{}};
+   document.querySelector=()=>feedback;
+   session={user,access_token:'test',expires_at:Date.now()/1000+3600};
+   const pending={id:'pending',factor_type:'totp',status:'unverified',friendly_name:'Strength by Elias'};
+   gate={stage:'enroll',id:pending.id,secret:'old-test-key'};
+   const requests=[];
+   cloudRequest=async (path,body,access,method)=>{
+     requests.push([path,method]);
+     if(path.endsWith('/challenge'))return {id:'challenge'};
+     if(path.endsWith('/verify'))throw Object.assign(Error(),{status:422});
+     if(path.endsWith('/user'))return {factors:[pending,{...pending,id:'other',friendly_name:'Another app'}]};
+     if(method==='DELETE')return {};
+     throw Error('offline');
+   };
+   await mfa(form);
+   assert.match(feedback.textContent,/uusinta koodia/);
+   assert(input.selected&&!authorized&&gate.id===pending.id&&!syncing);
+   await mfa(form,true);
+   assert.equal(gate.stage,'enroll');assert(!gate.id&&!gate.secret);
+   assert.doesNotMatch(app.innerHTML,/old-test-key|name="code"/);
+   assert.match(feedback.textContent,/Liittäminen ei onnistunut/);
+   assert.deepEqual(requests.filter(r=>r[1]==='DELETE'),[['/auth/v1/factors/pending','DELETE']]);
+   // A concurrent setup finished before this tab could submit.
+   pending.status='verified';requests.length=0;rpc=async()=> 'verify';
+   await mfa(form);
+   assert.equal(gate.stage,'verify');assert(!authorized);
+   assert.deepEqual(requests,[['/auth/v1/user','GET']]);
+   assert.doesNotMatch(app.innerHTML,/replace-setup|copy-setup/);
+   clearCloudSession();
+ });
  await test('',async()=>{
    assert.match(app.innerHTML,/Kirjaudu sisään/);
    const id=uid();

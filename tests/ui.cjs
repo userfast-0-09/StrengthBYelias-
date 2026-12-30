@@ -13,6 +13,10 @@ async function check(browser,width,height,en){
  p.on('pageerror',e=>errors.push(e.message));
  p.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
  let workouts=[],registered=false,oldkey,stage='personal',closed=false;
+ let factor=null, issued=0, removed=[];
+ await p.addInitScript(()=>{
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async key=>{window.copiedForTest=key}}});
+ });
  await p.route('**/*',async r=>{
   const req=r.request(),url=new URL(req.url()),path=url.pathname;
   if(url.origin+'/'===root){
@@ -38,10 +42,18 @@ async function check(browser,width,height,en){
         return ok(workouts);
       case '/rest/v1/rpc/pt_close_personal':closed=true;return ok(null);
       case '/auth/v1/logout':return ok({});
-      case '/auth/v1/user':return ok({factors:[]});
-      case '/auth/v1/factors':return ok({id:'totp',totp:{secret:'demo'}});
-      case '/auth/v1/factors/totp/challenge':return ok({id:'challenge'});
-      case '/auth/v1/factors/totp/verify':stage='renew';return ok(session);
+      case '/auth/v1/user':return ok({factors:factor?[factor]:[]});
+      case '/auth/v1/factors':
+        assert(!factor);
+        factor={...body,id:'totp'+(++issued),status:'unverified'};
+        return ok({id:factor.id,totp:{secret:'mock-setup-key-'+issued,qr_code:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>'}});
+      case '/auth/v1/factors/totp1':
+        assert.equal(req.method(),'DELETE');assert.equal(factor.status,'unverified');
+        removed.push(factor.id);factor=null;return ok({});
+      case '/auth/v1/factors/totp2/challenge':return ok({id:'challenge'});
+      case '/auth/v1/factors/totp2/verify':
+        assert.equal(body.code,'012345');assert.equal(body.challenge_id,'challenge');
+        factor.status='verified';stage='renew';return ok(session);
     }
   }
   unhandled.push(path);return r.abort();
@@ -82,9 +94,26 @@ async function check(browser,width,height,en){
   await p.waitForSelector('article.entry');await click('account');await click('close-personal');
   await fill('current',password);await submit('close-account');
   await p.waitForSelector('[data-form=sign-in]');assert(closed);
-  stage='enroll';await signin();await submit('mfa');await fill('code','123456');await submit('mfa');
+  stage='enroll';await signin();await submit('mfa');
+  await p.waitForSelector('.pairing');await layout('setup');
+  assert(!await p.isVisible('.pairing code'));assert(!await p.isVisible('.factor'));
+  await click('copy-setup');assert.equal(await p.evaluate(()=>window.copiedForTest),'mock-setup-key-1');
+  await p.locator('.pairing summary').first().click();await p.waitForSelector('.factor');
+  assert(await p.locator('.factor').evaluate(el=>el.naturalWidth>0));await layout('qr');
+  await p.locator('.pairing summary').last().click();assert(!await p.isVisible('.factor'));
+  assert.equal(await p.innerText('.pairing code'),'mock-setup-key-1');await layout('manual setup');
+  p.once('dialog',d=>d.dismiss());await click('replace-setup');assert.equal(issued,1);
+  p.once('dialog',d=>d.accept());await click('replace-setup');
+  await p.getByText('mock-setup-key-2').waitFor({state:'attached'});
+  assert.deepEqual(removed,['totp1']);assert(!await p.isVisible('.pairing code'));
+  assert(!(await p.evaluate(()=>[JSON.stringify(sessionStorage),JSON.stringify(localStorage),location.href].some(v=>v.includes('mock-setup-key')))));
+  await fill('code','012 345');await submit('mfa');
   await p.waitForSelector('[data-form=change-password]');await layout('renew');
   await click('sign-out');
+  stage='verify';await signin();await p.waitForSelector('[name=code]');
+  assert.equal(await p.locator('.pairing,[data-action=replace-setup]').count(),0);
+  await fill('code','012345');await submit('mfa');await p.waitForSelector('[data-form=change-password]');
+  assert.deepEqual(removed,['totp1']);assert.equal(issued,2);await click('sign-out');
   for(const path of ['tietosuoja/','ehdot/']){
     await p.goto(root+path);await layout(path);
     assert.equal(await p.locator('html').getAttribute('lang'),en?'en':'fi');

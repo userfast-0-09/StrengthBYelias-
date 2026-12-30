@@ -7,7 +7,7 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AMdxMFzzQftJfAzayV4yhd+0ahKzyPNTy9y7xf7fbmY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AEOvjhRYqSKdyvgRqYrA6MgtVn7Q9Qa+8kdBEgufG+E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
   <title>Valmennus | Strength by Elias</title>
   <style>
@@ -384,7 +384,20 @@
     .account-switch button{flex:1;min-height:46px;color:var(--muted);font:inherit;font-weight:690;border:0;border-radius:10px;background:transparent;cursor:pointer}
     .account-switch button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
     .secure-step{max-width:510px;margin:auto}.secure-step form,.diary-title,.grant{margin:18px 0}
-    .secure-step code,.grant{overflow-wrap:anywhere}.factor{display:block;max-width:100%;height:auto;margin:auto}
+    .secure-step code,.grant{overflow-wrap:anywhere}
+    .secure-step [data-form=mfa]{grid-template-columns:minmax(0,1fr);margin-bottom:0}
+    .pairing{background:var(--subtle);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pairing p,.verify-help{font-size:.94rem;color:var(--muted);line-height:1.45}
+    .pairing p{margin:6px 0 10px}
+    .pairing .button{width:100%;margin:0 0 6px;min-height:44px}
+    .pairing summary{padding:10px 0;min-height:44px;color:var(--primary);font-size:.94rem}
+    .pairing code{display:block;user-select:all;line-height:1.6;padding:10px;background:var(--paper);border-radius:8px}
+    .factor{display:block;width:min(100%,264px);height:auto;margin:8px auto;padding:18px;background:#fff;border-radius:8px}
+    .secure-step input[name=code]{font-size:1.25rem;font-variant-numeric:tabular-nums;letter-spacing:.25em;text-align:center}
+    .security-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
+    .security-links .text-button{font-size:.94rem}
+    .security-links [data-action=sign-out]{margin-left:auto;color:var(--muted)}
+    @media(max-width:480px){.secure-step.signin{padding:21px 17px 12px}.secure-step h1{font-size:1.55rem}}
     .key{display:block;padding:18px;color:var(--text);background:var(--selected);margin:16px 0;user-select:all;line-height:1.55}
     .grant{border-top:1px solid var(--line);padding-top:12px}.grant p{margin:6px 0}
     .legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.legal-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--primary)}
@@ -1227,19 +1240,33 @@
         ${passwordField(tr('Nykyinen salasana','Current password'),'current',true)}
         ${passwordField(tr('Uusi salasana (vähintään 12 merkkiä)','New password (at least 12 characters)'),'password')}
         ${passwordField(t('Vahvista salasana'),'repeat')}`;
+    }else if(enroll&&!gate.id){
+      body=`<p>${tr('Salasana hyväksyttiin. Valmentajatili vaatii kaksivaiheisen tunnistautumisen asiakastietojen suojaamiseksi.','Password accepted. Coaches need two-step verification to protect client data.')}</p>
+        <p class="verify-help">${tr('Liitä puhelimesi kerran. Voit käyttää iPhonen Salasanat-appia tai esimerkiksi Google Authenticatoria.','Set this up once using Passwords on iPhone or an app such as Google Authenticator.')}</p>`;
     }else{
-      body=enroll&&!gate.id?`<p>${tr('Tarvitset puhelimeesi tunnistussovelluksen, kuten Google Authenticatorin. Liitä vain oma laitteesi.','Use an authenticator app such as Google Authenticator on your own device.')}</p>`:
-        `${enroll?`<p>${tr('Skannaa koodi tunnistussovelluksella tai lisää avain käsin. Pidä avain salassa.','Scan in your authenticator app or enter the key manually. Keep it private.')}</p>
-          ${gate.image?`<img class="factor" alt="QR" src="${esc(gate.image)}" width="216" height="216">`:''}
-          <details><summary>${tr('Näytä asetusavain','Show setup key')}</summary><code>${esc(gate.secret)}</code></details>`:''}
-          <label>${tr('Tunnistussovelluksen 6 numeroa','6 digits from your authenticator')}
-          <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>`;
+      body=`${enroll?`<div class="pairing">
+          <strong>${tr('1. Lisää tili tunnistussovellukseen','1. Add your account to an authenticator')}</strong>
+          <p>${tr('Kopioi avain. Avaa iPhonessa Salasanat → valitse tili → Muokkaa → Ota koodi käyttöön. Liitä avain.','Copy the key. On iPhone, open Passwords → select your account → Edit → Set Up Code and paste the key.')}</p>
+          ${button('copy-setup',tr('Kopioi asetusavain','Copy setup key'),'secondary')}
+          ${gate.image?`<details name="pairing"><summary>${tr('Näytä QR-koodi','Show QR code')}</summary>
+            <p>${tr('Paina koodia pitkään ja valitse ”Lisää vahvistuskoodi Salasanoissa” tai skannaa se toisella laitteella.','Touch and hold the code and choose “Add Verification Code in Passwords” or scan it with another device.')}</p>
+            <img class="factor" alt="${tr('Tunnistussovelluksen QR-koodi','Authenticator QR code')}" src="${esc(gate.image)}" width="264" height="264"></details>`:''}
+          <details name="pairing"><summary>${tr('Näytä avain ja muut ohjeet','Show key and other options')}</summary>
+            <p>${tr('Valitse Google Authenticatorissa + ja syötä avain käsin. Anna nimeksi Strength by Elias ja valitse aikaperusteinen koodi.','In Google Authenticator tap + and enter a setup key. Use Strength by Elias as the name and select time-based codes.')}</p>
+            <code>${esc(gate.secret)}</code></details>
+          <small>${tr('Pidä avain ja QR-koodi salassa. Älä jaa kuvakaappausta.','Keep the key and QR code private. Do not share screenshots.')}</small>
+        </div>`:`<p class="verify-help">${tr('Avaa Salasanat tai käyttämäsi tunnistussovellus ja valitse Strength by Elias.','Open Passwords or your authenticator and select Strength by Elias.')}</p>`}
+        <label>${enroll?tr('2. Syötä sovelluksen 6-numeroinen koodi','2. Enter the 6-digit code from the app'):tr('6-numeroinen vahvistuskoodi','6-digit verification code')}
+        <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>`;
     }
     return `<section class="signin panel secure-step"><h1>${title}</h1>
       <form class="form-grid" method="post" data-form="${renew?'change-password':'mfa'}">${body}
         <p role="status" class="danger-text"></p>
         <button class="button" type="submit">${renew?t('Vaihda salasana'):enroll&&!gate.id?tr('Liitä oma puhelin','Connect my phone'):tr('Vahvista','Verify')}</button>
-        ${textButton('sign-out',t('Kirjaudu ulos'))}
+        <div class="security-links">
+          ${enroll&&gate.id?textButton('replace-setup',tr('Luo uusi avain','Create new key')):''}
+          ${textButton('sign-out',t('Kirjaudu ulos'))}
+        </div>
       </form></section>`;
   }
   async function verifiedCode(token,id,code){
@@ -1250,19 +1277,33 @@
     if(!result?.access_token||!result.refresh_token)throw Error('verification');
     return result;
   }
-  async function mfa(form){
-    if(!gate||!session||syncing||saving)return;
+  async function mfa(form,replace=false){
+    if(!gate||!session||syncing||saving||!['enroll','verify'].includes(gate.stage))return;
+    if(replace && (gate.stage!=='enroll'||!gate.id||!confirm(tr('Vanha asetusavain lakkaa toimimasta. Luo uusi avain?','The old setup key will stop working. Create a new key?'))))return;
     const target=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]');
     const code=new FormData(form).get('code');
-    const step=gate;
+    const step=gate, pairing=step.stage==='enroll'&&(!step.id||replace);
+    target.textContent='';
     syncing=true;submit.disabled=true;
     try{
       const access=await getAccessToken();
-      if(step.stage==='enroll'&&!step.id){
+      if(pairing){
         const account=await cloudRequest('/auth/v1/user',undefined,access,'GET');
-        for(const factor of account.factors||[]){
-          if(factor.status==='unverified'&&factor.factor_type==='totp'&&factor.friendly_name==='Strength by Elias')
-            await cloudRequest('/auth/v1/factors/'+encodeURIComponent(factor.id),undefined,access,'DELETE');
+        const factors=(account.factors||[]).filter(f=>f.factor_type==='totp');
+        // A different tab may already have verified this account.
+        if(factors.some(f=>f.status==='verified')){
+          await checkSession();render(true);return;
+        }
+        for(const factor of factors){
+          if(factor.status!=='unverified'||factor.friendly_name!=='Strength by Elias')continue;
+          if(replace&&factor.id!==step.id)continue;
+          await cloudRequest('/auth/v1/factors/'+encodeURIComponent(factor.id),undefined,access,'DELETE');
+        }
+        // Never show a retired key again, even if enrollment now fails.
+        if(replace){
+          gate={stage:'enroll'};render(true);
+          const next=document.querySelector('[data-form=mfa] [type=submit]');
+          next.disabled=true;next.textContent=tr('Luodaan avainta…','Creating key…');
         }
         const data=await cloudRequest('/auth/v1/factors',{factor_type:'totp',friendly_name:'Strength by Elias',issuer:'Strength by Elias'},access);
         if(!data.id||!data.totp?.secret)throw Error('enrollment');
@@ -1280,13 +1321,21 @@
         await checkSession();
       }
       render(true);
+      if(replace)say(tr('Uusi avain luotu. Lisää se tunnistussovellukseen.','New key created. Add it to your authenticator.'));
     }catch(error){
       if(!gate||error.status===401){
         clearCloudSession();render();say(tr('Kirjaudu uudelleen.','Please sign in again.'));
+      }else if((error.status===404||error.message==='mfa_factor_not_found')&&step.stage==='enroll'){
+        gate={stage:'enroll'};render(true);
+        say(tr('Avain ei ole enää voimassa. Liitä puhelin uudelleen.','This key is no longer valid. Reconnect your phone.'));
       }else{
-        target.textContent=error.status===429?tr('Liikaa yrityksiä. Odota hetki.','Too many attempts. Try later.'):
-          step.stage==='enroll'&&!step.id?tr('Liittäminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.','Could not pair. Check your connection and retry.'):
-          tr('Tarkista koodi ja puhelimen kellonaika. Kokeile uutta koodia.','Check your phone clock and use the latest code.');
+        if(replace&&gate!==step)render(true);
+        const feedback=document.querySelector('[data-form=mfa] [role=status]')||target;
+        feedback.textContent=error.status===429?tr('Liikaa yrityksiä. Odota hetki.','Too many attempts. Try later.'):
+          pairing?tr('Liittäminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.','Could not pair. Check your connection and retry.'):
+          !error.status||error.status>=500?tr('Koodia ei voitu tarkistaa. Tarkista yhteys ja yritä uudelleen.','Could not check the code. Check your connection and retry.'):
+          tr('Kokeile sovelluksen uusinta koodia. Tarkista myös puhelimen kellonaika.','Use the latest code in your app and check the time on your phone.');
+        if(!pairing)form.querySelector('[name=code]').select();
       }
     }finally{syncing=false;submit.disabled=false;}
   }
@@ -1339,7 +1388,7 @@
     return `<div class="auth-layout">${art}<section class="signin panel">
       ${accountSwitch()}<h1>${title}</h1>
       ${expiredShare?`<p class="notice">${tr('Ohjelmalinkit on suljettu. Kirjaudu omalle tilillesi.','Shared links are closed. Sign in to your account.')}</p>`:''}
-      <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin.','Request a one-time link by email.'):tr('Käytä omaa käyttäjänimeäsi tai kutsuun liitettyä sähköpostia.','Use your username or the email from your invitation.')}</p>
+      <p class="muted">${forgot?tr('Tilaa kertakäyttöinen linkki tilisi sähköpostiin.','Request a one-time link by email.'):tr('Käytä käyttäjänimeäsi tai kutsun sähköpostiosoitetta. Valmentajat vahvistavat kirjautumisen myös puhelimella.','Use your username or invitation email. Coaches also verify sign-in on their phone.')}</p>
       <form method="post" class="form-grid ${forgot?'send-reset':''}" data-form="${forgot?'recover':'sign-in'}">
         <label>${forgot?t('Sähköposti'):tr('Käyttäjänimi tai sähköposti','Username or email')}<input type="${forgot?'email':'text'}" name="email" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="254" autocomplete="username" required></label>
         ${forgot ? '' : passwordField(tr('Strength by Elias -salasana','Strength by Elias password'),'password',true)}
@@ -2405,6 +2454,14 @@
       'key-recovery':()=>selectAccountScreen('key-recovery'),
       'existing-user':()=>{pendingInvite=setupToken;setupToken='';selectAccountScreen('login');},
       'continue-account':continueAccount,
+      'replace-setup':()=>mfa(control.form,true),
+      'copy-setup':async()=>{
+        if(gate?.stage!=='enroll'||!gate.secret||syncing)return;
+        try{
+          await navigator.clipboard.writeText(gate.secret);
+          control.textContent=tr('Avain kopioitu','Key copied');
+        }catch{say(tr('Avaa ”Näytä avain ja muut ohjeet” ja kopioi avain käsin.','Open “Show key and other options” to copy the key manually.'));}
+      },
       'copy-key':async()=>{try{await navigator.clipboard.writeText(signupResult.key);control.textContent=tr('Kopioitu','Copied');}catch{say(tr('Kopioi avain käsin.','Copy the key manually.'));}},
       'delete-own':()=>updateDiary(null,id),'my-export':()=>jsonDownload('treenit.json',myTraining),
       'link-invite':inviteDialog,'close-personal':closeAccountDialog,
@@ -2496,8 +2553,16 @@
     handler(form);
   });
 
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&gate?.stage==='enroll')
+      document.querySelectorAll('.pairing details[open]').forEach(item=>{item.open=false;});
+  });
   document.addEventListener('input', event => {
     const control = event.target;
+    if(control.name==='code'&&control.form?.dataset.form==='mfa'){
+      const digits=control.value.replace(/[\s-]/g,'');
+      if(/^[0-9]{1,6}$/.test(digits))control.value=digits;
+    }
     if (control.id === 'client-search') {
       const query = control.value.trim().toLocaleLowerCase('fi-FI');
       const matches = state.clients.filter(client => client.name.toLocaleLowerCase('fi-FI').includes(query));
