@@ -7,7 +7,7 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AEOvjhRYqSKdyvgRqYrA6MgtVn7Q9Qa+8kdBEgufG+E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iv73k1yDdIgP2380X2MXHkqfzuchDd6V2mhsL0ZJg4c='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
   <title>Valmennus | Strength by Elias</title>
   <style>
@@ -389,6 +389,8 @@
     .pairing{background:var(--subtle);border:1px solid var(--line);border-radius:12px;padding:14px}
     .pairing p,.verify-help{font-size:.94rem;color:var(--muted);line-height:1.45}
     .pairing p{margin:6px 0 10px}
+    .pairing .setup-feedback{color:var(--primary);font-weight:600}
+    .pairing .setup-feedback:empty{display:none}
     .pairing .button{width:100%;margin:0 0 6px;min-height:44px}
     .pairing summary{padding:10px 0;min-height:44px;color:var(--primary);font-size:.94rem}
     .pairing code{display:block;user-select:all;line-height:1.6;padding:10px;background:var(--paper);border-radius:8px}
@@ -1248,6 +1250,7 @@
           <strong>${tr('1. Lisää tili tunnistussovellukseen','1. Add your account to an authenticator')}</strong>
           <p>${tr('Kopioi avain. Avaa iPhonessa Salasanat → valitse tili → Muokkaa → Ota koodi käyttöön. Liitä avain.','Copy the key. On iPhone, open Passwords → select your account → Edit → Set Up Code and paste the key.')}</p>
           ${button('copy-setup',tr('Kopioi asetusavain','Copy setup key'),'secondary')}
+          <p class="setup-feedback" aria-live="polite"></p>
           ${gate.image?`<details name="pairing"><summary>${tr('Näytä QR-koodi','Show QR code')}</summary>
             <p>${tr('Paina koodia pitkään ja valitse ”Lisää vahvistuskoodi Salasanoissa” tai skannaa se toisella laitteella.','Touch and hold the code and choose “Add Verification Code in Passwords” or scan it with another device.')}</p>
             <img class="factor" alt="${tr('Tunnistussovelluksen QR-koodi','Authenticator QR code')}" src="${esc(gate.image)}" width="264" height="264"></details>`:''}
@@ -1321,7 +1324,7 @@
         await checkSession();
       }
       render(true);
-      if(replace)say(tr('Uusi avain luotu. Lisää se tunnistussovellukseen.','New key created. Add it to your authenticator.'));
+      if(replace)document.querySelector('.setup-feedback').textContent=tr('Uusi avain luotu. Lisää se tunnistussovellukseen.','New key created. Add it to your authenticator.');
     }catch(error){
       if(!gate||error.status===401){
         clearCloudSession();render();say(tr('Kirjaudu uudelleen.','Please sign in again.'));
@@ -2457,10 +2460,11 @@
       'replace-setup':()=>mfa(control.form,true),
       'copy-setup':async()=>{
         if(gate?.stage!=='enroll'||!gate.secret||syncing)return;
+        const feedback=control.form.querySelector('.setup-feedback');
         try{
           await navigator.clipboard.writeText(gate.secret);
-          control.textContent=tr('Avain kopioitu','Key copied');
-        }catch{say(tr('Avaa ”Näytä avain ja muut ohjeet” ja kopioi avain käsin.','Open “Show key and other options” to copy the key manually.'));}
+          feedback.textContent=tr('Avain kopioitu. Liitä se tunnistussovellukseen.','Key copied. Paste it into your authenticator.');
+        }catch{feedback.textContent=tr('Avaa ”Näytä avain ja muut ohjeet” ja kopioi avain käsin.','Open “Show key and other options” to copy the key manually.');}
       },
       'copy-key':async()=>{try{await navigator.clipboard.writeText(signupResult.key);control.textContent=tr('Kopioitu','Copied');}catch{say(tr('Kopioi avain käsin.','Copy the key manually.'));}},
       'delete-own':()=>updateDiary(null,id),'my-export':()=>jsonDownload('treenit.json',myTraining),

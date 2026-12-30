@@ -15,7 +15,10 @@ async function check(browser,width,height,en){
  let workouts=[],registered=false,oldkey,stage='personal',closed=false;
  let factor=null, issued=0, removed=[];
  await p.addInitScript(()=>{
-   Object.defineProperty(navigator,'clipboard',{value:{writeText:async key=>{window.copiedForTest=key}}});
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async key=>{
+     if(window.denyCopyForTest)throw Error('denied');
+     window.copiedForTest=key;
+   }}});
  });
  await p.route('**/*',async r=>{
   const req=r.request(),url=new URL(req.url()),path=url.pathname;
@@ -98,6 +101,9 @@ async function check(browser,width,height,en){
   await p.waitForSelector('.pairing');await layout('setup');
   assert(!await p.isVisible('.pairing code'));assert(!await p.isVisible('.factor'));
   await click('copy-setup');assert.equal(await p.evaluate(()=>window.copiedForTest),'mock-setup-key-1');
+  await p.evaluate(()=>{window.denyCopyForTest=true});
+  await click('copy-setup');assert.match(await p.innerText('.setup-feedback'),/käsin|manually/);
+  assert(!await p.isVisible('.pairing code'));
   await p.locator('.pairing summary').first().click();await p.waitForSelector('.factor');
   assert(await p.locator('.factor').evaluate(el=>el.naturalWidth>0));await layout('qr');
   await p.locator('.pairing summary').last().click();assert(!await p.isVisible('.factor'));
