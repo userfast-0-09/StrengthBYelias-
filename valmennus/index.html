@@ -7,7 +7,7 @@
   <meta name="description" content="Strength by Elias -valmennuksen asiakkaat, treeniohjelmat ja treeniseuranta.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9L12e1mwJ4wC1nTXUIUCL4XKL38uVxp3yjOnc8/pi/E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AMdxMFzzQftJfAzayV4yhd+0ahKzyPNTy9y7xf7fbmY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://paslqcngygxnrdawrohu.supabase.co; form-action 'none'; base-uri 'none'; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com">
   <link rel="icon" href="../assets/mark.svg">
   <title>Valmennus | Strength by Elias</title>
   <style>
@@ -630,6 +630,24 @@
   let language = readPreference('language') === 'en' ? 'en' : 'fi';
   let theme = readPreference('theme') || (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const search = new URLSearchParams(location.search);
+  // The old Pages site must not collect passwords. Keep its browser-only
+  // workspace accessible, but never copy a query, invitation or session to a new host.
+  if (location.origin === 'https://userfast-0-09.github.io' && search.get('tila') !== 'paikallinen') {
+    const destination = 'https://strengthbyelias.netlify.app/valmennus/';
+    if (location.hash || search.has('error') || search.has('error_code')) {
+      history.replaceState(null, '', location.pathname);
+      const message = tr(
+        'Valmennus on siirtynyt. Pyydä uusi kutsu tai palautuslinkki uudessa osoitteessa.',
+        'Coaching has moved. Request a new invitation or reset link on the new site.'
+      );
+      app.innerHTML = `<main class="signin panel secure-step"><h1>Strength by Elias</h1>
+        <p>${message}</p><a class="button" rel="noreferrer" href="${destination}">${tr('Avaa valmennus','Open coaching')}</a></main>`;
+    } else {
+      const screen = search.has('palautus') ? '?palautus=1' : search.get('luo') === '1' ? '?luo=1' : '';
+      location.replace(destination + screen);
+    }
+    return;
+  }
   const cloud = search.get('tila') === 'paikallinen' ? null : cloudSettings();
   const link = new URLSearchParams((location.hash || '').slice(1));
   const recoveryError = [search, link].some(params => params.get('error_code') === 'otp_expired' ||

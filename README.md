@@ -1,6 +1,6 @@
 # Strength by Elias
 
-[Etusivu](https://userfast-0-09.github.io/StrengthBYelias-/) · [Avaa valmennussovellus](https://userfast-0-09.github.io/StrengthBYelias-/valmennus/)
+[Etusivu](https://strengthbyelias.netlify.app/) · [Avaa valmennussovellus](https://strengthbyelias.netlify.app/valmennus/)
 
 **Testivaihe. Käytä vain esimerkkitietoja.** Julkaisualustan vaihto ei siirrä tilejä tai treenitietoja. Rekisterinpitäjän ja palveluntarjoajan yhteystiedot sekä käsittelyn ehdot on täydennettävä ennen asiakaskäyttöä.
 
@@ -35,8 +35,8 @@ Kuvat on tallennettu sovelluksen omiin tiedostoihin. Molemmat on kuvannut Eduard
 ## Julkaisu ja testaus
 
 - [Tietokanta ja tunnistautuminen](SUPABASE.md). Valmennus on osoitteessa `/valmennus/`. Tietosuoja ja valmennuksen ehdot ovat poluissa `/tietosuoja/` ja `/ehdot/`. Ainoastaan etusivu kuuluu sivukarttaan.
-- GitHubin `main` on lähdekoodi. Tuo tämä repositorio Netlifyyn. `netlify.toml` käyttää Node 22:ta ja julkaisee vain erikseen valitut sivut ja kuvat kansiosta `dist`. Asetus `URL` tuottaa etusivun, robots.txt:n ja molempien sivukarttojen osoitteet. Esikatselujulkaisut eivät lataa valmennussovellusta.
-- Vahvista Netlify-osoite, vaihda Supabasen alkuperä ja paluuosoitteet [ohjeen](SUPABASE.md) mukaan ja tarkista kirjautuminen sekä kutsut. Korvaa vanha Pages-julkaisu kevyellä siirtymäsivulla vasta, kun uusi julkaisu toimii. Älä välitä kirjautumistunnisteita toiseen alkuperään. Lähetä uudet kutsut yksityisesti, jos vanhat ehtivät vanhentua.
+- GitHubin `main` on lähdekoodi. Julkaisun nimi Netlifyssä on `strengthbyelias`. Tarkista, onko GitHub liitetty tähän projektiin ennen kuin luot uuden julkaisun. Käsin ladattu versio ei päivity pelkällä GitHub-muutoksella. `netlify.toml` käyttää Node 22:ta ja julkaisee vain erikseen valitut sivut ja kuvat kansiosta `dist`. Asetus `URL` tuottaa etusivun, robots.txt:n ja molempien sivukarttojen osoitteet. Esikatselujulkaisut eivät lataa valmennussovellusta.
+- Kirjautuminen toimii osoitteessa [strengthbyelias.netlify.app/valmennus/](https://strengthbyelias.netlify.app/valmennus/). GitHub Pages ohjaa tavalliset kirjautumislinkit sinne ilman tunnisteita. Pyydä vanhan osoitteen kutsut ja palautuslinkit uudelleen. Paikallinen kokeilu säilyy omassa selaimessa vanhassa osoitteessa. Katso [Supabasen osoiteasetukset](SUPABASE.md).
 - Testaa `node tests/pages.cjs && node tests/app.cjs && node scripts/build.cjs`. Muutettuasi sovelluksen sisäistä JavaScriptiä tarkista se ja hyväksy uusi CSP-tiiviste komennolla `node tests/pages.cjs --update`.
 - Kehitystestejä varten asenna erilliseen hakemistoon `@electric-sql/pglite@0.6.4` ja `playwright` sekä Chromium. Aseta `NODE_PATH` osoittamaan testiriippuvuuksiin ja tarvittaessa `CHROMIUM_PATH` selaimeen. Aja `node tests/database.cjs` ja `node tests/ui.cjs`. Ne käyttävät testidataa. Älä aja SQL-testejä tuotannossa.
 - Ennen asiakaskäyttöä vahvista tietosuojan ja ehtojen sisältö, erityisesti tiedot vastuutahosta, käsittelyperusteet, käyttöoikeudet, säilytys, palveluntarjoajien sopimukset, siirrot, varmuuskopiot, poistot ja asiakkaiden yhteyskanava. Tarkista tarjouksen ja sopimuksen menettely. Sivulla ei ole tilausta tai kassaa.

@@ -1,8 +1,8 @@
-// Exactly one production origin. During a verified host change set
-// SBE_SITE_ORIGIN to the HTTPS origin. No wildcard subdomains or credentials.
+// The production site, never a deploy preview or another Netlify tenant.
+// For a future verified domain use SBE_SITE_ORIGIN without a path.
 export function siteOrigin(){
-  const raw=Deno.env.get('SBE_SITE_ORIGIN')||'https://userfast-0-09.github.io';
+  const raw=Deno.env.get('SBE_SITE_ORIGIN')||'https://strengthbyelias.netlify.app';
   const url=new URL(raw);
-  if(url.protocol!=='https:'||raw!==url.origin)throw Error('Invalid site origin');
+  if(url.protocol!=='https:'||raw!==url.origin||url.hostname.includes('*'))throw Error('Invalid site origin');
   return raw;
 }
